@@ -12,8 +12,9 @@ Provides principled alternatives to heuristic weight alignment and merging.
 
 from __future__ import annotations
 
-import numpy as np
 from dataclasses import dataclass
+
+import numpy as np
 from scipy.optimize import linear_sum_assignment
 from scipy.spatial.distance import cdist
 
@@ -214,25 +215,27 @@ def wasserstein_barycenter(
     
     try:
         # Use POT's barycenter with log-domain stabilization
+        # POT uses 'numItermax' parameter name, not 'max_iter'
+        # Use 'stopThr' instead of 'tol'
         bary = ot.bregman.barycenter(
             samples_t, 
             weights, 
             reg=reg,
-            max_iter=max_iter,
-            tol=1e-9,
+            numItermax=max_iter,
+            stopThr=1e-9,
             log=False
         )
         # bary shape: (N, D)
-    except Exception as e:
+    except (RuntimeError, ValueError, np.linalg.LinAlgError):
         # Fallback: use POT's sinkhorn_barycenter or weighted average
         try:
             bary = ot.bregman.barycenter_sinkhorn(
                 samples_t,
                 weights,
                 reg=reg,
-                max_iter=max_iter
+                numItermax=max_iter
             )
-        except Exception:
+        except (RuntimeError, ValueError, np.linalg.LinAlgError):
             # Ultimate fallback: weighted linear average
             bary = np.zeros((n_samples, n_features))
             for w, s in zip(weights, samples):
