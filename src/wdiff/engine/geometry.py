@@ -11,11 +11,12 @@ Provides Riemannian metrics, geodesics, and parallel transport for weight space.
 
 from __future__ import annotations
 
-import numpy as np
+from collections.abc import Callable
 from dataclasses import dataclass
-from scipy.optimize import minimize
+
+import numpy as np
 from scipy.linalg import sqrtm
-from typing import Callable, Optional
+from scipy.optimize import minimize
 
 
 @dataclass(frozen=True, slots=True)
@@ -226,7 +227,6 @@ def functionally_invariant_subspace(
     - sensitive_basis: directions that change outputs (g > 0)
     """
     metric = riemannian_metric_tensor(model_fn, weights, inputs, output_dim)
-    evals = metric.eigenvalues
     n_params = len(weights)
     
     # Eigenvectors of metric (we'd need full eigendecomposition)
@@ -271,7 +271,6 @@ if __name__ == "__main__":
     def linear_model(w, x):
         # w = [W, b] where W is (out, in), b is (out,)
         d_in = x.shape[1]
-        d_out = 1
         W = w[:d_in].reshape(1, d_in)
         b = w[d_in:]
         return x @ W.T + b

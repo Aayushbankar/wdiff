@@ -14,11 +14,9 @@ Provides online/offline change point detection on weight trajectories.
 
 from __future__ import annotations
 
-import numpy as np
 from dataclasses import dataclass
-from typing import Callable, Optional
-from scipy.signal import find_peaks
-from scipy.stats import norm
+
+import numpy as np
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,7 +63,7 @@ def pelt_spectral_trajectory(
     if signal.ndim == 1:
         signal = signal.reshape(-1, 1)
     
-    n_t, n_f = signal.shape
+    n_t, _n_f = signal.shape
     
     # Precompute cumulative sums for fast cost computation
     cumsum = np.cumsum(signal, axis=0)
@@ -230,7 +228,7 @@ def detect_spectral_phase_transitions(
 
 def multi_metric_change_detection(
     trajectories: np.ndarray,
-    metrics: list[str] = ['stable_rank', 'participation_ratio', 'nuclear_norm', 'top_k_sum'],
+    metrics: list[str] | None = None,
     penalty: float = 1.0
 ) -> dict[str, ChangePointResult]:
     """
@@ -239,6 +237,8 @@ def multi_metric_change_detection(
     Per 2026 paper: no single metric consistently detects transitions.
     Use multiple metrics and look for consensus.
     """
+    if metrics is None:
+        metrics = ['stable_rank', 'participation_ratio', 'nuclear_norm', 'top_k_sum']
     results = {}
     for metric in metrics:
         results[metric] = detect_spectral_phase_transitions(trajectories, metric, penalty)
@@ -405,7 +405,7 @@ if __name__ == "__main__":
     
     cps = pelt_spectral_trajectory(signal, penalty=1.0)
     print(f"PELT changepoints: {cps}")
-    print(f"Expected: [30, 60, 70]")
+    print("Expected: [30, 60, 70]")
     
     # Test 2: CUSUM
     cusum = cusum_weight_stream(signal, threshold=2.0, drift=0.5)

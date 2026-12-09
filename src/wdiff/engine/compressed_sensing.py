@@ -10,11 +10,10 @@ Provides sublinear weight diffing via random projections and sparse recovery.
 
 from __future__ import annotations
 
-import numpy as np
+from collections.abc import Callable
 from dataclasses import dataclass
-from scipy.sparse.linalg import svds
-from scipy.optimize import nnls
-from typing import Callable, Optional
+
+import numpy as np
 
 
 @dataclass(frozen=True, slots=True)
@@ -99,7 +98,7 @@ def estimate_spectral_from_sketch(
     M = diff.mean(axis=0)  # (m, k)
     
     # Power iteration on M @ M.T
-    m, k = M.shape
+    m, _k = M.shape
     v = np.random.randn(m)
     v = v / np.linalg.norm(v)
     
@@ -358,8 +357,8 @@ def omp_recovery(
     
     Solves: min ||x||_0 s.t. ||Y - Φx||_2 ≤ ε
     """
-    m, k = Phi.shape
-    n = Y.shape[0] if Y.ndim == 1 else Y.shape[1]
+    _m, k = Phi.shape
+    Y.shape[0] if Y.ndim == 1 else Y.shape[1]
     
     if Y.ndim == 1:
         Y = Y.reshape(-1, 1)

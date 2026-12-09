@@ -13,12 +13,11 @@ Provides distributional comparison, causal mediation, and behavioral attribution
 
 from __future__ import annotations
 
-import numpy as np
+from collections.abc import Callable
 from dataclasses import dataclass
-from scipy import stats
-from scipy.special import kl_div, rel_entr
-from scipy.stats import entropy
-from typing import Optional, Callable
+
+import numpy as np
+from scipy.special import rel_entr
 
 
 @dataclass(frozen=True, slots=True)
@@ -275,7 +274,6 @@ def weight_diff_causal_attribution(
     
     Returns dict mapping layer_name -> causal importance score.
     """
-    import copy
     
     # Get baseline outputs
     Y_base = base_model(test_inputs)
@@ -324,7 +322,7 @@ def kl_divergence_layerwise(
             W_a = reader_a.get_tensor(name)
             W_b = reader_b.get_tensor(name)
             results[name] = kl_divergence_weights(W_a, W_b, bins=bins)
-        except Exception:
+        except (KeyError, ValueError, RuntimeError):
             results[name] = KLResult(np.nan, np.nan, np.nan, np.nan)
     
     return results

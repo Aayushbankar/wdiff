@@ -2,11 +2,10 @@
 TDD tests for RMT-enhanced spectral analysis.
 Tests that compute_spectral_bundle uses RMT-grounded signal rank with p-values.
 """
-import pytest
 import numpy as np
+import pytest
 
-from wdiff.engine.spectral import compute_spectral_bundle, SpectralBundle
-from wdiff.engine.rmt import rmt_signal_rank
+from wdiff.engine.spectral import SpectralBundle, compute_spectral_bundle
 
 
 class TestRMTEnhancedSpectralBundle:

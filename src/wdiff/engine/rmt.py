@@ -19,9 +19,11 @@ References:
 
 from __future__ import annotations
 
-import numpy as np
 from dataclasses import dataclass
-from scipy.special import erf
+
+import numpy as np
+
+from wdiff.engine.spectral import SpectralBundle
 
 
 @dataclass(frozen=True, slots=True)
@@ -263,12 +265,12 @@ def rmt_signal_rank(
     # Estimate noise std if not provided
     if noise_std is None:
         # Use adaptive estimator
-        noise_std, method_used = adaptive_noise_estimator(delta_W)
+        noise_std, _method_used = adaptive_noise_estimator(delta_W)
     else:
-        method_used = "provided"
+        pass
     
     # Asymptotic MP edge
-    mp_edge = marcenko_pastur_edge_singular(noise_std, m, n)
+    marcenko_pastur_edge_singular(noise_std, m, n)
     
     # Finite-N corrected edge
     finite_n_edge = finite_n_edge_correction(noise_std, m, n, alpha)
@@ -367,7 +369,6 @@ def dyson_brownian_motion_checkpoints(
     from wdiff.readers import get_reader
     
     trajectories = []
-    prev_evals = None
     
     for path in checkpoint_paths:
         reader = get_reader(path)
@@ -409,20 +410,20 @@ def compute_spectral_bundle_rmt(
     n_iter: int = 2,
     random_state: int = 42,
     alpha: float = 0.05
-) -> "SpectralBundle":
+) -> SpectralBundle:
     """
     RMT-enhanced version of compute_spectral_bundle.
     
     Uses statistically rigorous signal rank detection instead of heuristic.
     """
     from wdiff.engine.spectral import (
-        fast_randomized_svd,
         SpectralBundle,
         _compute_metrics_from_svd,
+        fast_randomized_svd,
     )
     
     # Randomized SVD
-    U, s, Vt = fast_randomized_svd(delta_W, k=k, n_iter=n_iter, random_state=random_state)
+    _U, s, _Vt = fast_randomized_svd(delta_W, k=k, n_iter=n_iter, random_state=random_state)
     
     # Basic metrics from SVD
     metrics = _compute_metrics_from_svd(s, delta_W.shape)
@@ -592,11 +593,11 @@ def small_singulars_activation_overlap(
     k = min(k_bottom, min(m, n))
     
     # Get bottom-k right singular vectors (input space)
-    U, s, Vt = np.linalg.svd(W, full_matrices=False)
+    _U, _s, Vt = np.linalg.svd(W, full_matrices=False)
     V_small = Vt[-k:, :].T  # Shape (n, k) - bottom k right singular vectors
     
     # Eigendecomposition of activation covariance
-    evals_act, evecs_act = np.linalg.eigh(activation_cov)
+    _evals_act, evecs_act = np.linalg.eigh(activation_cov)
     # Top-k activation eigenvectors (most variance)
     evecs_top = evecs_act[:, -k:]  # Shape (n, k)
     
@@ -630,7 +631,7 @@ def compute_eigenvalue_repulsion(eigenvalues: np.ndarray) -> float:
     # GOE Wigner surmise density at observed spacings
     # P(s) = (πs/2) exp(-πs²/4)
     # We return mean log-likelihood under GOE
-    log_likelihood = np.mean(np.log(np.pi/2 * s_norm + 1e-10) - np.pi/4 * s_norm**2)
+    np.mean(np.log(np.pi/2 * s_norm + 1e-10) - np.pi/4 * s_norm**2)
     
     # Also return mean inverse spacing as repulsion measure
     repulsion = np.mean(1.0 / (spacings + 1e-10))
