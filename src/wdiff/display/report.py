@@ -90,6 +90,10 @@ def _prepare_table_data(result: DiffResult) -> list[dict]:
                 "stable_rank": float(t.spectral.stable_rank),
                 "primary_direction_energy": float(t.spectral.primary_direction_energy),
                 "signal_energy_ratio": float(t.spectral.signal_energy_ratio),
+                # RMT enhancements
+                "rmt_p_values": [float(pv) for pv in t.spectral.rmt_p_values] if t.spectral.rmt_p_values is not None else None,
+                "rmt_noise_std": float(t.spectral.rmt_noise_std) if t.spectral.rmt_noise_std is not None else None,
+                "rmt_signal_rank": int(t.spectral.rmt_signal_rank) if t.spectral.rmt_signal_rank is not None else None,
             }
 
         # Subspace geometry payload

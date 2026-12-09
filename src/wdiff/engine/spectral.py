@@ -14,6 +14,10 @@ class SpectralBundle:
     signal_rank: int
     marcenko_pastur_edge: float
     signal_energy_ratio: float
+    # RMT enhancements (optional for backward compatibility)
+    rmt_p_values: np.ndarray | None = None
+    rmt_noise_std: float | None = None
+    rmt_signal_rank: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -233,7 +237,7 @@ def compute_spectral_bundle(
             spectrum instead of the truncated k-singular-value energy.
 
     Returns:
-        SpectralBundle with all spectral metrics
+        SpectralBundle with all spectral metrics including RMT enhancements
     """
     # Handle scalar (0D)
     if delta_W.ndim == 0:
@@ -246,6 +250,9 @@ def compute_spectral_bundle(
             signal_rank=1 if val > 0 else 0,
             marcenko_pastur_edge=0.0,
             signal_energy_ratio=1.0 if val > 0 else 0.0,
+            rmt_p_values=None,
+            rmt_noise_std=None,
+            rmt_signal_rank=None,
         )
 
     # Handle 1D vectors (degenerate rank-1 case)
@@ -260,6 +267,9 @@ def compute_spectral_bundle(
                 signal_rank=0,
                 marcenko_pastur_edge=0.0,
                 signal_energy_ratio=0.0,
+                rmt_p_values=None,
+                rmt_noise_std=None,
+                rmt_signal_rank=None,
             )
         return SpectralBundle(
             singular_values=(norm,),
@@ -269,6 +279,9 @@ def compute_spectral_bundle(
             signal_rank=1,
             marcenko_pastur_edge=0.0,
             signal_energy_ratio=1.0,
+            rmt_p_values=None,
+            rmt_noise_std=None,
+            rmt_signal_rank=None,
         )
 
     # Flatten higher-dimensional tensors (e.g. 4D conv weights: (out, in, h, w) -> (out, -1))
@@ -290,6 +303,9 @@ def compute_spectral_bundle(
             signal_rank=0,
             marcenko_pastur_edge=0.0,
             signal_energy_ratio=0.0,
+            rmt_p_values=None,
+            rmt_noise_std=None,
+            rmt_signal_rank=None,
         )
 
     # Primary direction energy (E1 = sigma_1^2 / sum sigma_i^2)
@@ -304,24 +320,32 @@ def compute_spectral_bundle(
     p = p[p > 0]  # Avoid log(0)
     effective_rank = float(np.exp(-np.sum(p * np.log(p))))
 
-    # Marcenko-Pastur signal rank
-    signal_rank, mp_edge = marcenko_pastur_signal_rank(matrix, s)
+    # RMT-grounded signal rank with p-values and FDR control
+    from wdiff.engine.rmt import rmt_signal_rank
+
+    rmt_result = rmt_signal_rank(matrix)
 
     # Signal energy ratio (variance above noise floor / total variance)
-    if signal_rank > 0 and signal_rank < len(s):
-        signal_energy = float(np.sum(s_squared[:signal_rank]))
+    # Use RMT signal rank for consistency
+    rmt_signal_rank_val = rmt_result.signal_rank
+    if rmt_signal_rank_val > 0 and rmt_signal_rank_val < len(s):
+        signal_energy = float(np.sum(s_squared[:rmt_signal_rank_val]))
         signal_energy_ratio = signal_energy / total_energy
     else:
-        signal_energy_ratio = 0.0 if signal_rank == 0 else 1.0
+        signal_energy_ratio = 0.0 if rmt_signal_rank_val == 0 else 1.0
 
     return SpectralBundle(
         singular_values=tuple(float(x) for x in s),
         primary_direction_energy=primary_direction_energy,
         stable_rank=stable_rank,
         effective_rank=effective_rank,
-        signal_rank=signal_rank,
-        marcenko_pastur_edge=float(mp_edge),
+        signal_rank=rmt_result.signal_rank,  # RMT-grounded!
+        marcenko_pastur_edge=float(rmt_result.mp_edge),  # Finite-N corrected
         signal_energy_ratio=signal_energy_ratio,
+        # RMT enhancements
+        rmt_p_values=rmt_result.p_values,
+        rmt_noise_std=rmt_result.noise_std,
+        rmt_signal_rank=rmt_result.signal_rank,
     )
 
 

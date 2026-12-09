@@ -355,6 +355,18 @@ def diff_models(
         names_b = list(reader_b.tensor_names())
 
         if tensor_filter:
+            # Validate regex to prevent ReDoS (catastrophic backtracking)
+            # Simple string-based check for common dangerous patterns (fast, no regex)
+            dangerous_indicators = [
+                ')+',   # )+ - nested plus
+                ')*',   # )* - nested star
+                ')?',   # )? - nested optional
+                '}+',   # }+ - quantifier after brace
+            ]
+            for indicator in dangerous_indicators:
+                if indicator in tensor_filter:
+                    raise ValueError(f"Regex pattern '{tensor_filter}' contains potentially dangerous nested quantifiers that could cause ReDoS. Please use a simpler pattern.")
+            
             pattern = re.compile(tensor_filter)
             names_a = [n for n in names_a if pattern.search(n)]
             names_b = [n for n in names_b if pattern.search(n)]
