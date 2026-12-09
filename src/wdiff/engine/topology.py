@@ -28,10 +28,10 @@ except ImportError:
     PersistenceImager = None
 
 
-
 @dataclass(frozen=True, slots=True)
 class PersistenceDiagram:
     """Persistence diagram for H0 (connected components) and H1 (loops)."""
+
     h0: np.ndarray  # Shape (n_birth_death, 2) - birth, death
     h1: np.ndarray  # Shape (n_birth_death, 2)
     h2: np.ndarray | None = None  # For higher dimensions
@@ -40,6 +40,7 @@ class PersistenceDiagram:
 @dataclass(frozen=True, slots=True)
 class TopologyResult:
     """Result of topological analysis on weight matrix."""
+
     diagram: PersistenceDiagram
     betti_numbers: tuple[int, int]  # (b0, b1)
     persistence_landscape: np.ndarray | None = None  # Vectorized for ML
@@ -49,10 +50,7 @@ class TopologyResult:
 
 
 def weight_graph_persistence(
-    W: np.ndarray,
-    filtration: str = 'weight_threshold',
-    max_dim: int = 1,
-    n_samples: int = 1000
+    W: np.ndarray, filtration: str = "weight_threshold", max_dim: int = 1, n_samples: int = 1000
 ) -> PersistenceDiagram:
     """
     Compute persistent homology of neuron graph from weight matrix.
@@ -88,7 +86,7 @@ def weight_graph_persistence(
 
     _, _n_sub = W_sub.shape
 
-    if filtration == 'weight_threshold':
+    if filtration == "weight_threshold":
         # Build distance matrix from weight magnitudes
         # For row graph: distance = 1 - normalized_weight
         # High weight = small distance = connects early
@@ -103,7 +101,7 @@ def weight_graph_persistence(
         dist_col = 1.0 - W_norm.T
         np.fill_diagonal(dist_col, 0)
 
-    elif filtration == 'correlation':
+    elif filtration == "correlation":
         # Correlation-based distance
         corr_row = np.corrcoef(W_sub)
         corr_row = np.nan_to_num(corr_row, nan=0.0)
@@ -121,12 +119,15 @@ def weight_graph_persistence(
     # Compute persistent homology using ripser
     if HAS_TDA:
         # Ripser expects distance matrix
-        diag_row = ripser(dist_row, distance_matrix=True, maxdim=max_dim)['dgms']
-        diag_col = ripser(dist_col, distance_matrix=True, maxdim=max_dim)['dgms']
+        diag_row = ripser(dist_row, distance_matrix=True, maxdim=max_dim)["dgms"]
+        diag_col = ripser(dist_col, distance_matrix=True, maxdim=max_dim)["dgms"]
 
         # Combine row and column diagrams (union of features)
-        h0_combined = np.vstack([diag_row[0], diag_col[0]]) if len(diag_row) > 0 and len(diag_col) > 0 else \
-                     (diag_row[0] if len(diag_row) > 0 else diag_col[0])
+        h0_combined = (
+            np.vstack([diag_row[0], diag_col[0]])
+            if len(diag_row) > 0 and len(diag_col) > 0
+            else (diag_row[0] if len(diag_row) > 0 else diag_col[0])
+        )
 
         h1_combined = None
         if max_dim >= 1:
@@ -156,17 +157,11 @@ def weight_graph_persistence(
         h1_combined = None
         h2_combined = None
 
-    return PersistenceDiagram(
-        h0=h0_combined,
-        h1=h1_combined,
-        h2=h2_combined
-    )
+    return PersistenceDiagram(h0=h0_combined, h1=h1_combined, h2=h2_combined)
 
 
 def persistence_landscape(
-    diagram: PersistenceDiagram,
-    resolution: int = 100,
-    hom_deg: int = 1
+    diagram: PersistenceDiagram, resolution: int = 100, hom_deg: int = 1
 ) -> np.ndarray:
     """
     Convert persistence diagram to persistence landscape (vector for ML).
@@ -215,9 +210,7 @@ def persistence_landscape(
 
 
 def topological_change_score(
-    diagram_pre: PersistenceDiagram,
-    diagram_post: PersistenceDiagram,
-    metric: str = 'bottleneck'
+    diagram_pre: PersistenceDiagram, diagram_post: PersistenceDiagram, metric: str = "bottleneck"
 ) -> float:
     """
     Compute distance between persistence diagrams (topological change).
@@ -257,16 +250,13 @@ def topological_change_score(
     combined_pre = combine(diagram_pre)
     combined_post = combine(diagram_post)
 
-    if metric == 'bottleneck':
+    if metric == "bottleneck":
         return bottleneck(combined_pre, combined_post)
     else:
         return wasserstein(combined_pre, combined_post)
 
 
-def analyze_weight_topology(
-    W: np.ndarray,
-    k_bottom: int = 16
-) -> TopologyResult:
+def analyze_weight_topology(W: np.ndarray, k_bottom: int = 16) -> TopologyResult:
     """
     Full topological analysis of a weight matrix.
 
@@ -307,14 +297,11 @@ def analyze_weight_topology(
         persistence_landscape=landscape_h1,
         total_persistence=total_pers,
         max_persistence_h0=max_pers_h0,
-        max_persistence_h1=max_pers_h1
+        max_persistence_h1=max_pers_h1,
     )
 
 
-def topology_diff(
-    W_pre: np.ndarray,
-    W_post: np.ndarray
-) -> dict:
+def topology_diff(W_pre: np.ndarray, W_post: np.ndarray) -> dict:
     """
     Compare topology of two weight matrices (base vs fine-tuned).
 
@@ -324,28 +311,28 @@ def topology_diff(
     post = analyze_weight_topology(W_post)
 
     # Diagram distance
-    bottleneck_dist = topological_change_score(pre.diagram, post.diagram, 'bottleneck')
-    wasserstein_dist = topological_change_score(pre.diagram, post.diagram, 'wasserstein')
+    bottleneck_dist = topological_change_score(pre.diagram, post.diagram, "bottleneck")
+    wasserstein_dist = topological_change_score(pre.diagram, post.diagram, "wasserstein")
 
     # Landscape distance (L2)
     if pre.persistence_landscape is not None and post.persistence_landscape is not None:
-        landscape_dist = float(np.linalg.norm(
-            pre.persistence_landscape - post.persistence_landscape
-        ))
+        landscape_dist = float(
+            np.linalg.norm(pre.persistence_landscape - post.persistence_landscape)
+        )
     else:
         landscape_dist = 0.0
 
     return {
-        'betti_change': (
+        "betti_change": (
             post.betti_numbers[0] - pre.betti_numbers[0],
-            post.betti_numbers[1] - pre.betti_numbers[1]
+            post.betti_numbers[1] - pre.betti_numbers[1],
         ),
-        'total_persistence_change': post.total_persistence - pre.total_persistence,
-        'max_persistence_h0_change': post.max_persistence_h0 - pre.max_persistence_h0,
-        'max_persistence_h1_change': post.max_persistence_h1 - pre.max_persistence_h1,
-        'bottleneck_distance': bottleneck_dist,
-        'wasserstein_distance': wasserstein_dist,
-        'landscape_distance': landscape_dist,
+        "total_persistence_change": post.total_persistence - pre.total_persistence,
+        "max_persistence_h0_change": post.max_persistence_h0 - pre.max_persistence_h0,
+        "max_persistence_h1_change": post.max_persistence_h1 - pre.max_persistence_h1,
+        "bottleneck_distance": bottleneck_dist,
+        "wasserstein_distance": wasserstein_dist,
+        "landscape_distance": landscape_dist,
     }
 
 
@@ -359,7 +346,9 @@ if __name__ == "__main__":
     result = analyze_weight_topology(W)
     print(f"Random weights: b0={result.betti_numbers[0]}, b1={result.betti_numbers[1]}")
     print(f"  total_persistence={result.total_persistence:.4f}")
-    print(f"  max_pers_h0={result.max_persistence_h0:.4f}, max_pers_h1={result.max_persistence_h1:.4f}")
+    print(
+        f"  max_pers_h0={result.max_persistence_h0:.4f}, max_pers_h1={result.max_persistence_h1:.4f}"
+    )
 
     # Test 2: Structured weight matrix (low-rank + noise)
     signal = np.outer(np.random.randn(64), np.random.randn(64)).astype(np.float32) * 0.5

@@ -2,6 +2,7 @@
 TDD tests for RMT enhancements: Small Singular Values Matter (NeurIPS 2025)
 and Dyson Brownian Motion analysis (PhysRevE 2025).
 """
+
 import numpy as np
 import pytest
 
@@ -28,7 +29,9 @@ class TestSmallSingularValueAnalysis:
         U = np.linalg.qr(np.random.randn(m, m).astype(np.float32))[0]
         V = np.linalg.qr(np.random.randn(n, n).astype(np.float32))[0]
         # Small SVs much smaller than noise floor
-        small_svals = np.array([0.001] * 8 + [0.01] * 8 + [0.05] * 8)  # 8 very small, 8 small, 8 medium
+        small_svals = np.array(
+            [0.001] * 8 + [0.01] * 8 + [0.05] * 8
+        )  # 8 very small, 8 small, 8 medium
         svals = np.concatenate([small_svals, np.random.uniform(0.07, 0.3, m - len(small_svals))])
         svals = np.sort(svals)[::-1]  # Descending
 
@@ -39,7 +42,9 @@ class TestSmallSingularValueAnalysis:
 
         # The very small SVs (0.001) should be detected as signal
         # since they're below the MP lower edge (~0.065)
-        assert result.small_signal_rank >= 6, f"Expected ~8 small signals, got {result.small_signal_rank}"
+        assert result.small_signal_rank >= 6, (
+            f"Expected ~8 small signals, got {result.small_signal_rank}"
+        )
         assert result.mp_lower_edge is not None
         assert result.small_singular_values is not None
 
@@ -111,7 +116,9 @@ class TestDysonBrownianMotionAnalysis:
         poisson_small = np.mean(spacings_poisson < 0.5)
 
         # GOE has level repulsion -> fewer small spacings
-        assert goe_small < poisson_small, f"GOE small spacing frac {goe_small} should be < Poisson {poisson_small}"
+        assert goe_small < poisson_small, (
+            f"GOE small spacing frac {goe_small} should be < Poisson {poisson_small}"
+        )
 
         # Also test the repulsion function returns positive value
         repulsion = compute_eigenvalue_repulsion(evals)
@@ -172,8 +179,8 @@ class TestSequentialSignalDetection:
         weak_signal = np.outer(np.random.randn(m), np.random.randn(n)).astype(np.float32) * 0.08
         matrix = noise + weak_signal
 
-        single_rank = sequential_signal_rank(matrix, method='single')
-        seq_rank = sequential_signal_rank(matrix, method='sequential')
+        single_rank = sequential_signal_rank(matrix, method="single")
+        seq_rank = sequential_signal_rank(matrix, method="sequential")
 
         assert seq_rank >= single_rank
 
@@ -186,7 +193,7 @@ class TestSequentialSignalDetection:
         n_trials = 50
         for _ in range(n_trials):
             n = np.random.randn(256, 256).astype(np.float32) * 0.01
-            rank = sequential_signal_rank(n, method='sequential', alpha=0.05)
+            rank = sequential_signal_rank(n, method="sequential", alpha=0.05)
             if rank > 0:
                 false_positives += 1
 

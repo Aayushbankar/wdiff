@@ -2,6 +2,7 @@
 TDD tests for RMT-enhanced spectral analysis.
 Tests that compute_spectral_bundle uses RMT-grounded signal rank with p-values.
 """
+
 import numpy as np
 import pytest
 
@@ -26,9 +27,9 @@ class TestRMTEnhancedSpectralBundle:
             rmt_noise_std=0.1,
             rmt_signal_rank=1,
         )
-        assert hasattr(bundle, 'rmt_p_values')
-        assert hasattr(bundle, 'rmt_noise_std')
-        assert hasattr(bundle, 'rmt_signal_rank')
+        assert hasattr(bundle, "rmt_p_values")
+        assert hasattr(bundle, "rmt_noise_std")
+        assert hasattr(bundle, "rmt_signal_rank")
 
     def test_compute_spectral_bundle_uses_rmt_signal_rank(self):
         """compute_spectral_bundle should use RMT-grounded signal rank."""
@@ -41,9 +42,9 @@ class TestRMTEnhancedSpectralBundle:
         bundle = compute_spectral_bundle(matrix, k=16)
 
         # Should have RMT fields
-        assert hasattr(bundle, 'rmt_p_values')
-        assert hasattr(bundle, 'rmt_noise_std')
-        assert hasattr(bundle, 'rmt_signal_rank')
+        assert hasattr(bundle, "rmt_p_values")
+        assert hasattr(bundle, "rmt_noise_std")
+        assert hasattr(bundle, "rmt_signal_rank")
 
         # RMT signal rank should be 1 for rank-1 signal
         assert bundle.rmt_signal_rank >= 1

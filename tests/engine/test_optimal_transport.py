@@ -2,6 +2,7 @@
 TDD tests for Optimal Transport / Wasserstein geometry (Model Merging & Alignment).
 Based on: NeurIPS 2020 Model Fusion via OT, ICLR 2024 Transformer Fusion, ICLR 2026 LS-MERGE.
 """
+
 import numpy as np
 import pytest
 
@@ -37,8 +38,8 @@ class TestWassersteinWeightDistance:
         W1 = np.random.randn(128, 64).astype(np.float32)
         W2 = np.random.randn(128, 64).astype(np.float32)
 
-        d_row = wasserstein_weight_distance(W1, W2, space='row')
-        d_col = wasserstein_weight_distance(W1, W2, space='column')
+        d_row = wasserstein_weight_distance(W1, W2, space="row")
+        d_col = wasserstein_weight_distance(W1, W2, space="column")
 
         assert d_row >= 0
         assert d_col >= 0
@@ -55,7 +56,7 @@ class TestWassersteinWeightDistance:
         # Euclidean distance large due to permutation
         euclid = np.linalg.norm(W - W_perm)
         # Wasserstein should be small (same distribution, just permuted)
-        wass = wasserstein_weight_distance(W, W_perm, space='row')
+        wass = wasserstein_weight_distance(W, W_perm, space="row")
 
         assert wass < euclid * 0.1  # Much smaller
 
@@ -157,10 +158,7 @@ class TestGromovWassersteinHeterogeneous:
 
         # Create two matrices with same structure but different sizes
         W1 = np.random.randn(32, 32).astype(np.float32)
-        W2 = np.block([
-            [W1, np.zeros((32, 32))],
-            [np.zeros((32, 32)), W1]
-        ])
+        W2 = np.block([[W1, np.zeros((32, 32))], [np.zeros((32, 32)), W1]])
 
         coupling = gromov_wasserstein_align(W1, W2)
 
