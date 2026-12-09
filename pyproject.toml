@@ -50,6 +50,22 @@ dev = [
     "ruff>=0.1.0",
 ]
 
+# Optional dependencies for advanced features
+ot = [
+    "pot>=0.9.0",
+]
+tda = [
+    "ripser>=0.6.0",
+    "persim>=0.3.1",
+    "scikit-tda>=1.1.0",
+]
+full = [
+    "pot>=0.9.0",
+    "ripser>=0.6.0",
+    "persim>=0.3.1",
+    "scikit-tda>=1.1.0",
+]
+
 [project.scripts]
 wdiff = "wdiff.cli:main"
 
