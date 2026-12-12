@@ -1,0 +1,53 @@
+work_record:
+  id: wrk_20261212_120000_kb_bisag_update
+  timestamp: '2026-12-12T12:00:00+05:30'
+  intent:
+    task: 'KB re-understanding + BISAG-N biodata: append Dec-09 research push to KB, verify test suite fresh'
+    phase: 'kb-update'
+    persona: general
+    model: opencode/muse-ember-1.1-free
+    complexity_triggers: []
+  execution:
+    steps:
+      - step: audit_commits
+        status: completed
+        evidence:
+          - type: command
+            ref: 'git log --since=2026-11-28 (c66ab7e..255ae3e, 2026-12-09)'
+        outcome: '7 research modules + RMT integration + POT fix + scipy required dep + ruff clean confirmed on disk (src/wdiff/engine/{rmt,optimal_transport,topology,information,geometry,compressed_sensing,changepoint}.py)'
+      - step: verify_tests
+        status: completed
+        evidence:
+          - type: command
+            ref: '.venv/bin/pytest tests/ -q -> 235 passed, 9 warnings in 49.01s (2026-12-12)'
+        outcome: 'Full suite green fresh-run; 9 warnings are POT Sinkhorn numerical warnings in OT tests (pre-existing)'
+      - step: kb_writeback
+        status: completed
+        evidence:
+          - type: file
+            path: '/mnt/work/about_me/01_Personal/projects/proj-wdiff.md'
+          - type: file
+            path: '/mnt/work/about_me/01_Personal/technical_journey.md (Append Update 2026-12-12)'
+        outcome: 'wdiff selected by user as flagship project #1 for BISAG-N biodata PDF'
+  artifacts:
+    - {type: file, path: '/mnt/work/about_me/01_Personal/projects/proj-wdiff.md', verified: true}
+    - {type: file, path: '/mnt/work/about_me/01_Personal/Resumes/Biodata_BISAG-N_Aayush_Bankar.pdf', verified: true}
+  learned:
+    patterns:
+      - 'WORKLOG.md stops at Iteration 11 (2026-11-28); Dec-09 commits are the de-facto Iteration 12 content - git log is the source until WORKLOG is appended'
+      - 'Untracked in wdiff: .env (secrets - never read/commit), docs/learning/05-10, graphify-out/, models/'
+    dead_ends: []
+    promoted_to_skill_kb: []
+  next:
+    - 'Calibration on 50+ fine-tuned models (WORKLOG Iteration 12 planned)'
+    - 'Commit or gitignore docs/learning/05-10_*.md'
+  verification:
+    claims:
+      - claim: '235/235 tests pass'
+        evidence: 'pytest fresh run 2026-12-12: 235 passed in 49.01s'
+        method: RUNTIME
+        status: VERIFIED
+      - claim: 'Research modules present on disk'
+        evidence: 'ls src/wdiff/engine/ shows rmt.py, optimal_transport.py, topology.py, information.py, geometry.py, compressed_sensing.py, changepoint.py'
+        method: STATIC
+        status: VERIFIED
