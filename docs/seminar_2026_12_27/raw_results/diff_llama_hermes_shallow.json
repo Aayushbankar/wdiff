@@ -1,0 +1,5771 @@
+{
+  "model_a": "/mnt/legion/models/Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+  "model_b": "/mnt/legion/models/Hermes-3-Llama-3.2-3B-Q4_K_M.gguf",
+  "format_a": "gguf",
+  "format_b": "gguf",
+  "duration_seconds": 410.48721409300015,
+  "peak_ram_mb": 4194.34,
+  "summary": {
+    "matched_count": 255,
+    "partial_match_count": 0,
+    "mismatched_shape_count": 0,
+    "only_in_a_count": 0,
+    "only_in_b_count": 0,
+    "lens_analyzed_count": 0,
+    "mean_frobenius": 0.13986708634144845,
+    "max_frobenius": 0.21571722252981818,
+    "max_frobenius_tensor": "blk.2.attn_output.weight",
+    "min_cosine": 0.9771463457892826
+  },
+  "tensors": [
+    {
+      "name": "blk.0.attn_k.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.13322124207589225,
+        "cosine_similarity": 0.991565745764366,
+        "max_element_delta": 0.09428691864013672,
+        "mean_element_delta": 0.003981708540000757
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.0.attn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.045376192436459434,
+        "cosine_similarity": 0.9990021688319698,
+        "max_element_delta": 0.07421875,
+        "mean_element_delta": 0.0033146676141768694
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.0.attn_output.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.21103932155141117,
+        "cosine_similarity": 0.9781517428363478,
+        "max_element_delta": 0.05085897445678711,
+        "mean_element_delta": 0.0020002361427044787
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.0.attn_q.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.13659732755450482,
+        "cosine_similarity": 0.991147218588219,
+        "max_element_delta": 0.12563037872314453,
+        "mean_element_delta": 0.003369628531130628
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.0.attn_v.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.16834969682136183,
+        "cosine_similarity": 0.9859684696597363,
+        "max_element_delta": 0.04189896583557129,
+        "mean_element_delta": 0.0014669078601059482
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.0.ffn_down.weight",
+      "shape_a": [
+        3072,
+        8192
+      ],
+      "shape_b": [
+        3072,
+        8192
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.13830682831087746,
+        "cosine_similarity": 0.9907662400301319,
+        "max_element_delta": 0.045958518981933594,
+        "mean_element_delta": 0.0019216612590777042
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.0.ffn_gate.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.16260162823108235,
+        "cosine_similarity": 0.9871796978418523,
+        "max_element_delta": 0.03880929946899414,
+        "mean_element_delta": 0.0024062085666779844
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.0.ffn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.027099950544284615,
+        "cosine_similarity": 0.9998899838706942,
+        "max_element_delta": 0.017578125,
+        "mean_element_delta": 0.0034565904643386602
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.0.ffn_up.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.167189835430592,
+        "cosine_similarity": 0.9864052932902245,
+        "max_element_delta": 0.0335918664932251,
+        "mean_element_delta": 0.0023433568323956897
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.1.attn_k.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1192717529802967,
+        "cosine_similarity": 0.9933145711735376,
+        "max_element_delta": 0.04203987121582031,
+        "mean_element_delta": 0.0028617453114255418
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.1.attn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.03002192833459126,
+        "cosine_similarity": 0.9999194573270013,
+        "max_element_delta": 0.0234375,
+        "mean_element_delta": 0.004157466348260641
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.1.attn_output.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.19065577941485132,
+        "cosine_similarity": 0.9821725729124722,
+        "max_element_delta": 0.03870582580566406,
+        "mean_element_delta": 0.002068792223673831
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.1.attn_q.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.13326125305472658,
+        "cosine_similarity": 0.9915622669855528,
+        "max_element_delta": 0.046773433685302734,
+        "mean_element_delta": 0.0026111880554695846
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.1.attn_v.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.16805252170667728,
+        "cosine_similarity": 0.9860451269925931,
+        "max_element_delta": 0.048748016357421875,
+        "mean_element_delta": 0.001716508753058103
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.1.ffn_down.weight",
+      "shape_a": [
+        3072,
+        8192
+      ],
+      "shape_b": [
+        3072,
+        8192
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.17622607812722507,
+        "cosine_similarity": 0.9850733570120971,
+        "max_element_delta": 0.07345813512802124,
+        "mean_element_delta": 0.00216999783178314
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.1.ffn_gate.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1677243915899063,
+        "cosine_similarity": 0.9863655893970388,
+        "max_element_delta": 0.059931278228759766,
+        "mean_element_delta": 0.002517442290293085
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.1.ffn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.03044683335473617,
+        "cosine_similarity": 0.9999487628519789,
+        "max_element_delta": 0.0107421875,
+        "mean_element_delta": 0.004970047622919083
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.1.ffn_up.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.17147781989475558,
+        "cosine_similarity": 0.9857074017698413,
+        "max_element_delta": 0.07724761962890625,
+        "mean_element_delta": 0.0024077528958722874
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.10.attn_k.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.14399009659132767,
+        "cosine_similarity": 0.9900220547043309,
+        "max_element_delta": 0.03442668914794922,
+        "mean_element_delta": 0.0033931135410891025
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.10.attn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.032283839450121865,
+        "cosine_similarity": 0.9999786683945734,
+        "max_element_delta": 0.03125,
+        "mean_element_delta": 0.01223882008343935
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.10.attn_output.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18227664634675356,
+        "cosine_similarity": 0.983787855700375,
+        "max_element_delta": 0.06694984436035156,
+        "mean_element_delta": 0.001999516356950911
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.10.attn_q.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1634919644440234,
+        "cosine_similarity": 0.9870622423548218,
+        "max_element_delta": 0.026300787925720215,
+        "mean_element_delta": 0.002984861587587299
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.10.attn_v.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.19647577295580587,
+        "cosine_similarity": 0.9813305334369687,
+        "max_element_delta": 0.013144433498382568,
+        "mean_element_delta": 0.0018402507990155452
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.10.ffn_down.weight",
+      "shape_a": [
+        3072,
+        8192
+      ],
+      "shape_b": [
+        3072,
+        8192
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.17326206537070957,
+        "cosine_similarity": 0.9852597897413891,
+        "max_element_delta": 0.030992507934570312,
+        "mean_element_delta": 0.00236998261682686
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.10.ffn_gate.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1968582315065102,
+        "cosine_similarity": 0.9810281240831125,
+        "max_element_delta": 0.04085540771484375,
+        "mean_element_delta": 0.0029362782119122244
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.10.ffn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.009988424260063437,
+        "cosine_similarity": 0.9999517932911197,
+        "max_element_delta": 0.015625,
+        "mean_element_delta": 0.0019790332298725843
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.10.ffn_up.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1854948519407065,
+        "cosine_similarity": 0.9830913826191832,
+        "max_element_delta": 0.020022153854370117,
+        "mean_element_delta": 0.0025568084977483827
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.11.attn_k.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.14231696977438346,
+        "cosine_similarity": 0.9902097260287088,
+        "max_element_delta": 0.028738021850585938,
+        "mean_element_delta": 0.003320368646143379
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.11.attn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.02493090563482337,
+        "cosine_similarity": 0.9999779453810153,
+        "max_element_delta": 0.0234375,
+        "mean_element_delta": 0.008848349563777447
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.11.attn_output.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.17002779215212485,
+        "cosine_similarity": 0.9859052444808968,
+        "max_element_delta": 0.04327201843261719,
+        "mean_element_delta": 0.0020274161988203965
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.11.attn_q.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.16345167218828316,
+        "cosine_similarity": 0.9870231769349671,
+        "max_element_delta": 0.02400970458984375,
+        "mean_element_delta": 0.0030005496835264645
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.11.attn_v.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.170055038290401,
+        "cosine_similarity": 0.9860353414688912,
+        "max_element_delta": 0.01274251937866211,
+        "mean_element_delta": 0.0018851319692885227
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.11.ffn_down.weight",
+      "shape_a": [
+        3072,
+        8192
+      ],
+      "shape_b": [
+        3072,
+        8192
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.17292606559209894,
+        "cosine_similarity": 0.9853330465819771,
+        "max_element_delta": 0.03894615173339844,
+        "mean_element_delta": 0.0023893805422569394
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.11.ffn_gate.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.20019488859081155,
+        "cosine_similarity": 0.9803652186112519,
+        "max_element_delta": 0.03944253921508789,
+        "mean_element_delta": 0.0029389351189787285
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.11.ffn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.009252298748330489,
+        "cosine_similarity": 0.9999596818724685,
+        "max_element_delta": 0.013671875,
+        "mean_element_delta": 0.001887162565253675
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.11.ffn_up.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18514982801003443,
+        "cosine_similarity": 0.9831519524090729,
+        "max_element_delta": 0.030327796936035156,
+        "mean_element_delta": 0.002577566724561109
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.12.attn_k.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1472508781972876,
+        "cosine_similarity": 0.9896715749783389,
+        "max_element_delta": 0.026946544647216797,
+        "mean_element_delta": 0.003472449285898923
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.12.attn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.035037001258957305,
+        "cosine_similarity": 0.9999844687009503,
+        "max_element_delta": 0.03125,
+        "mean_element_delta": 0.01449855137616396
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.12.attn_output.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18240379636025236,
+        "cosine_similarity": 0.9837427740050491,
+        "max_element_delta": 0.07143688201904297,
+        "mean_element_delta": 0.002054134444013774
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.12.attn_q.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.16658686202553635,
+        "cosine_similarity": 0.9866086113068859,
+        "max_element_delta": 0.02860260009765625,
+        "mean_element_delta": 0.0030738088083934498
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.12.attn_v.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.19826128359563883,
+        "cosine_similarity": 0.9809227570414721,
+        "max_element_delta": 0.015896499156951904,
+        "mean_element_delta": 0.001948525113997827
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.12.ffn_down.weight",
+      "shape_a": [
+        3072,
+        8192
+      ],
+      "shape_b": [
+        3072,
+        8192
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1870772864184005,
+        "cosine_similarity": 0.9827866314522127,
+        "max_element_delta": 0.06200695037841797,
+        "mean_element_delta": 0.0025750080075042092
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.12.ffn_gate.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.20138885255141512,
+        "cosine_similarity": 0.9800934672763572,
+        "max_element_delta": 0.048065185546875,
+        "mean_element_delta": 0.002951135228533038
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.12.ffn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.01114919053856936,
+        "cosine_similarity": 0.999960540192159,
+        "max_element_delta": 0.01171875,
+        "mean_element_delta": 0.0025736491661518812
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.12.ffn_up.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18481093971605958,
+        "cosine_similarity": 0.9831960781233298,
+        "max_element_delta": 0.03128242492675781,
+        "mean_element_delta": 0.002600142710979488
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.13.attn_k.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.14842847587316155,
+        "cosine_similarity": 0.9894866839595508,
+        "max_element_delta": 0.03373575210571289,
+        "mean_element_delta": 0.003478237778494986
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.13.attn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.03141832334767736,
+        "cosine_similarity": 0.9999835111160877,
+        "max_element_delta": 0.03125,
+        "mean_element_delta": 0.012904644012451172
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.13.attn_output.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.17350525790941912,
+        "cosine_similarity": 0.9852661996743116,
+        "max_element_delta": 0.028716087341308594,
+        "mean_element_delta": 0.002001806258186257
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.13.attn_q.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.16761666399763192,
+        "cosine_similarity": 0.9864087170467819,
+        "max_element_delta": 0.03569984436035156,
+        "mean_element_delta": 0.0030010774792306925
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.13.attn_v.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18465446838232707,
+        "cosine_similarity": 0.9833939026471648,
+        "max_element_delta": 0.012223005294799805,
+        "mean_element_delta": 0.0018987945726015216
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.13.ffn_down.weight",
+      "shape_a": [
+        3072,
+        8192
+      ],
+      "shape_b": [
+        3072,
+        8192
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.17276572533560103,
+        "cosine_similarity": 0.9853058288240677,
+        "max_element_delta": 0.03607654571533203,
+        "mean_element_delta": 0.002407539504818127
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.13.ffn_gate.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.20031440740209502,
+        "cosine_similarity": 0.9802822471006997,
+        "max_element_delta": 0.06382083892822266,
+        "mean_element_delta": 0.002969255554447159
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.13.ffn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.012443477300662321,
+        "cosine_similarity": 0.9999676927871759,
+        "max_element_delta": 0.009765625,
+        "mean_element_delta": 0.003137826919555664
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.13.ffn_up.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18445926598631515,
+        "cosine_similarity": 0.9832452587166148,
+        "max_element_delta": 0.030160903930664062,
+        "mean_element_delta": 0.002591850371002143
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.14.attn_k.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.14724533746295806,
+        "cosine_similarity": 0.9896058268811648,
+        "max_element_delta": 0.03234553337097168,
+        "mean_element_delta": 0.0033253493043237845
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.14.attn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.03255718646635153,
+        "cosine_similarity": 0.9999760338215951,
+        "max_element_delta": 0.0234375,
+        "mean_element_delta": 0.013286749832332134
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.14.attn_output.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1794097643263117,
+        "cosine_similarity": 0.9843146616672879,
+        "max_element_delta": 0.04908180236816406,
+        "mean_element_delta": 0.002159899558724495
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.14.attn_q.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.16326188822182516,
+        "cosine_similarity": 0.9871400185292972,
+        "max_element_delta": 0.03850507736206055,
+        "mean_element_delta": 0.0031422090681556053
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.14.attn_v.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.17808774354278706,
+        "cosine_similarity": 0.9846463392014639,
+        "max_element_delta": 0.014072895050048828,
+        "mean_element_delta": 0.0019233956593135797
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.14.ffn_down.weight",
+      "shape_a": [
+        3072,
+        8192
+      ],
+      "shape_b": [
+        3072,
+        8192
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.17018573682810093,
+        "cosine_similarity": 0.9857808718043871,
+        "max_element_delta": 0.028966188430786133,
+        "mean_element_delta": 0.0023811548496747528
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.14.ffn_gate.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.19871236770269954,
+        "cosine_similarity": 0.9806034391713814,
+        "max_element_delta": 0.03992128372192383,
+        "mean_element_delta": 0.003006474004808505
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.14.ffn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.009438163796232597,
+        "cosine_similarity": 0.9999730052945489,
+        "max_element_delta": 0.009765625,
+        "mean_element_delta": 0.0023822784423828125
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.14.ffn_up.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1826939149806845,
+        "cosine_similarity": 0.9835806947798532,
+        "max_element_delta": 0.02394247055053711,
+        "mean_element_delta": 0.002596412838653824
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.15.attn_k.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.15127634563347456,
+        "cosine_similarity": 0.9891069621547729,
+        "max_element_delta": 0.032684326171875,
+        "mean_element_delta": 0.003439996385698881
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.15.attn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.03434685100437194,
+        "cosine_similarity": 0.9999783077209119,
+        "max_element_delta": 0.02734375,
+        "mean_element_delta": 0.014437357895076275
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.15.attn_output.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18625929156777857,
+        "cosine_similarity": 0.9830741316494457,
+        "max_element_delta": 0.04622220993041992,
+        "mean_element_delta": 0.002247957054723631
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.15.attn_q.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.16854632110984968,
+        "cosine_similarity": 0.9863300056022546,
+        "max_element_delta": 0.030716657638549805,
+        "mean_element_delta": 0.0031984685006136715
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.15.attn_v.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.19307989572126838,
+        "cosine_similarity": 0.9818312186994539,
+        "max_element_delta": 0.014797031879425049,
+        "mean_element_delta": 0.00210244096876977
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.15.ffn_down.weight",
+      "shape_a": [
+        3072,
+        8192
+      ],
+      "shape_b": [
+        3072,
+        8192
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18563471320322028,
+        "cosine_similarity": 0.9830675778356844,
+        "max_element_delta": 0.043107032775878906,
+        "mean_element_delta": 0.0025816076863141766
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.15.ffn_gate.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.19410492938978008,
+        "cosine_similarity": 0.9815211660504959,
+        "max_element_delta": 0.04121589660644531,
+        "mean_element_delta": 0.0030663312415531627
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.15.ffn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.007258293375912568,
+        "cosine_similarity": 0.9999796301606757,
+        "max_element_delta": 0.009765625,
+        "mean_element_delta": 0.0017875035991892219
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.15.ffn_up.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18422446483009933,
+        "cosine_similarity": 0.9833131422614626,
+        "max_element_delta": 0.02626967430114746,
+        "mean_element_delta": 0.002603041119435545
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.16.attn_k.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.14748209518585562,
+        "cosine_similarity": 0.9896686189301914,
+        "max_element_delta": 0.027276992797851562,
+        "mean_element_delta": 0.003462054313918846
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.16.attn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.030261069693050972,
+        "cosine_similarity": 0.9999704250905744,
+        "max_element_delta": 0.0234375,
+        "mean_element_delta": 0.01278249453753233
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.16.attn_output.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.19852645745682104,
+        "cosine_similarity": 0.9806683947807228,
+        "max_element_delta": 0.027204513549804688,
+        "mean_element_delta": 0.0023967716444796374
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.16.attn_q.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1658813164623932,
+        "cosine_similarity": 0.9867559355662606,
+        "max_element_delta": 0.03099346160888672,
+        "mean_element_delta": 0.00316091881405277
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.16.attn_v.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.19019414787193942,
+        "cosine_similarity": 0.9822022044360802,
+        "max_element_delta": 0.01344144344329834,
+        "mean_element_delta": 0.0020167069733929566
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.16.ffn_down.weight",
+      "shape_a": [
+        3072,
+        8192
+      ],
+      "shape_b": [
+        3072,
+        8192
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1751359757479397,
+        "cosine_similarity": 0.9849317494458777,
+        "max_element_delta": 0.028118133544921875,
+        "mean_element_delta": 0.002449633249774763
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.16.ffn_gate.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.19241483202348253,
+        "cosine_similarity": 0.9818612871912096,
+        "max_element_delta": 0.045060157775878906,
+        "mean_element_delta": 0.0030930859926859475
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.16.ffn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.006113975464548371,
+        "cosine_similarity": 0.9999817104799289,
+        "max_element_delta": 0.0107421875,
+        "mean_element_delta": 0.0015145937213674188
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.16.ffn_up.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18654000671764293,
+        "cosine_similarity": 0.9829034311895318,
+        "max_element_delta": 0.0193328857421875,
+        "mean_element_delta": 0.0026246438601210307
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.17.attn_k.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.15208387801867587,
+        "cosine_similarity": 0.9889659608277156,
+        "max_element_delta": 0.030489444732666016,
+        "mean_element_delta": 0.0034278282695178555
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.17.attn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.031525136729117866,
+        "cosine_similarity": 0.9999759173816256,
+        "max_element_delta": 0.0234375,
+        "mean_element_delta": 0.013495683670043945
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.17.attn_output.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.20521379889842956,
+        "cosine_similarity": 0.9794733344122352,
+        "max_element_delta": 0.042447566986083984,
+        "mean_element_delta": 0.0025221533226790094
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.17.attn_q.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.16977386822368173,
+        "cosine_similarity": 0.9861384989852099,
+        "max_element_delta": 0.03194081783294678,
+        "mean_element_delta": 0.00318487568904402
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.17.attn_v.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.19802360900623273,
+        "cosine_similarity": 0.9808667404184503,
+        "max_element_delta": 0.014462530612945557,
+        "mean_element_delta": 0.0021326277102957647
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.17.ffn_down.weight",
+      "shape_a": [
+        3072,
+        8192
+      ],
+      "shape_b": [
+        3072,
+        8192
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.17619163624313958,
+        "cosine_similarity": 0.984789026747953,
+        "max_element_delta": 0.03450202941894531,
+        "mean_element_delta": 0.002474151310221847
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.17.ffn_gate.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.19160836111342683,
+        "cosine_similarity": 0.982017440045859,
+        "max_element_delta": 0.044495582580566406,
+        "mean_element_delta": 0.0030995483897555687
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.17.ffn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.005723528661735659,
+        "cosine_similarity": 0.9999837378550258,
+        "max_element_delta": 0.0087890625,
+        "mean_element_delta": 0.0014404455432668328
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.17.ffn_up.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18781565058123695,
+        "cosine_similarity": 0.982676196418874,
+        "max_element_delta": 0.022913575172424316,
+        "mean_element_delta": 0.002639040718982244
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.18.attn_k.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.15529276199866948,
+        "cosine_similarity": 0.9885351398506034,
+        "max_element_delta": 0.030214786529541016,
+        "mean_element_delta": 0.003442385487081386
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.18.attn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.031160040275204727,
+        "cosine_similarity": 0.9999764292641448,
+        "max_element_delta": 0.03125,
+        "mean_element_delta": 0.013645410537719727
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.18.attn_output.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.21125124124469769,
+        "cosine_similarity": 0.9780990818704014,
+        "max_element_delta": 0.05209064483642578,
+        "mean_element_delta": 0.0025643800199696264
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.18.attn_q.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.17240588154504521,
+        "cosine_similarity": 0.9857081128084877,
+        "max_element_delta": 0.027742624282836914,
+        "mean_element_delta": 0.0032025449460901553
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.18.attn_v.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.2066699537251613,
+        "cosine_similarity": 0.9789819468963871,
+        "max_element_delta": 0.017157316207885742,
+        "mean_element_delta": 0.0023204741308215184
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.18.ffn_down.weight",
+      "shape_a": [
+        3072,
+        8192
+      ],
+      "shape_b": [
+        3072,
+        8192
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18923822070515595,
+        "cosine_similarity": 0.9824092107971899,
+        "max_element_delta": 0.04103374481201172,
+        "mean_element_delta": 0.0026717223279983195
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.18.ffn_gate.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.19131281286888696,
+        "cosine_similarity": 0.9820610716988438,
+        "max_element_delta": 0.04530143737792969,
+        "mean_element_delta": 0.0030887452817485914
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.18.ffn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.00619152321879286,
+        "cosine_similarity": 0.9999831333068826,
+        "max_element_delta": 0.0087890625,
+        "mean_element_delta": 0.0016101995715871453
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.18.ffn_up.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18813486361831236,
+        "cosine_similarity": 0.9826140238720261,
+        "max_element_delta": 0.0264434814453125,
+        "mean_element_delta": 0.00266018158285893
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.19.attn_k.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.15543569204481225,
+        "cosine_similarity": 0.9884196881347195,
+        "max_element_delta": 0.028130054473876953,
+        "mean_element_delta": 0.003460242577527121
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.19.attn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.026882984433789853,
+        "cosine_similarity": 0.999978068168012,
+        "max_element_delta": 0.021484375,
+        "mean_element_delta": 0.011595170013606548
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.19.attn_output.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.197016992327996,
+        "cosine_similarity": 0.9810349062417695,
+        "max_element_delta": 0.034313201904296875,
+        "mean_element_delta": 0.002461207083570116
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.19.attn_q.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.17415082614159827,
+        "cosine_similarity": 0.9853459072858733,
+        "max_element_delta": 0.03207063674926758,
+        "mean_element_delta": 0.0031762541467262257
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.19.attn_v.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1854035060094955,
+        "cosine_similarity": 0.9831869348663581,
+        "max_element_delta": 0.017299294471740723,
+        "mean_element_delta": 0.0021399751278750045
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.19.ffn_down.weight",
+      "shape_a": [
+        3072,
+        8192
+      ],
+      "shape_b": [
+        3072,
+        8192
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.17379673361676737,
+        "cosine_similarity": 0.9851830691598021,
+        "max_element_delta": 0.02909231185913086,
+        "mean_element_delta": 0.002485459207242968
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.19.ffn_gate.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18915643678479652,
+        "cosine_similarity": 0.9824801291414825,
+        "max_element_delta": 0.045346736907958984,
+        "mean_element_delta": 0.003053440186183328
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.19.ffn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.007234800531288522,
+        "cosine_similarity": 0.9999818390585858,
+        "max_element_delta": 0.008544921875,
+        "mean_element_delta": 0.0020836193580180407
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.19.ffn_up.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18543638329802806,
+        "cosine_similarity": 0.9831412723253823,
+        "max_element_delta": 0.03625345230102539,
+        "mean_element_delta": 0.00265520258591323
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.2.attn_k.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.13019490337058728,
+        "cosine_similarity": 0.9918846028444969,
+        "max_element_delta": 0.04477405548095703,
+        "mean_element_delta": 0.0030499819151449024
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.2.attn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.026859146281022747,
+        "cosine_similarity": 0.9999790490197459,
+        "max_element_delta": 0.0234375,
+        "mean_element_delta": 0.00856384914368391
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.2.attn_output.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.21571722252981818,
+        "cosine_similarity": 0.9771463457892826,
+        "max_element_delta": 0.0440826416015625,
+        "mean_element_delta": 0.0022039765617844547
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.2.attn_q.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.14781582234983628,
+        "cosine_similarity": 0.9894747265477497,
+        "max_element_delta": 0.03355550765991211,
+        "mean_element_delta": 0.0027808885995076102
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.2.attn_v.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.2102248304336356,
+        "cosine_similarity": 0.9782415562032626,
+        "max_element_delta": 0.033765971660614014,
+        "mean_element_delta": 0.001921741055317246
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.2.ffn_down.weight",
+      "shape_a": [
+        3072,
+        8192
+      ],
+      "shape_b": [
+        3072,
+        8192
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.16206798470691264,
+        "cosine_similarity": 0.9872671618685771,
+        "max_element_delta": 0.027571678161621094,
+        "mean_element_delta": 0.0022775664427262163
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.2.ffn_gate.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.17108827699193416,
+        "cosine_similarity": 0.9857967745804439,
+        "max_element_delta": 0.03728055953979492,
+        "mean_element_delta": 0.0025921937862657765
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.2.ffn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.025008111427314576,
+        "cosine_similarity": 0.9999723348606615,
+        "max_element_delta": 0.009765625,
+        "mean_element_delta": 0.004969607573002577
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.2.ffn_up.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1758534979432066,
+        "cosine_similarity": 0.984942795602822,
+        "max_element_delta": 0.03060150146484375,
+        "mean_element_delta": 0.0024483231302999306
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.20.attn_k.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.15364085630025584,
+        "cosine_similarity": 0.9887434984448236,
+        "max_element_delta": 0.02891826629638672,
+        "mean_element_delta": 0.0033894890566064837
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.20.attn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.02920140201517461,
+        "cosine_similarity": 0.9999771866887855,
+        "max_element_delta": 0.0234375,
+        "mean_element_delta": 0.013122637756168842
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.20.attn_output.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.20648344150414452,
+        "cosine_similarity": 0.9791404443350296,
+        "max_element_delta": 0.04943656921386719,
+        "mean_element_delta": 0.002694072968457325
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.20.attn_q.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.17394622748260516,
+        "cosine_similarity": 0.9854195090356945,
+        "max_element_delta": 0.026706218719482422,
+        "mean_element_delta": 0.0031797735697093937
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.20.attn_v.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18317475294206853,
+        "cosine_similarity": 0.9836137247871847,
+        "max_element_delta": 0.015681445598602295,
+        "mean_element_delta": 0.0023317276248159637
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.20.ffn_down.weight",
+      "shape_a": [
+        3072,
+        8192
+      ],
+      "shape_b": [
+        3072,
+        8192
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.16335489536788972,
+        "cosine_similarity": 0.9869502677674893,
+        "max_element_delta": 0.02004241943359375,
+        "mean_element_delta": 0.0023531417934942547
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.20.ffn_gate.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1907814534905616,
+        "cosine_similarity": 0.9821905794445106,
+        "max_element_delta": 0.04043245315551758,
+        "mean_element_delta": 0.003074382308907294
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.20.ffn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.008256061245099354,
+        "cosine_similarity": 0.999982270524825,
+        "max_element_delta": 0.009765625,
+        "mean_element_delta": 0.0025049049872905016
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.20.ffn_up.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18933448541985273,
+        "cosine_similarity": 0.982437364835194,
+        "max_element_delta": 0.01885986328125,
+        "mean_element_delta": 0.0027515873650519516
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.21.attn_k.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.15736867065994073,
+        "cosine_similarity": 0.9881979765437326,
+        "max_element_delta": 0.03499174118041992,
+        "mean_element_delta": 0.0032872947821071343
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.21.attn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.031794742931664254,
+        "cosine_similarity": 0.9999736045839154,
+        "max_element_delta": 0.0234375,
+        "mean_element_delta": 0.014394680969417095
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.21.attn_output.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.19950562418061277,
+        "cosine_similarity": 0.9806335103847738,
+        "max_element_delta": 0.030660629272460938,
+        "mean_element_delta": 0.002730189046063616
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.21.attn_q.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.17453306160032198,
+        "cosine_similarity": 0.9853445676960102,
+        "max_element_delta": 0.029098987579345703,
+        "mean_element_delta": 0.003100611541457157
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.21.attn_v.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18965120887288167,
+        "cosine_similarity": 0.9825333362162056,
+        "max_element_delta": 0.018813014030456543,
+        "mean_element_delta": 0.002598007073743247
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.21.ffn_down.weight",
+      "shape_a": [
+        3072,
+        8192
+      ],
+      "shape_b": [
+        3072,
+        8192
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.19497197309767492,
+        "cosine_similarity": 0.9813731294649052,
+        "max_element_delta": 0.03699493408203125,
+        "mean_element_delta": 0.0028155141768332705
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.21.ffn_gate.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.19087703095070174,
+        "cosine_similarity": 0.982181332508371,
+        "max_element_delta": 0.03773641586303711,
+        "mean_element_delta": 0.0030885026098109356
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.21.ffn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.009089745422861796,
+        "cosine_similarity": 0.9999821449031447,
+        "max_element_delta": 0.009765625,
+        "mean_element_delta": 0.0029190380591899157
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.21.ffn_up.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1922903104206364,
+        "cosine_similarity": 0.9818864894204803,
+        "max_element_delta": 0.024348020553588867,
+        "mean_element_delta": 0.002800601472083978
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.22.attn_k.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.15761839138461334,
+        "cosine_similarity": 0.9880903615791977,
+        "max_element_delta": 0.03535795211791992,
+        "mean_element_delta": 0.0032552368737318225
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.22.attn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.030385480714627638,
+        "cosine_similarity": 0.9999762210569754,
+        "max_element_delta": 0.0234375,
+        "mean_element_delta": 0.013863484375178814
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.22.attn_output.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.19846202662248383,
+        "cosine_similarity": 0.9808616624850583,
+        "max_element_delta": 0.043317317962646484,
+        "mean_element_delta": 0.0027409553542838694
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.22.attn_q.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.17399541797743293,
+        "cosine_similarity": 0.9853986117220641,
+        "max_element_delta": 0.027231931686401367,
+        "mean_element_delta": 0.0030720481229562007
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.22.attn_v.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18903091649754578,
+        "cosine_similarity": 0.9827046496455519,
+        "max_element_delta": 0.019236505031585693,
+        "mean_element_delta": 0.002615923556239371
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.22.ffn_down.weight",
+      "shape_a": [
+        3072,
+        8192
+      ],
+      "shape_b": [
+        3072,
+        8192
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.19727839488831725,
+        "cosine_similarity": 0.9809431188083124,
+        "max_element_delta": 0.04590892791748047,
+        "mean_element_delta": 0.0028610399260268573
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.22.ffn_gate.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1905790273827277,
+        "cosine_similarity": 0.9822515674072182,
+        "max_element_delta": 0.035147666931152344,
+        "mean_element_delta": 0.003107086068924995
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.22.ffn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.01094328033423911,
+        "cosine_similarity": 0.9999837769580815,
+        "max_element_delta": 0.009765625,
+        "mean_element_delta": 0.0038209755439311266
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.22.ffn_up.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.19349136789278046,
+        "cosine_similarity": 0.9816732003002714,
+        "max_element_delta": 0.025534629821777344,
+        "mean_element_delta": 0.00282911327831196
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.23.attn_k.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.15565364503584353,
+        "cosine_similarity": 0.988411813783029,
+        "max_element_delta": 0.0315399169921875,
+        "mean_element_delta": 0.0033461015061675425
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.23.attn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.028665013874004473,
+        "cosine_similarity": 0.999972761833224,
+        "max_element_delta": 0.0234375,
+        "mean_element_delta": 0.012571573257446289
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.23.attn_output.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.19304821169431818,
+        "cosine_similarity": 0.9818928676874785,
+        "max_element_delta": 0.04180335998535156,
+        "mean_element_delta": 0.0026696992947942513
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.23.attn_q.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1747031619849649,
+        "cosine_similarity": 0.9852646703273898,
+        "max_element_delta": 0.023810744285583496,
+        "mean_element_delta": 0.0030905994787846997
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.23.attn_v.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1494262874817506,
+        "cosine_similarity": 0.9892842710746688,
+        "max_element_delta": 0.014982819557189941,
+        "mean_element_delta": 0.0021450933195789426
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.23.ffn_down.weight",
+      "shape_a": [
+        3072,
+        8192
+      ],
+      "shape_b": [
+        3072,
+        8192
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.17087514504150295,
+        "cosine_similarity": 0.985742691403699,
+        "max_element_delta": 0.02294921875,
+        "mean_element_delta": 0.0024648385963388364
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.23.ffn_gate.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18870853717476194,
+        "cosine_similarity": 0.982621339889675,
+        "max_element_delta": 0.051116943359375,
+        "mean_element_delta": 0.003123168380713063
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.23.ffn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.01469628397985799,
+        "cosine_similarity": 0.9999847730215059,
+        "max_element_delta": 0.01171875,
+        "mean_element_delta": 0.005622386932373047
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.23.ffn_up.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.19443121932836524,
+        "cosine_similarity": 0.9815126499442799,
+        "max_element_delta": 0.020441412925720215,
+        "mean_element_delta": 0.0028369614808880783
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.24.attn_k.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.15964182516134715,
+        "cosine_similarity": 0.9878280154086342,
+        "max_element_delta": 0.04112577438354492,
+        "mean_element_delta": 0.003304292561134995
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.24.attn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.029863518954513748,
+        "cosine_similarity": 0.9999806741281976,
+        "max_element_delta": 0.02734375,
+        "mean_element_delta": 0.014213185757398605
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.24.attn_output.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1927251066091898,
+        "cosine_similarity": 0.9819229748060604,
+        "max_element_delta": 0.035678863525390625,
+        "mean_element_delta": 0.0027551506008510135
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.24.attn_q.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.17912426637024012,
+        "cosine_similarity": 0.9845272628143112,
+        "max_element_delta": 0.03881263732910156,
+        "mean_element_delta": 0.0030922334990969424
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.24.attn_v.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.14779734981880088,
+        "cosine_similarity": 0.9894744362836649,
+        "max_element_delta": 0.016286373138427734,
+        "mean_element_delta": 0.0022355235303924323
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.24.ffn_down.weight",
+      "shape_a": [
+        3072,
+        8192
+      ],
+      "shape_b": [
+        3072,
+        8192
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1715155448086261,
+        "cosine_similarity": 0.9856594996470127,
+        "max_element_delta": 0.0237579345703125,
+        "mean_element_delta": 0.0024441532306127556
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.24.ffn_gate.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18725696077411577,
+        "cosine_similarity": 0.9829107703018067,
+        "max_element_delta": 0.03377866744995117,
+        "mean_element_delta": 0.003128738903204938
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.24.ffn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.019247415380077324,
+        "cosine_similarity": 0.9999847812565081,
+        "max_element_delta": 0.017578125,
+        "mean_element_delta": 0.00794259738177061
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.24.ffn_up.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1943380898377309,
+        "cosine_similarity": 0.9815642434430526,
+        "max_element_delta": 0.02403402328491211,
+        "mean_element_delta": 0.0028298485618023506
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.25.attn_k.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.15637570930468506,
+        "cosine_similarity": 0.9882340282263388,
+        "max_element_delta": 0.03442668914794922,
+        "mean_element_delta": 0.0032210525804809245
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.25.attn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.02544176723090581,
+        "cosine_similarity": 0.9999855989256872,
+        "max_element_delta": 0.01953125,
+        "mean_element_delta": 0.012349207885563374
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.25.attn_output.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18630265329112583,
+        "cosine_similarity": 0.9831734268261774,
+        "max_element_delta": 0.04758882522583008,
+        "mean_element_delta": 0.0027030484562260426
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.25.attn_q.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1755762100032967,
+        "cosine_similarity": 0.9850633092946839,
+        "max_element_delta": 0.026706933975219727,
+        "mean_element_delta": 0.003012360822455978
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.25.attn_v.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.13901831841273402,
+        "cosine_similarity": 0.9907788080591162,
+        "max_element_delta": 0.017170429229736328,
+        "mean_element_delta": 0.002137010296640559
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.25.ffn_down.weight",
+      "shape_a": [
+        3072,
+        8192
+      ],
+      "shape_b": [
+        3072,
+        8192
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1696259846567676,
+        "cosine_similarity": 0.9859702039936821,
+        "max_element_delta": 0.03006798028945923,
+        "mean_element_delta": 0.002357058588764005
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.25.ffn_gate.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1878590322202418,
+        "cosine_similarity": 0.982783812259824,
+        "max_element_delta": 0.03195476531982422,
+        "mean_element_delta": 0.003103551025856651
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.25.ffn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.022260869198514083,
+        "cosine_similarity": 0.999985458524627,
+        "max_element_delta": 0.017578125,
+        "mean_element_delta": 0.00976069737225771
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.25.ffn_up.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.19532773343038376,
+        "cosine_similarity": 0.9813782754736918,
+        "max_element_delta": 0.05158853530883789,
+        "mean_element_delta": 0.0028364387086909915
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.26.attn_k.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1705720101133752,
+        "cosine_similarity": 0.9859033585270307,
+        "max_element_delta": 0.036859989166259766,
+        "mean_element_delta": 0.0031909782810923084
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.26.attn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.027346166148137074,
+        "cosine_similarity": 0.9999818332408449,
+        "max_element_delta": 0.0234375,
+        "mean_element_delta": 0.012363116256892681
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.26.attn_output.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.17327076290305327,
+        "cosine_similarity": 0.9855086843750523,
+        "max_element_delta": 0.05898284912109375,
+        "mean_element_delta": 0.002688918557105858
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.26.attn_q.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18584689279489428,
+        "cosine_similarity": 0.9832148727480402,
+        "max_element_delta": 0.03526031970977783,
+        "mean_element_delta": 0.003070261409151145
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.26.attn_v.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.12091765088315326,
+        "cosine_similarity": 0.9931179389542769,
+        "max_element_delta": 0.0153656005859375,
+        "mean_element_delta": 0.0021127275789467603
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.26.ffn_down.weight",
+      "shape_a": [
+        3072,
+        8192
+      ],
+      "shape_b": [
+        3072,
+        8192
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1622377385842751,
+        "cosine_similarity": 0.9872249447582202,
+        "max_element_delta": 0.0390625,
+        "mean_element_delta": 0.0022011169486830795
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.26.ffn_gate.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18341140232695388,
+        "cosine_similarity": 0.9836101684225056,
+        "max_element_delta": 0.03676605224609375,
+        "mean_element_delta": 0.003064615231882802
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.26.ffn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.02726253881097118,
+        "cosine_similarity": 0.9999878792687295,
+        "max_element_delta": 0.01953125,
+        "mean_element_delta": 0.012394110672175884
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.26.ffn_up.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.19041552603581757,
+        "cosine_similarity": 0.9823632730652218,
+        "max_element_delta": 0.0374913215637207,
+        "mean_element_delta": 0.00278004660194379
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.27.attn_k.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.16355092638724966,
+        "cosine_similarity": 0.9870344522886069,
+        "max_element_delta": 0.04923725128173828,
+        "mean_element_delta": 0.0030581579303164594
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.27.attn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.025739036336595855,
+        "cosine_similarity": 0.9999737793621783,
+        "max_element_delta": 0.01953125,
+        "mean_element_delta": 0.010665575973689556
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.27.attn_output.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1688049015539193,
+        "cosine_similarity": 0.9862020175174384,
+        "max_element_delta": 0.0817108154296875,
+        "mean_element_delta": 0.0025380410383364607
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.27.attn_q.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18087845570575603,
+        "cosine_similarity": 0.984092123203136,
+        "max_element_delta": 0.029632091522216797,
+        "mean_element_delta": 0.0029825571953286576
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.27.attn_v.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.12113328555978117,
+        "cosine_similarity": 0.9929937863704799,
+        "max_element_delta": 0.014338970184326172,
+        "mean_element_delta": 0.0018479006545817356
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.27.ffn_down.weight",
+      "shape_a": [
+        3072,
+        8192
+      ],
+      "shape_b": [
+        3072,
+        8192
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1450779000698194,
+        "cosine_similarity": 0.9898056342833056,
+        "max_element_delta": 0.097442626953125,
+        "mean_element_delta": 0.0019325880773545616
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.27.ffn_gate.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.17178467340865114,
+        "cosine_similarity": 0.9856882274885821,
+        "max_element_delta": 0.08405399322509766,
+        "mean_element_delta": 0.0029764518504222792
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.27.ffn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.027259209304945926,
+        "cosine_similarity": 0.9999829355755283,
+        "max_element_delta": 0.01953125,
+        "mean_element_delta": 0.011286735534667969
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.27.ffn_up.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.17549265407586517,
+        "cosine_similarity": 0.985064147238923,
+        "max_element_delta": 0.07674980163574219,
+        "mean_element_delta": 0.002801427508946593
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.3.attn_k.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1289505773984638,
+        "cosine_similarity": 0.9919872054273662,
+        "max_element_delta": 0.02942633628845215,
+        "mean_element_delta": 0.003029339204961919
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.3.attn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.02358449810694496,
+        "cosine_similarity": 0.9999790111537166,
+        "max_element_delta": 0.02734375,
+        "mean_element_delta": 0.007649436593055725
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.3.attn_output.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18800404214023755,
+        "cosine_similarity": 0.982747033484599,
+        "max_element_delta": 0.03392934799194336,
+        "mean_element_delta": 0.002182107109913684
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.3.attn_q.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.14800657521775964,
+        "cosine_similarity": 0.9893986160745838,
+        "max_element_delta": 0.025159120559692383,
+        "mean_element_delta": 0.002797970044689969
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.3.attn_v.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1802779868638154,
+        "cosine_similarity": 0.9841073717647948,
+        "max_element_delta": 0.014678955078125,
+        "mean_element_delta": 0.0019246710608058493
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.3.ffn_down.weight",
+      "shape_a": [
+        3072,
+        8192
+      ],
+      "shape_b": [
+        3072,
+        8192
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18027153331967072,
+        "cosine_similarity": 0.9841649952204353,
+        "max_element_delta": 0.047040462493896484,
+        "mean_element_delta": 0.0024617812416967886
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.3.ffn_gate.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.17005840289766413,
+        "cosine_similarity": 0.986003695708231,
+        "max_element_delta": 0.04291343688964844,
+        "mean_element_delta": 0.002678349447923741
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.3.ffn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.025923780685078487,
+        "cosine_similarity": 0.9999685087024828,
+        "max_element_delta": 0.013671875,
+        "mean_element_delta": 0.005630385130643845
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.3.ffn_up.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.17658181094625391,
+        "cosine_similarity": 0.9848019461670314,
+        "max_element_delta": 0.02479410171508789,
+        "mean_element_delta": 0.002422854648382137
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.4.attn_k.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.132557006534056,
+        "cosine_similarity": 0.9915486502578479,
+        "max_element_delta": 0.034456729888916016,
+        "mean_element_delta": 0.0030560945967863518
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.4.attn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.025273824506391877,
+        "cosine_similarity": 0.9999680173179838,
+        "max_element_delta": 0.01953125,
+        "mean_element_delta": 0.007161869201809168
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.4.attn_output.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18454122771782128,
+        "cosine_similarity": 0.9834253196505233,
+        "max_element_delta": 0.03794288635253906,
+        "mean_element_delta": 0.0021798176989970366
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.4.attn_q.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.14868699217853792,
+        "cosine_similarity": 0.9893152039343609,
+        "max_element_delta": 0.03818178176879883,
+        "mean_element_delta": 0.0028330993975613536
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.4.attn_v.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.19107871165757506,
+        "cosine_similarity": 0.9822308613137513,
+        "max_element_delta": 0.01589912176132202,
+        "mean_element_delta": 0.0021237828435876813
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.4.ffn_down.weight",
+      "shape_a": [
+        3072,
+        8192
+      ],
+      "shape_b": [
+        3072,
+        8192
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.16464694215745296,
+        "cosine_similarity": 0.9867698034339712,
+        "max_element_delta": 0.03229665756225586,
+        "mean_element_delta": 0.002214619855538539
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.4.ffn_gate.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.16806313050769428,
+        "cosine_similarity": 0.9863603523833864,
+        "max_element_delta": 0.03464794158935547,
+        "mean_element_delta": 0.0027742845254602835
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.4.ffn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.026259666458121382,
+        "cosine_similarity": 0.9999648644518523,
+        "max_element_delta": 0.013671875,
+        "mean_element_delta": 0.006063748616725206
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.4.ffn_up.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.17546871221706614,
+        "cosine_similarity": 0.9849626193511691,
+        "max_element_delta": 0.029700756072998047,
+        "mean_element_delta": 0.002355815519457849
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.5.attn_k.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.13600101690005217,
+        "cosine_similarity": 0.991099324900838,
+        "max_element_delta": 0.04385948181152344,
+        "mean_element_delta": 0.00324128208850046
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.5.attn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.02596657451079212,
+        "cosine_similarity": 0.9999799606681506,
+        "max_element_delta": 0.0234375,
+        "mean_element_delta": 0.0085817975923419
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.5.attn_output.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.2009523026317898,
+        "cosine_similarity": 0.9802354638597369,
+        "max_element_delta": 0.031040191650390625,
+        "mean_element_delta": 0.002157535449624801
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.5.attn_q.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.15411024434459725,
+        "cosine_similarity": 0.9885056924390271,
+        "max_element_delta": 0.03144979476928711,
+        "mean_element_delta": 0.002920026472616478
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.5.attn_v.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.2066389715408179,
+        "cosine_similarity": 0.9791635226848803,
+        "max_element_delta": 0.03155112266540527,
+        "mean_element_delta": 0.0019479899660836963
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.5.ffn_down.weight",
+      "shape_a": [
+        3072,
+        8192
+      ],
+      "shape_b": [
+        3072,
+        8192
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1661217891509341,
+        "cosine_similarity": 0.9865435412277668,
+        "max_element_delta": 0.03323698043823242,
+        "mean_element_delta": 0.0022513344330666505
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.5.ffn_gate.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.17284767735766685,
+        "cosine_similarity": 0.9855214598195403,
+        "max_element_delta": 0.032256126403808594,
+        "mean_element_delta": 0.002798317256349492
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.5.ffn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.02095260000545132,
+        "cosine_similarity": 0.9999582341369444,
+        "max_element_delta": 0.0146484375,
+        "mean_element_delta": 0.0049443370662629604
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.5.ffn_up.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.17550836629384461,
+        "cosine_similarity": 0.9849417974830238,
+        "max_element_delta": 0.026929616928100586,
+        "mean_element_delta": 0.0023801912332620154
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.6.attn_k.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.13676574796598168,
+        "cosine_similarity": 0.990966778683674,
+        "max_element_delta": 0.029439926147460938,
+        "mean_element_delta": 0.0032438557199725437
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.6.attn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.02325702803816904,
+        "cosine_similarity": 0.9999778724800659,
+        "max_element_delta": 0.01953125,
+        "mean_element_delta": 0.007642269134521484
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.6.attn_output.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1904488348719119,
+        "cosine_similarity": 0.9822514144449006,
+        "max_element_delta": 0.039333343505859375,
+        "mean_element_delta": 0.0021196864217990375
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.6.attn_q.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.15463363988173806,
+        "cosine_similarity": 0.9884012426719209,
+        "max_element_delta": 0.032684326171875,
+        "mean_element_delta": 0.0029758295669226856
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.6.attn_v.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.19091518630118914,
+        "cosine_similarity": 0.9821822676822188,
+        "max_element_delta": 0.015199899673461914,
+        "mean_element_delta": 0.001908963305841856
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.6.ffn_down.weight",
+      "shape_a": [
+        3072,
+        8192
+      ],
+      "shape_b": [
+        3072,
+        8192
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18129937230274662,
+        "cosine_similarity": 0.9839189840894991,
+        "max_element_delta": 0.045140743255615234,
+        "mean_element_delta": 0.0024441604847661815
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.6.ffn_gate.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.177723000501206,
+        "cosine_similarity": 0.9846465755057752,
+        "max_element_delta": 0.04956245422363281,
+        "mean_element_delta": 0.0028404960881592465
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.6.ffn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.016569148076264438,
+        "cosine_similarity": 0.9999531089443451,
+        "max_element_delta": 0.0166015625,
+        "mean_element_delta": 0.003666406497359276
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.6.ffn_up.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.17642673691309224,
+        "cosine_similarity": 0.9847630119559843,
+        "max_element_delta": 0.020801067352294922,
+        "mean_element_delta": 0.0023887148331051358
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.7.attn_k.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.13525165089596716,
+        "cosine_similarity": 0.9911350786011711,
+        "max_element_delta": 0.027126789093017578,
+        "mean_element_delta": 0.0032951097011277852
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.7.attn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.02121225817464181,
+        "cosine_similarity": 0.9999796381893177,
+        "max_element_delta": 0.01953125,
+        "mean_element_delta": 0.006998380180448294
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.7.attn_output.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18197086918835362,
+        "cosine_similarity": 0.9838148886442184,
+        "max_element_delta": 0.02985382080078125,
+        "mean_element_delta": 0.00203323222457483
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.7.attn_q.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.15525318306357824,
+        "cosine_similarity": 0.9882755886876676,
+        "max_element_delta": 0.02373361587524414,
+        "mean_element_delta": 0.0028982646890717157
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.7.attn_v.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.20315768858234973,
+        "cosine_similarity": 0.9799131558550019,
+        "max_element_delta": 0.01643979549407959,
+        "mean_element_delta": 0.0019621045752652813
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.7.ffn_down.weight",
+      "shape_a": [
+        3072,
+        8192
+      ],
+      "shape_b": [
+        3072,
+        8192
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.16862842864456448,
+        "cosine_similarity": 0.9860875248389012,
+        "max_element_delta": 0.03192901611328125,
+        "mean_element_delta": 0.002307005996319352
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.7.ffn_gate.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1842633808240351,
+        "cosine_similarity": 0.9834617554863547,
+        "max_element_delta": 0.03543424606323242,
+        "mean_element_delta": 0.002859474034951385
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.7.ffn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.013645062962544786,
+        "cosine_similarity": 0.9999602130370726,
+        "max_element_delta": 0.015625,
+        "mean_element_delta": 0.0028693675994873047
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.7.ffn_up.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.17924829581035315,
+        "cosine_similarity": 0.9842628842809881,
+        "max_element_delta": 0.03031158447265625,
+        "mean_element_delta": 0.002445202868064674
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.8.attn_k.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.13940257023099256,
+        "cosine_similarity": 0.9905964309128102,
+        "max_element_delta": 0.03770112991333008,
+        "mean_element_delta": 0.0033122458062090723
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.8.attn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.026207225568845968,
+        "cosine_similarity": 0.9999794974702741,
+        "max_element_delta": 0.02734375,
+        "mean_element_delta": 0.00936619471758604
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.8.attn_output.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.17825746024084,
+        "cosine_similarity": 0.984467466079241,
+        "max_element_delta": 0.052150726318359375,
+        "mean_element_delta": 0.001993299853432341
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.8.attn_q.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.15869134405440263,
+        "cosine_similarity": 0.9877494224086645,
+        "max_element_delta": 0.04158973693847656,
+        "mean_element_delta": 0.002951541932083678
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.8.attn_v.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.19321858327274816,
+        "cosine_similarity": 0.9819380652737315,
+        "max_element_delta": 0.015944957733154297,
+        "mean_element_delta": 0.0019037823294449179
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.8.ffn_down.weight",
+      "shape_a": [
+        3072,
+        8192
+      ],
+      "shape_b": [
+        3072,
+        8192
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.17137096337435428,
+        "cosine_similarity": 0.9856288064668852,
+        "max_element_delta": 0.028173208236694336,
+        "mean_element_delta": 0.002321360598602477
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.8.ffn_gate.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18811485852603557,
+        "cosine_similarity": 0.9827421314328444,
+        "max_element_delta": 0.038529396057128906,
+        "mean_element_delta": 0.0029106945125031793
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.8.ffn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.011788290386868867,
+        "cosine_similarity": 0.9999511636450414,
+        "max_element_delta": 0.0146484375,
+        "mean_element_delta": 0.002221109112724662
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.8.ffn_up.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18238336144143866,
+        "cosine_similarity": 0.9836782433256789,
+        "max_element_delta": 0.02344679832458496,
+        "mean_element_delta": 0.002462973538994125
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.9.attn_k.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1402980163681542,
+        "cosine_similarity": 0.9905195480709003,
+        "max_element_delta": 0.027567386627197266,
+        "mean_element_delta": 0.003336062028267861
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.9.attn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.029398196356478577,
+        "cosine_similarity": 0.9999811409744123,
+        "max_element_delta": 0.02734375,
+        "mean_element_delta": 0.010889212600886822
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.9.attn_output.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.17407027142328915,
+        "cosine_similarity": 0.9852734006726642,
+        "max_element_delta": 0.05344676971435547,
+        "mean_element_delta": 0.0020458036642025945
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.9.attn_q.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.16030410718474752,
+        "cosine_similarity": 0.9875465797755939,
+        "max_element_delta": 0.029468536376953125,
+        "mean_element_delta": 0.002966339670175936
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.9.attn_v.weight",
+      "shape_a": [
+        1024,
+        3072
+      ],
+      "shape_b": [
+        1024,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.17709754029474292,
+        "cosine_similarity": 0.9849405311734202,
+        "max_element_delta": 0.014171838760375977,
+        "mean_element_delta": 0.0019071251870551957
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.9.ffn_down.weight",
+      "shape_a": [
+        3072,
+        8192
+      ],
+      "shape_b": [
+        3072,
+        8192
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18550452835257308,
+        "cosine_similarity": 0.9831158987669063,
+        "max_element_delta": 0.056694984436035156,
+        "mean_element_delta": 0.0025178009212041275
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.9.ffn_gate.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1911078225195787,
+        "cosine_similarity": 0.9821697882199046,
+        "max_element_delta": 0.050707340240478516,
+        "mean_element_delta": 0.002943695418094213
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.9.ffn_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.009808593130173236,
+        "cosine_similarity": 0.9999545282540837,
+        "max_element_delta": 0.0146484375,
+        "mean_element_delta": 0.0017863909015432
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.9.ffn_up.weight",
+      "shape_a": [
+        8192,
+        3072
+      ],
+      "shape_b": [
+        8192,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18215223973513076,
+        "cosine_similarity": 0.9837138394818269,
+        "max_element_delta": 0.028148174285888672,
+        "mean_element_delta": 0.0025082572328448314
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "output_norm.weight",
+      "shape_a": [
+        3072
+      ],
+      "shape_b": [
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.00749367333222391,
+        "cosine_similarity": 0.9999753866860494,
+        "max_element_delta": 0.109375,
+        "mean_element_delta": 0.009234984405338764
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "rope_freqs.weight",
+      "shape_a": [
+        64
+      ],
+      "shape_b": [
+        64
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.0,
+        "cosine_similarity": 0.9999999999999999,
+        "max_element_delta": 0.0,
+        "mean_element_delta": 0.0
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "token_embd.weight",
+      "shape_a": [
+        128256,
+        3072
+      ],
+      "shape_b": [
+        128256,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1841311612245044,
+        "cosine_similarity": 0.9854316590271139,
+        "max_element_delta": 0.08183670043945312,
+        "mean_element_delta": 0.0028044845165374065
+      },
+      "spectral": null,
+      "subspace": null,
+      "taxonomy": null,
+      "partial_info": null,
+      "lens": null
+    }
+  ]
+}
