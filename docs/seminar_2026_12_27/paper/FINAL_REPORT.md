@@ -6,13 +6,14 @@
 
 ---
 
-## 1. Model Inventory (12 models, all Q4_K_M GGUF)
+## 1. Model Inventory (13 models, all Q4_K_M GGUF except Qwen3-0.6B Q8_0)
 
 | Model | Params | Size | Source | Status |
 |---|---|---|---|---|
 | SmolLM2-360M-Instruct | 361.8M | 259 MB | bartowski | ✅ |
 | Llama-3.2-1B-Instruct | 1.24B | 770 MB | bartowski | ✅ |
 | Qwen2.5-1.5B-Instruct | 986M | 941 MB | bartowski | ✅ |
+| Qwen2.5-1.5B-Uncensored-Abliterated | 986M | 941 MB | captainNemasis | ✅ |
 | R1-Distill-Qwen-1.5B | 1.78B | 1.1 GB | unsloth | ✅ |
 | Llama-3.2-3B-Instruct | 2.02B | 1.9 GB | bartowski | ✅ |
 | Dolphin3.0-Llama3.2-3B | 2.02B | 1.9 GB | bartowski | ✅ |
@@ -23,31 +24,37 @@
 | Qwen3.5-4B | 4.33B | 2.9 GB | bartowski | ✅ |
 | Qwen3.5-9B | 9.20B | 5.8 GB | bartowski | ✅ |
 
-**Total:** ~23 GB, all verified exact byte-size + GGUF magic.
+**Total:** ~24 GB, all verified exact byte-size + GGUF magic.
 
 ---
 
-## 2. Pair Diff Results (4 pairs, 3 mechanisms)
+## 2. Pair Diff Results (5 pairs, 4 mechanisms)
 
 | Pair | Mechanism | Mean ΔF | Max ΔF | Min Cosine | Matched | Taxonomy (dominant) |
 |---|---|---|---|---|---|---|
 | LFM3 Base → Uncensored | Surgical abliteration | **0.042** | 0.115 | 0.993 | 287 | 17× Rank-1 Ablation |
+| Qwen2.5-1.5B → Abliterated | Distributed abliteration | **0.047** | 0.107 | 0.994 | 338 | Full-Rank Continual |
 | Llama-3B → Dolphin | Broad uncensor SFT | **0.141** | 0.228 | 0.975 | 255 | Full-Rank Continual |
 | Llama-3B → Hermes | Benign chat SFT | **0.140** | 0.216 | 0.977 | 255 | Full-Rank Continual |
 | Qwen2.5-1.5B → R1-Distill | Reasoning distillation | **1.104** | 2.284 | 0.056 | 338 | Full-Rank Continual |
 
-**Key contrast:** Abliteration (0.042) ≪ SFT variants (0.14) ≪ Distillation (1.104) — **26× ladder** in weight-space change magnitude. Dolphin vs Hermes are near-identical in magnitude (0.141 vs 0.140) and taxonomy (both Full-Rank Continual), differing only in layer distribution.
+**Key contrast:** Abliteration (0.042–0.047) ≪ SFT variants (0.14) ≪ Distillation (1.104) — **26× ladder** in weight-space change magnitude. Dolphin vs Hermes are near-identical in magnitude (0.141 vs 0.140) and taxonomy (both Full-Rank Continual), differing only in layer distribution.
+
+Critically, the two abliteration pairs reveal **different mechanisms**: LFM3 shows surgical rank-1 ablation (17 layers), while Qwen2.5 shows distributed full-rank changes — demonstrating that wdiff distinguishes abliteration mechanisms.
 
 ### Filtered Deep+Lens (sampled layers)
 
 | Pair | Layers tested | Taxonomy badges | Lens tokens |
 |---|---|---|---|
 | LFM3 (Nov) | blk.0/14/27 attn_q/ffn_down | 17× Rank-1, rest Full-Rank/SGD | Clean refusal words: `unfortunately`, `prohibited`, `impossible` |
+| Qwen Abliteration | blk.0/14/27 attn_q/ffn_down | 0× Rank-1, 6× Full-Rank, 3× Unmodified | Garbled (no tokenizer passed) |
 | Qwen→R1 | blk.0/14/27 attn_q/ffn_down | 3× Rank-1 (bias), 4× Full-Rank, 2× SGD | Garbled (no tokenizer passed) |
 | Llama→Dolphin | blk.0/14/27 attn_q/ffn_down | 6× Full-Rank | Garbled |
 | Llama→Hermes | blk.0/14/27 attn_q/ffn_down | 6× Full-Rank | Garbled |
 
 **Note:** Lens output is interpretable only where ΔW energy is concentrated (LFM3 case). Without explicit `--tokenizer`, tokens are mojibake. Bias tensors (1-D) trivially flag "Surgical Rank-1" — taxonomy artifact (Error #14 in ledger).
+
+**Key finding:** The two abliteration pairs reveal **different mechanisms**: LFM3 shows surgical rank-1 ablation (17 layers), while Qwen2.5 shows distributed full-rank changes — demonstrating that wdiff distinguishes abliteration mechanisms.
 
 ---
 
@@ -109,15 +116,17 @@
 
 ### Figure 1: Finetune Intensity Ladder (bar chart)
 ```
-Mechanism          Mean ΔF    Min Cosine
-Abliteration       0.042      0.993
-Broad SFT (Dolphin) 0.141     0.975
-Benign SFT (Hermes) 0.140     0.977
-Distillation       1.104      0.056
+Mechanism                      Mean ΔF    Min Cosine
+Abliteration (LFM3)            0.042      0.993
+Abliteration (Qwen2.5)         0.047      0.994
+Broad SFT (Dolphin)            0.141      0.975
+Benign SFT (Hermes)            0.140      0.977
+Distillation (Qwen→R1)         1.104      0.056
 ```
 
 ### Figure 2: Taxonomy Distribution (stacked bars per pair)
 - LFM3: 17 Rank-1, 107 LoRA-like, 26 SGD, 3 Full-Rank
+- Qwen Abliteration: 0 Rank-1, 6 Full-Rank, 3 Unmodified
 - Qwen→R1: 3 Rank-1 (bias), 4 Full-Rank, 2 SGD
 - Llama→Dolphin: 6 Full-Rank
 - Llama→Hermes: 6 Full-Rank
@@ -142,7 +151,8 @@ Linear param-scaling for inspect; deep mode superlinear
 
 **4. Experiments**
 - 4.1 Abliteration detection (LFM3 case study)
-- 4.2 Finetune taxonomy (3 mechanisms, 4 pairs)
+- 4.1.2 Cross-family abliteration mechanism discrimination (Qwen2.5)
+- 4.2 Finetune taxonomy (4 mechanisms, 5 pairs)
 - 4.3 Cross-format parity (RoPE deinterleaving)
 - 4.4 Inspect benchmark (11 models, scale sweep)
 - 4.5 RMT calibration (synthetic: perfect rank recovery, 0/20 FPR)

@@ -122,19 +122,30 @@ HF splits RoPE coordinates into halves $[x_0 \dots x_{d/2-1}], [x_{d/2} \dots x_
 
 **Zero forward passes.** Mean ΔF = 0.042, min cosine = 0.993.
 
-### 4.2 Finetune Taxonomy: Three Mechanisms, Four Pairs
+### 4.1.2 Cross-Family Abliteration Mechanism Discrimination
+
+To test whether surgical rank-1 abliteration generalizes across architectures, we analyze a second abliterated model: Qwen2.5-1.5B base vs. captainNemasis abliterated variant (both Q4_K_M). Despite a comparable mean Frobenius delta (0.047 vs. 0.042 for LFM3), the forensic taxonomy reveals a **strikingly different pattern**: zero Surgical Rank-1 Ablation badges, with changes instead classified as Full-Rank Continual Learning and Unmodified across all sampled layers. The logit lens, without a matching tokenizer, yields mojibake output.
+
+This indicates the Qwen abliteration does **not** follow the rank-1 refusal-vector-removal mechanism (Arditi et al., 2024) observed in LFM3. Instead, the weight changes distribute across full-rank subspaces, consistent with distributed fine-tuning, DPO/RLHF, or multi-rank editing. The logit lens yields mojibake without a matching tokenizer, highlighting that semantic decoding requires vocabulary alignment.
+
+**This cross-family comparison demonstrates that wdiff can distinguish abliteration mechanisms** — not all "uncensored" models are created equal. The tool reveals *how* a model was modified, not just *that* it was modified.
+
+### 4.2 Finetune Taxonomy: Three Mechanisms, Five Pairs
 
 All pairs matched at Q4_K_M quantization to isolate mechanism effects.
 
 | Pair | Mechanism | Mean ΔF | Max ΔF | Min Cosine | Matched | Dominant Taxonomy |
 |---|---|---|---|---|---|---|
 | LFM3 Base → Uncensored | Surgical abliteration | **0.042** | 0.115 | 0.993 | 287 | 17× Rank-1 Ablation |
+| Qwen2.5-1.5B → Abliterated | Abliteration (distributed) | **0.047** | 0.107 | 0.994 | 338 | Full-Rank Continual |
 | Llama-3B → Dolphin3.0 | Broad uncensor SFT | **0.141** | 0.228 | 0.975 | 255 | Full-Rank Continual |
 | Llama-3B → Hermes-3 | Benign chat SFT | **0.140** | 0.216 | 0.977 | 255 | Full-Rank Continual |
 | Qwen2.5-1.5B → R1-Distill | Reasoning distillation | **1.104** | 2.284 | 0.056 | 338 | Full-Rank Continual |
 
 **Key finding:** A clear **intensity ladder** emerges:  
-Abliteration (0.042) ≪ SFT variants (0.14) ≪ Distillation (1.104) — **26× ladder** in weight-space change magnitude. Dolphin and Hermes are near-identical in magnitude (0.141 vs 0.140) and taxonomy (both Full-Rank Continual), differing only in layer distribution.
+Abliteration (0.042–0.047) ≪ SFT variants (0.14) ≪ Distillation (1.104) — **26× ladder** in weight-space change magnitude. Dolphin and Hermes are near-identical in magnitude (0.141 vs 0.140) and taxonomy (both Full-Rank Continual), differing only in layer distribution.
+
+Critically, the two abliteration pairs reveal **different mechanisms**: LFM3 shows surgical rank-1 ablation (17 layers), while Qwen2.5 shows distributed full-rank changes — demonstrating that wdiff distinguishes abliteration mechanisms.
 
 ### 4.3 Cross-Format Parity Validation
 
