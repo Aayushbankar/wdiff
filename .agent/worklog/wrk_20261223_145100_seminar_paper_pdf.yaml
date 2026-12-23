@@ -1,0 +1,37 @@
+work_record:
+  id: wrk_20261223_145100_seminar_paper_pdf
+  timestamp: '2026-12-23T09:21:00Z'
+  intent:
+    task: "Fix 7 seminar figures and generate submission-ready SSCCS Doc-2 PDF from repo-verified wdiff content"
+    phase: "seminar_paper_delivery"
+    persona: research_engineer
+    model: Gemini Hydrogen (Medium)
+    complexity_triggers: []
+  execution:
+    steps:
+      - "Audited existing figures/ and identified layout bugs (legend overlap in fig2, text overflow in fig5, invisible small bars in fig6, transAxes 41702px bug in fig7, tight xlim in fig1)"
+      - "Updated generate_figures.py with Okabe-Ito colorblind-friendly palette, clean 2-row serpentine architecture diagram, wrapped table cells, and PDF/SVG/PNG exports"
+      - "Inspected src/wdiff/engine/ (rmt.py, spectral.py, geometry.py, taxonomy.py, lens.py, ring_buffer.py, rope.py, inspect.py) to verify exact algorithms and thresholds"
+      - "Created paper.tex matching SSCCS Doc-2 formatting (A4, TeX Gyre Termes / Times, 1in margins, 1.5 spacing, 6pt parskip, bottom-right page numbers)"
+      - "Compiled paper.pdf with xelatex (8 pages, zero overfull hboxes) and visually verified rendered pages"
+  artifacts:
+    - { type: file, path: docs/seminar_2026_12_27/paper/generate_figures.py, verified: true }
+    - { type: file, path: docs/seminar_2026_12_27/paper/paper.tex, verified: true }
+    - { type: file, path: docs/seminar_2026_12_27/paper/paper.pdf, verified: true }
+  learned:
+    patterns:
+      - "Matplotlib transAxes with coordinates > 1.0 causes massive bbox_inches='tight' canvas expansion; always use data coordinates for multi-box diagrams"
+    dead_ends: []
+    promoted_to_skill_kb: []
+  next:
+    - "Review paper.pdf and submit with PPTX/PDF to SSCCS.Conference@gmail.com"
+  verification:
+    claims:
+      - claim: "All 7 figures regenerated cleanly in SVG, PDF, and PNG formats"
+        evidence: "generate_figures.py exited 0; visually inspected fig1, fig2, fig5, fig6, fig7 PNGs"
+        method: RUNTIME
+        status: VERIFIED
+      - claim: "paper.pdf meets Doc-2 formatting (A4, 8 pages <= 8 max, zero overfull hboxes)"
+        evidence: "pdfinfo paper.pdf reports Pages: 8, Page size: 595.28 x 841.89 pts (A4), File size: 259166 bytes; rendered pages inspected via pdftoppm"
+        method: RUNTIME
+        status: VERIFIED

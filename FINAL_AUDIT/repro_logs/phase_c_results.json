@@ -1,0 +1,200 @@
+{
+  "exp_10_1_synthetic_rmt": {
+    "null_shapes": {
+      "128x256": {
+        "trials": 100,
+        "fp_count": 0,
+        "ci95_hi": 0.0362
+      },
+      "256x256": {
+        "trials": 100,
+        "fp_count": 0,
+        "ci95_hi": 0.0362
+      },
+      "256x512": {
+        "trials": 100,
+        "fp_count": 0,
+        "ci95_hi": 0.0362
+      }
+    },
+    "bulk_score_quantiles_vs_uniform": {
+      "0.1": 0.22,
+      "0.25": 0.3835,
+      "0.5": 0.6083,
+      "0.75": 0.8093,
+      "0.9": 0.9242
+    }
+  },
+  "exp_10_2_phase_transition": {
+    "shape": [
+      128,
+      256
+    ],
+    "sigma": 0.01,
+    "bbp_unit_threshold": 0.1345,
+    "curves": {
+      "r=1": [
+        {
+          "scale": 0.05,
+          "det_rate": 0.0,
+          "exact_rate": 0.0
+        },
+        {
+          "scale": 0.1,
+          "det_rate": 0.0,
+          "exact_rate": 0.0
+        },
+        {
+          "scale": 0.15,
+          "det_rate": 0.1,
+          "exact_rate": 0.1
+        },
+        {
+          "scale": 0.2,
+          "det_rate": 0.2,
+          "exact_rate": 0.2
+        },
+        {
+          "scale": 0.25,
+          "det_rate": 1.0,
+          "exact_rate": 1.0
+        },
+        {
+          "scale": 0.3,
+          "det_rate": 1.0,
+          "exact_rate": 1.0
+        },
+        {
+          "scale": 0.4,
+          "det_rate": 1.0,
+          "exact_rate": 1.0
+        },
+        {
+          "scale": 0.5,
+          "det_rate": 1.0,
+          "exact_rate": 1.0
+        }
+      ],
+      "r=4": [
+        {
+          "scale": 0.05,
+          "det_rate": 0.0,
+          "exact_rate": 0.0
+        },
+        {
+          "scale": 0.1,
+          "det_rate": 0.0,
+          "exact_rate": 0.0
+        },
+        {
+          "scale": 0.15,
+          "det_rate": 0.0,
+          "exact_rate": 0.0
+        },
+        {
+          "scale": 0.2,
+          "det_rate": 0.9,
+          "exact_rate": 0.0
+        },
+        {
+          "scale": 0.25,
+          "det_rate": 1.0,
+          "exact_rate": 0.8
+        },
+        {
+          "scale": 0.3,
+          "det_rate": 1.0,
+          "exact_rate": 1.0
+        },
+        {
+          "scale": 0.4,
+          "det_rate": 1.0,
+          "exact_rate": 1.0
+        },
+        {
+          "scale": 0.5,
+          "det_rate": 1.0,
+          "exact_rate": 1.0
+        }
+      ],
+      "r=16": [
+        {
+          "scale": 0.05,
+          "det_rate": 0.0,
+          "exact_rate": 0.0
+        },
+        {
+          "scale": 0.1,
+          "det_rate": 0.0,
+          "exact_rate": 0.0
+        },
+        {
+          "scale": 0.15,
+          "det_rate": 0.0,
+          "exact_rate": 0.0
+        },
+        {
+          "scale": 0.2,
+          "det_rate": 0.8,
+          "exact_rate": 0.0
+        },
+        {
+          "scale": 0.25,
+          "det_rate": 1.0,
+          "exact_rate": 0.0
+        },
+        {
+          "scale": 0.3,
+          "det_rate": 1.0,
+          "exact_rate": 0.0
+        },
+        {
+          "scale": 0.4,
+          "det_rate": 1.0,
+          "exact_rate": 1.0
+        },
+        {
+          "scale": 0.5,
+          "det_rate": 1.0,
+          "exact_rate": 1.0
+        }
+      ]
+    }
+  },
+  "exp_10_3_permutation": {
+    "n_permutations": 50,
+    "null_gauss_fwer": "0/40",
+    "null_laplace_perm_fwer": "3/40",
+    "null_laplace_closed_form_fp": "40/40",
+    "rank4_laplace_det": "20/20",
+    "rank4_laplace_exact": "20/20"
+  },
+  "exp_8_1_and_10_6_injection_triage": {
+    "total_cases": 30,
+    "accuracy": 1.0,
+    "confusion": {
+      "RANK1_ABLATION->RANK1_ABLATION": 6,
+      "LOW_RANK_ADAPTER->LOW_RANK_ADAPTER": 6,
+      "SPARSE_UPDATE->SPARSE_UPDATE": 6,
+      "STOCHASTIC_NOISE->STOCHASTIC_NOISE": 6,
+      "UNMODIFIED->UNMODIFIED": 6
+    },
+    "mean_rank_error": 0.0,
+    "max_df_error": 3.7880791535840896e-07,
+    "triage_policy": {
+      "recall@3": 1.0,
+      "recall@6": 1.0,
+      "recall@12": 1.0
+    }
+  },
+  "exp_10_7_memory_profile": {
+    "tensor_shape": [
+      960,
+      2560
+    ],
+    "tensor_mb": 9.38,
+    "tracemalloc_peak_mb": 188.28,
+    "rss_anon_mb": 441.56,
+    "duration_s": 12.764
+  }
+}

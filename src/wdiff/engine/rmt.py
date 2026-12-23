@@ -68,7 +68,10 @@ def estimate_noise_std_mad(A: np.ndarray, max_samples: int = 100000) -> float:
 
 
 def estimate_noise_std_bulk(
-    A: np.ndarray, bulk_fraction: float = 0.8, min_bulk_fraction: float = 0.5
+    A: np.ndarray,
+    bulk_fraction: float = 0.8,
+    min_bulk_fraction: float = 0.5,
+    svals: np.ndarray | None = None,
 ) -> float:
     """
     Estimate noise standard deviation from the BULK of singular values.
@@ -89,7 +92,8 @@ def estimate_noise_std_bulk(
     Uses the formula: σ² = mean(bulk_svals²) / (m * C(f))
     """
     m, n = A.shape
-    svals = np.linalg.svd(A, compute_uv=False)
+    if svals is None:
+        svals = np.linalg.svd(A, compute_uv=False)
     evals = svals**2
 
     # Use adaptive bulk fraction: start with requested, ensure enough samples
@@ -134,7 +138,9 @@ def estimate_noise_std_bulk(
     return float(np.sqrt(max(sigma2, 1e-12)))
 
 
-def adaptive_noise_estimator(delta_W: np.ndarray) -> tuple[float, str]:
+def adaptive_noise_estimator(
+    delta_W: np.ndarray, svals: np.ndarray | None = None
+) -> tuple[float, str]:
     """
     Adaptive noise estimation: try MAD first, fallback to bulk if signal detected.
 
@@ -147,8 +153,9 @@ def adaptive_noise_estimator(delta_W: np.ndarray) -> tuple[float, str]:
     sigma_mad = estimate_noise_std_mad(delta_W)
     mp_edge_mad = sigma_mad * (np.sqrt(m) + np.sqrt(n))
 
-    # Compute max singular value
-    svals = np.linalg.svd(delta_W, compute_uv=False)
+    # Compute max singular value (reuse precomputed svals if provided)
+    if svals is None:
+        svals = np.linalg.svd(delta_W, compute_uv=False)
     max_sval = svals[0]
 
     # Heuristic: if max singular value is not an extreme outlier relative to MAD edge,
@@ -162,7 +169,7 @@ def adaptive_noise_estimator(delta_W: np.ndarray) -> tuple[float, str]:
         return sigma_mad, "mad"
     else:
         # Strong signal detected - MAD is contaminated, use bulk estimator
-        sigma_bulk = estimate_noise_std_bulk(delta_W)
+        sigma_bulk = estimate_noise_std_bulk(delta_W, svals=svals)
         return sigma_bulk, "bulk"
 
 
@@ -265,12 +272,9 @@ def rmt_signal_rank(
     # Compute singular values
     svals = np.linalg.svd(delta_W, compute_uv=False)
 
-    # Estimate noise std if not provided
+    # Estimate noise std if not provided (reuse already-computed svals)
     if noise_std is None:
-        # Use adaptive estimator
-        noise_std, _method_used = adaptive_noise_estimator(delta_W)
-    else:
-        pass
+        noise_std, _method_used = adaptive_noise_estimator(delta_W, svals=svals)
 
     # Asymptotic MP edge
     marcenko_pastur_edge_singular(noise_std, m, n)
@@ -304,7 +308,7 @@ def rmt_signal_rank(
                     # TW right tail approximation
                     # P(TW > x) ≈ (1/(16√π)) x^{-3/2} exp(-2/3 x^{3/2})
                     tail = (1.0 / (16 * np.sqrt(np.pi))) * x ** (-1.5) * np.exp(-2.0 / 3.0 * x**1.5)
-                    p_values[i] = np.clip(tail, 1e-15, alpha)
+                    p_values[i] = np.clip(tail, 1e-15, 1.0)
                 else:
                     p_values[i] = 1.0
     else:  # "tw_edge"
@@ -733,3 +737,59 @@ class SequentialTestResult:
     signal_rank: int
     p_values: np.ndarray
     accepted_rank: int
+
+
+@dataclass(frozen=True, slots=True)
+class PermutationRMTResult:
+    """Result of empirical permutation-calibrated signal rank test."""
+
+    singular_values: np.ndarray
+    null_edge_mean: float
+    p_values: np.ndarray
+    signal_rank: int
+    n_permutations: int
+
+
+def rmt_signal_rank_permutation(
+    delta_W: np.ndarray,
+    n_permutations: int = 50,
+    alpha: float = 0.05,
+    random_state: int = 42,
+) -> PermutationRMTResult:
+    """Empirical permutation-calibrated signal rank (Section 3.9 fallback).
+
+    Permutes matrix entries uniformly across the matrix for K null replicates,
+    preserving the exact empirical entry distribution while destroying low-rank
+    structure. Uses the Westfall-Young max-singular-value null distribution
+    s_{1,k}^null to compute exact FWER-adjusted empirical p-values:
+        p_i = (1 + #{k : s_{1,k}^null >= s_i}) / (1 + K)
+    and counts leading singular values with p_i <= alpha.
+    """
+    m, n = delta_W.shape
+    svals = np.linalg.svd(delta_W, compute_uv=False)
+    flat = delta_W.ravel()
+    rng = np.random.default_rng(random_state)
+
+    null_max_svals = np.empty(n_permutations, dtype=np.float64)
+    for k in range(n_permutations):
+        perm = rng.permutation(flat).reshape(m, n)
+        null_max_svals[k] = float(np.linalg.svd(perm, compute_uv=False)[0])
+
+    # Max-statistic empirical p-value per ordered singular value (controls FWER at alpha)
+    counts = np.sum(null_max_svals[:, None] >= svals[None, :], axis=0)
+    p_values = (1.0 + counts) / (1.0 + n_permutations)
+    # Count contiguous leading singular values exceeding the FWER threshold
+    signal_rank = 0
+    for p in p_values:
+        if p <= alpha:
+            signal_rank += 1
+        else:
+            break
+
+    return PermutationRMTResult(
+        singular_values=svals,
+        null_edge_mean=float(np.mean(null_max_svals)) if len(svals) else 0.0,
+        p_values=p_values,
+        signal_rank=signal_rank,
+        n_permutations=n_permutations,
+    )

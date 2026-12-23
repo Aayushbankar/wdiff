@@ -1,0 +1,51 @@
+work_record:
+  id: wrk_20261223_184500_goal_audit_complete
+  timestamp: '2026-12-23T18:45:00Z'
+  intent:
+    task: "Complete independent research audit, mathematical/code corrections, Phase C validation experiments, and conference paper reconstruction"
+    phase: "Phase A-D Complete"
+    persona: research-auditor
+    model: antigravity
+    complexity_triggers:
+      - rmt_math_audit
+      - permutation_calibration_fallback
+      - ground_truth_injection_benchmark
+      - claim_gated_manuscript_reconstruction
+  execution:
+    branch: fix/audit-and-validation
+    base_commit: b44d9bbdddde033c9eebcc0b99e2f16dd4f34ae4
+    steps:
+      - "Phase A: Repository inventory, version reconciliation, mathematical audit of RMT/TW/BH, reference audit, and Grassmannian/Uhlmann geometry audit"
+      - "Phase B: Unembedding, RoPE parity, taxonomy, and memory audits; fixed rmt.py (svals caching, alpha clamping removal, Westfall-Young permutation fallback); added tests/engine/test_audit_fixes.py"
+      - "Phase C: Executed FINAL_AUDIT/run_phase_c_experiments.py (synthetic RMT 0/300, BBP phase transition, Laplace permutation 3/40 vs 40/40, SmolLM2-360M 30/30 injection & recall@3=1.0 triage, tracemalloc/RssAnon profiling)"
+      - "Phase D: Built claim-evidence matrix, related-work audit, regenerated figures, rewrote paper.tex with Threats to Validity, Ethics/Dual-Use, Reproducibility Statement, and Claim-gated Abstract/Conclusion; compiled 8-page A4 paper.pdf"
+  artifacts:
+    - { type: file, path: src/wdiff/engine/rmt.py, verified: true }
+    - { type: file, path: tests/engine/test_audit_fixes.py, verified: true }
+    - { type: file, path: FINAL_AUDIT/repro_logs/phase_c_results.json, verified: true }
+    - { type: file, path: REPRODUCE.md, verified: true }
+    - { type: file, path: docs/seminar_2026_12_27/paper/paper.tex, verified: true }
+    - { type: file, path: docs/seminar_2026_12_27/paper/paper.pdf, verified: true }
+  learned:
+    patterns:
+      - "Westfall-Young max-singular-value permutation calibration (K=50) reduces heavy-tailed Laplace false positives from 40/40 (closed-form) to 3/40 while preserving 20/20 Rank-4 recovery"
+      - "Ground-truth injection on SmolLM2-360M achieves 30/30 structural classification accuracy and recall@3=1.0 triage"
+    dead_ends:
+      - "Closed-form Gaussian MP+TW detector cannot control FDR on heavy-tailed Laplace or quantized weight deltas without empirical permutation calibration"
+    promoted_to_skill_kb: []
+  next:
+    - "User review of paper.pdf and git branch fix/audit-and-validation before any commit or submission"
+  verification:
+    claims:
+      - claim: "Full test suite and linters pass after all code changes"
+        evidence: "ruff check src/ tests/, ruff format --check src/ tests/, and pytest tests/ -q (240 passed)"
+        method: RUNTIME
+        status: VERIFIED
+      - claim: "Phase C experiments ran end-to-end with saved JSON output"
+        evidence: "FINAL_AUDIT/repro_logs/phase_c_results.json"
+        method: RUNTIME
+        status: VERIFIED
+      - claim: "Final manuscript compiles cleanly to 8 A4 pages"
+        evidence: "xelatex paper.tex (twice) -> pdfinfo paper.pdf: 8 pages, 595.28 x 841.89 pts (A4)"
+        method: RUNTIME
+        status: VERIFIED
