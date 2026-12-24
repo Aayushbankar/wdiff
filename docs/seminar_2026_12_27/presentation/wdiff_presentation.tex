@@ -1,0 +1,470 @@
+\documentclass[aspectratio=169,8pt]{beamer}
+
+\usepackage{fontspec}
+\setsansfont{DejaVu Sans}
+\setmainfont{DejaVu Sans}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+% Restrained AIAYN-inspired palette: white canvas, charcoal text, single navy accent
+\definecolor{Navy}{HTML}{1F5A8A}
+\definecolor{Charcoal}{HTML}{1E293B}
+\definecolor{Muted}{HTML}{64748B}
+\definecolor{LightRule}{HTML}{CBD5E1}
+\definecolor{Tint}{HTML}{F8FAFC}
+\definecolor{WarnRed}{HTML}{991B1B}
+
+\setbeamersize{text margin left=0.75cm,text margin right=0.75cm}
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{normal text}{fg=Charcoal}
+\setbeamercolor{frametitle}{fg=Charcoal,bg=white}
+\setbeamercolor{structure}{fg=Navy}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[Navy] (current page.north west) rectangle ([yshift=-2pt]current page.north east);
+  \end{tikzpicture}%
+}
+\setbeamertemplate{frametitle}{%
+  \vspace{0.35em}
+  {\fontsize{14}{17}\selectfont\bfseries\color{Charcoal}\insertframetitle\par}
+  \ifx\insertframesubtitle\@empty\else
+    {\fontsize{8.8}{11}\selectfont\color{Navy}\insertframesubtitle\par}
+  \fi
+  \vspace{0.2em}
+  {\color{LightRule}\hrule height 0.5pt}
+}
+\newcounter{backupnum}
+\setbeamertemplate{footline}{%
+  \hspace{0.75cm}{\fontsize{7}{9}\selectfont\color{Muted}WeightDiff (\texttt{wdiff}) \ $|$ \ Weight-Space Forensics}%
+  \hfill{\fontsize{7}{9}\selectfont\color{Muted}%
+  \ifnum\insertframenumber>10%
+    \setcounter{backupnum}{\insertframenumber}\addtocounter{backupnum}{-10}%
+    Backup \arabic{backupnum} / 6%
+  \else%
+    \insertframenumber{} / 10%
+  \fi}\hspace{0.75cm}\vspace{0.2cm}
+}
+
+\graphicspath{{../paper/figures/}}
+
+\begin{document}
+
+% ======================================================================
+% SLIDE 1: TITLE
+% ======================================================================
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[Navy] (current page.north west) rectangle ([yshift=-4pt]current page.north east);
+\end{tikzpicture}
+\vspace{1.15cm}
+{\fontsize{26}{30}\selectfont\bfseries\color{Navy}WeightDiff (\texttt{weight-diff})\par}
+\vspace{0.25cm}
+{\fontsize{16}{21}\selectfont\color{Charcoal}CPU-Only, Inference-Free Weight-Space Inspection\\for Auditing LLM Fine-Tunes\par}
+\vspace{1.0cm}
+{\color{LightRule}\hrule height 0.6pt width 9.5cm}
+\vspace{0.4cm}
+{\fontsize{11}{14}\selectfont\bfseries\color{Charcoal}Aayush Bankar}\\[2pt]
+{\fontsize{9.5}{12}\selectfont\color{Muted}Independent Researcher \ $\cdot$ \ \texttt{aayushbankar42@gmail.com} \ $\cdot$ \ \texttt{github.com/Aayushbankar/wdiff}}
+\end{frame}
+
+% ======================================================================
+% SLIDE 2: THE PROBLEM
+% ======================================================================
+\begin{frame}{The Auditability Gap in Open-Weight LLMs}{Behavioral benchmarks measure task outputs, not what changed inside the weights}
+\vspace{0.15cm}
+\centering
+\begin{tikzpicture}[
+  node distance=0.55cm,
+  mat/.style={draw=Charcoal, fill=Tint, minimum width=2.0cm, minimum height=1.55cm, align=center, font=\small, line width=0.7pt},
+  pat/.style={draw=Navy, fill=white, minimum width=2.25cm, minimum height=0.85cm, align=center, font=\footnotesize, line width=0.7pt},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, draw=Navy}
+]
+  \node[mat] (wa) {\textbf{Checkpoint A}\\$W_A^{(\ell)}$\\(Base)};
+  \node[right=0.25cm of wa, font=\Large\bfseries\color{Charcoal}] (minus) {$-$};
+  \node[mat, right=0.25cm of minus] (wb) {\textbf{Checkpoint B}\\$W_B^{(\ell)}$\\(Fine-Tuned)};
+  \node[right=0.25cm of wb, font=\Large\bfseries\color{Charcoal}] (eq) {$=$};
+  \node[mat, draw=Navy, right=0.25cm of eq] (dw) {\textbf{Weight Delta}\\$\Delta W^{(\ell)}$};
+
+  \node[pat, right=1.1cm of dw, yshift=1.15cm] (p1) {\textbf{Rank-1 Dominant}\\(e.g., orthogonalization)};
+  \node[pat, below=0.22cm of p1] (p2) {\textbf{Low-Rank}\\(e.g., adapter merge)};
+  \node[pat, below=0.22cm of p2] (p3) {\textbf{Sparse / Noise}\\(e.g., pruning / quant.)};
+
+  \draw[arr] (dw.east) -- ++(0.45,0) |- (p1.west);
+  \draw[arr] (dw.east) -- ++(0.45,0) |- (p2.west);
+  \draw[arr] (dw.east) -- ++(0.45,0) |- (p3.west);
+\end{tikzpicture}
+
+\vspace{0.45cm}
+\begin{flushleft}
+\begin{itemize}\setlength{\itemsep}{4pt}
+  \item Model cards claim ``abliterated,'' ``uncensored,'' or ``distilled'' without verifiable weight-level evidence.
+  \item Downstream scores (MMLU, GSM8K) cannot separate surgical rank-1 edits from broad SFT or quantization noise.
+\end{itemize}
+\vspace{0.25cm}
+{\fontsize{10.5}{13}\selectfont\bfseries\color{Navy}Research Question: \color{Charcoal}Can we inspect structural changes in LLM weights without running model inference?}
+\end{flushleft}
+\end{frame}
+
+% ======================================================================
+% SLIDE 3: WHY EXISTING INSPECTION IS INSUFFICIENT
+% ======================================================================
+\begin{frame}{Why Naive Weight Inspection Fails}{Three systems and statistical barriers on consumer CPU hardware}
+\vspace{0.2cm}
+\begin{columns}[T]
+\column{0.31\textwidth}
+\centering
+\begin{tikzpicture}
+  \draw[draw=LightRule, fill=Tint] (0,0) rectangle (4.0,1.45);
+  \fill[Navy!20] (0.25,0.22) rectangle (3.75,1.22);
+  \node[font=\footnotesize\bfseries\color{Charcoal}] at (2.0,0.92) {Full Model A + B};
+  \node[font=\scriptsize\color{WarnRed}] at (2.0,0.48) {Exceeds Workstation RAM};
+\end{tikzpicture}
+\vspace{0.2cm}
+\begin{flushleft}
+{\bfseries\color{Navy}1. Host Memory Budgets}\\[3pt]
+{\footnotesize Loading two multi-billion-parameter checkpoints simultaneously exhausts consumer RAM.}
+\end{flushleft}
+
+\column{0.31\textwidth}
+\centering
+\begin{tikzpicture}
+  \draw[draw=LightRule, fill=Tint] (0,0) rectangle (4.0,1.45);
+  \node[font=\scriptsize\ttfamily\color{Charcoal}] at (2.0,1.02) {HF: [-x\_d/2:, x\_:d/2]};
+  \node[font=\scriptsize\ttfamily\color{Charcoal}] at (2.0,0.65) {GGUF: [-x\_1, x\_0, ...]};
+  \node[font=\scriptsize\bfseries\color{WarnRed}] at (2.0,0.28) {3--5x Spurious Divergence};
+\end{tikzpicture}
+\vspace{0.2cm}
+\begin{flushleft}
+{\bfseries\color{Navy}2. RoPE Layout Mismatch}\\[3pt]
+{\footnotesize SafeTensors and GGUF permute attention coordinates differently, creating false deltas.}
+\end{flushleft}
+
+\column{0.31\textwidth}
+\centering
+\begin{tikzpicture}
+  \draw[draw=LightRule, fill=Tint] (0,0) rectangle (4.0,1.45);
+  \node[font=\small\color{Charcoal}] at (2.0,0.95) {$\|\Delta W_1\|_F \approx \|\Delta W_2\|_F$};
+  \node[font=\scriptsize\color{Muted}] at (2.0,0.42) {Same norm $\neq$ same rank structure};
+\end{tikzpicture}
+\vspace{0.2cm}
+\begin{flushleft}
+{\bfseries\color{Navy}3. Uncalibrated Metrics}\\[3pt]
+{\footnotesize Aggregate norms hide rank structure, and Gaussian thresholds fail on heavy-tailed deltas.}
+\end{flushleft}
+\end{columns}
+\end{frame}
+
+% ======================================================================
+% SLIDE 4: THE WDIFF APPROACH (CENTRAL ARCHITECTURE)
+% ======================================================================
+\begin{frame}{The \texttt{wdiff} Architecture}{Synchronous, memory-mapped, pairwise tensor inspection on CPU}
+\vspace{0.25cm}
+\centering
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.35cm,
+  box/.style={draw=Charcoal, fill=Tint, align=center, font=\footnotesize, minimum height=1.25cm, text width=2.05cm, line width=0.7pt},
+  core/.style={draw=Navy, fill=white, align=center, font=\footnotesize, minimum height=1.25cm, text width=2.35cm, line width=1.1pt},
+  arr/.style={-{Stealth[length=2.1mm]}, thick, draw=Navy}
+]
+  \node[box] (in) {\textbf{Checkpoints}\\A + B\\(\texttt{mmap}-backed)};
+  \node[box, right=of in] (al) {\textbf{Tensor}\\Alignment\\(Canonical IDs)};
+  \node[box, right=of al] (rp) {\textbf{RoPE}\\Parity\\($\mathcal{P}_{\text{RoPE}}^{-1}$)};
+  \node[core, right=of rp] (sy) {\textbf{\color{Navy}Synchronous Loop}\\1 tensor pair\\in flight ($\Delta W$)};
+  \node[box, right=of sy] (an) {\textbf{Spectral \&}\\Structural\\Analysis};
+  \node[box, right=of an] (rp2) {\textbf{Inspection}\\Report\\(CLI / JSON)};
+  \draw[arr] (in)--(al); \draw[arr] (al)--(rp); \draw[arr] (rp)--(sy); \draw[arr] (sy)--(an); \draw[arr] (an)--(rp2);
+\end{tikzpicture}%
+}
+\vspace{0.45cm}
+\begin{flushleft}
+\begin{itemize}\setlength{\itemsep}{5pt}
+  \item \textbf{Sequential execution:} \texttt{\_run\_paired\_buffer} processes \emph{one matched tensor pair at a time} synchronously (no parallel producer--consumer speedup).
+  \item \textbf{Memory-conscious design:} SafeTensors and GGUF stay memory-mapped; peak footprint scales with single-tensor workspaces rather than total model size.
+  \item \textbf{Zero inference:} Operates strictly on static weights using CPU-only NumPy/SciPy linear algebra.
+\end{itemize}
+\end{flushleft}
+\end{frame}
+
+% ======================================================================
+% SLIDE 5: WHAT DOES WDIFF DETECT? (VISUAL TAXONOMY)
+% ======================================================================
+\begin{frame}{What Does \texttt{wdiff} Detect?}{Six structural delta categories (observed 2-D matrix geometry, not proven training origin)}
+\vspace{0.05cm}
+\centering
+\begin{tikzpicture}[
+  card/.style={draw=LightRule, fill=Tint, text width=4.2cm, minimum height=1.9cm, anchor=north west, inner sep=5pt}
+]
+  % 1. Unmodified
+  \node[card] (c1) at (0,0) {\hspace{1.05cm}\parbox{2.95cm}{{\bfseries\color{Navy}1. Unmodified}\\[2pt]{\scriptsize Near-zero entries.}\\[2pt]{\scriptsize\color{Muted}\emph{Hyp.:} Frozen weights}}};
+  \draw[draw=Charcoal, fill=white] (0.18,-0.25) rectangle (0.98,-1.05);
+
+  % 2. Sparse Delta
+  \node[card] (c2) at (4.65,0) {\hspace{1.05cm}\parbox{2.95cm}{{\bfseries\color{Navy}2. Sparse Delta}\\[2pt]{\scriptsize $\ge 65\%$ near-zero entries.}\\[2pt]{\scriptsize\color{Muted}\emph{Hyp.:} Pruning / TIES}}};
+  \draw[draw=Charcoal, fill=white] (4.83,-0.25) rectangle (5.63,-1.05);
+  \foreach \x/\y in {4.95/-0.38, 5.45/-0.50, 5.15/-0.72, 5.38/-0.92} {\fill[Navy] (\x,\y) circle (1.4pt);}
+
+  % 3. Rank-1-Dominant
+  \node[card] (c3) at (9.30,0) {\hspace{1.05cm}\parbox{2.95cm}{{\bfseries\color{Navy}3. Rank-1-Dominant}\\[2pt]{\scriptsize $>90\%$ energy in $u_1 v_1^T$.}\\[2pt]{\scriptsize\color{Muted}\emph{Hyp.:} Orthogonalization}}};
+  \draw[draw=Charcoal, fill=white] (9.48,-0.25) rectangle (10.28,-1.05);
+  \draw[Navy, line width=2.2pt] (9.88,-0.27) -- (9.88,-1.03);
+  \draw[Navy, line width=2.2pt] (9.50,-0.65) -- (10.26,-0.65);
+
+  % 4. No Spectral Signal
+  \node[card] (c4) at (0,-2.25) {\hspace{1.05cm}\parbox{2.95cm}{{\bfseries\color{Navy}4. No Spectral Signal}\\[2pt]{\scriptsize Within noise edge.}\\[2pt]{\scriptsize\color{Muted}\emph{Hyp.:} Noise-compatible}}};
+  \draw[draw=Charcoal, fill=white] (0.18,-2.50) rectangle (0.98,-3.30);
+  \foreach \x in {0.28,0.48,0.68,0.88} \foreach \y in {-2.62,-2.82,-3.02,-3.20} {\fill[Muted!65] (\x,\y) circle (0.9pt);}
+
+  % 5. Low-Rank-Dominant
+  \node[card] (c5) at (4.65,-2.25) {\hspace{1.05cm}\parbox{2.95cm}{{\bfseries\color{Navy}5. Low-Rank-Dominant}\\[2pt]{\scriptsize $2 \le r_{\text{signal}} \le 64$.}\\[2pt]{\scriptsize\color{Muted}\emph{Hyp.:} LoRA / DPO}}};
+  \draw[draw=Charcoal, fill=white] (4.83,-2.50) rectangle (5.63,-3.30);
+  \fill[Navy!45] (4.85,-2.52) rectangle (5.12,-3.28);
+  \fill[Navy!45] (4.85,-2.52) rectangle (5.61,-2.79);
+
+  % 6. Distributed Spectral
+  \node[card] (c6) at (9.30,-2.25) {\hspace{1.05cm}\parbox{2.95cm}{{\bfseries\color{Navy}6. Distributed Spectral}\\[2pt]{\scriptsize Broad rank ($r > 64$).}\\[2pt]{\scriptsize\color{Muted}\emph{Hyp.:} SFT / distillation}}};
+  \draw[draw=Charcoal, fill=white] (9.48,-2.50) rectangle (10.28,-3.30);
+  \fill[Navy!25] (9.50,-2.52) rectangle (10.26,-3.28);
+  \foreach \x/\y in {9.60/-2.62, 9.85/-2.85, 10.12/-3.10, 9.70/-3.15, 10.05/-2.65} {\fill[Navy] (\x,\y) circle (1.1pt);}
+\end{tikzpicture}
+\vspace{0.3cm}
+\begin{flushleft}
+{\footnotesize \textbf{Scope note:} Sequential rule precedence on 2-D matrices (1-D biases excluded; exact thresholds in Backup 1).}
+\end{flushleft}
+\end{frame}
+
+% ======================================================================
+% SLIDE 6: DOES THE METHOD WORK? (SEPARATED REGIMES)
+% ======================================================================
+\begin{frame}{Does the Method Work? Controlled Verification}{Separating Gaussian null/BBP behavior from heavy-tailed permutation fallback}
+\vspace{0.05cm}
+\centering
+\includegraphics[width=0.82\textwidth]{fig2_rmt_bbp.pdf}
+\vspace{0.18cm}
+\begin{columns}[T]
+\column{0.48\textwidth}
+{\bfseries\color{Navy}Gaussian Null, BBP \& RoPE Parity}\\[2pt]
+{\footnotesize
+$\bullet$ \textbf{RoPE:} Float32 HF vs.\ GGUF drops $\Delta F$ from $1.365$ to $\mathbf{0.0}$ ($\cos=1.0$).\\
+$\bullet$ \textbf{Gaussian null:} \textbf{0/300} detections (95\% CI $[0, 0.0122]$) — empirical observation, \emph{not} universal calibration.\\
+$\bullet$ \textbf{BBP onset:} Empirical transition matches $\sigma(mn)^{1/4}=0.135$.}
+
+\column{0.48\textwidth}
+{\bfseries\color{Navy}Heavy-Tailed Laplace \& Permutation Fallback}\\[2pt]
+{\footnotesize
+$\bullet$ \textbf{Closed-form failure:} Heuristic MP/TW fails \textbf{40/40} on $64\times 128$ Laplace noise.\\
+$\bullet$ \textbf{Permutation-based fallback ($K=50$):} Reduces Laplace FP to \textbf{3/40} (wide 95\% CI $[0.0157, 0.2039]$; min $p = 1/51 \approx 0.0196$).\\
+$\bullet$ \textbf{Signal recovery:} \textbf{20/20} Rank-4 + Laplace exact recovery.}
+\end{columns}
+\end{frame}
+
+% ======================================================================
+% SLIDE 7: CONTROLLED VALIDATION (SMOLLM2-360M)
+% ======================================================================
+\begin{frame}{Controlled Validation on \texttt{SmolLM2-360M-Instruct}}{Limited to one 360M model and 30 controlled synthetic injection cases}
+\vspace{0.2cm}
+\centering
+\resizebox{0.98\textwidth}{!}{%
+\begin{tabular}{@{}llcl@{}}
+\toprule
+\textbf{Injected Synthetic Edit (6 Layers $\times$ 5 Edits)} & \textbf{Predicted Category} & \textbf{Result} & \textbf{Rank / Norm Accuracy} \\
+\midrule
+Rank-1 directional orthogonalization & Rank-1-Dominant & 6 / 6 & Exact rank match \\
+Synthetic LoRA ($r=8$) & Low-Rank-Dominant & 6 / 6 & Mean rank error $= 0.0$ \\
+Magnitude pruning ($75\%$ sparsity) & Sparse Delta & 6 / 6 & Rule 2 precedence \\
+Dense Gaussian perturbation & No Spectral Signal & 6 / 6 & Within noise edge \\
+Unmodified control & Unmodified & 6 / 6 & $\max|\Delta\hat{F}-\Delta F|=3.79\times 10^{-7}$ \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{0.4cm}
+\begin{flushleft}
+\begin{itemize}\setlength{\itemsep}{4.5pt}
+  \item \textbf{30/30 (100\%)} classification accuracy (95\% CI $[0.8843, 1.0]$) across \texttt{blk.\{1,15,28\}.\{attn\_q,ffn\_down\}}.
+  \item \textbf{Layer Triage:} Ranking 30 \texttt{ffn\_down} layers (3 rank-1 edits + 27 noise) by shallow $\Delta F$ yields \textbf{recall@3 = 1.0}.
+  \item \textbf{Scope:} Controlled synthetic injections on one 360M model — not a general real-world accuracy guarantee.
+\end{itemize}
+\end{flushleft}
+\end{frame}
+
+% ======================================================================
+% SLIDE 8: SUBSPACE GEOMETRY & STATIC UNEMBEDDING
+% ======================================================================
+\begin{frame}{Subspace Geometry \& Static Unembedding Projections}{Principal angles capture leading weight-subspace rotation; unembedding shows lexical associations only}
+\vspace{0.08cm}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\centering
+\begin{tikzpicture}[scale=1.18]
+  \draw[draw=LightRule, fill=Tint] (0,0) rectangle (5.6,3.4);
+  \draw[->, thick, Charcoal] (0.7,0.65) -- (4.9,1.0) node[right, font=\footnotesize] {$U_A$};
+  \draw[->, thick, Navy] (0.7,0.65) -- (3.8,2.85) node[above right, font=\footnotesize] {$U_B$};
+  \draw[thick, Navy] (2.1,0.77) arc[start angle=5, end angle=36, radius=1.4];
+  \node[font=\small\bfseries\color{Navy}] at (2.65,1.40) {$\theta_{\max}$};
+  \node[font=\scriptsize\color{Muted}, align=center] at (2.8,0.28) {Principal angles on $\text{Gr}(k,m)$ ($k \le 16$)};
+\end{tikzpicture}
+\vspace{0.15cm}
+\begin{flushleft}
+{\footnotesize \textbf{Archived Case Study (Unreproduced Multi-GB):} On \texttt{Llama-3.2-3B}, \texttt{Dolphin3.0} vs.\ \texttt{Hermes-3} share $\Delta F$ ($0.141$ vs.\ $0.140$) yet show $\theta_{\max} = 74.8^\circ$ vs.\ $26.96^\circ$ leading weight-subspace rotation at \texttt{blk.14.attn\_q}.}
+\end{flushleft}
+
+\column{0.48\textwidth}
+\vspace{0.15cm}
+{\bfseries\color{Navy}Static Unembedding ($\ell = W_U u_1$)}\\[4pt]
+\begin{itemize}\setlength{\itemsep}{5pt}
+  \item Projects leading singular vector $u_1$ onto $W_U$ in $4096$-row chunks ($<70$~MB RAM).
+  \item Surfaces linear \textbf{lexical associations} (e.g., refusal-related tokens in archived \texttt{LFM3-1.7B} \texttt{blk.11--13}).
+  \item \textbf{Critical limit:} $\pm u_1$ sign is arbitrary and lacks activation context — does \emph{not} prove causal behavioral suppression.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ======================================================================
+% SLIDE 9: LIMITATIONS AND REPRODUCIBILITY
+% ======================================================================
+\begin{frame}{Limitations \& Reproducibility}{Explicit experimental boundaries and verification artifacts}
+\vspace{0.15cm}
+\begin{columns}[T]
+\column{0.56\textwidth}
+{\bfseries\color{Navy}Key Limitations}\\[4pt]
+\begin{itemize}\setlength{\itemsep}{5pt}
+  \item \textbf{Quantization confound:} No FP16 vs.\ Q4\_K\_M quantization-only control pairs.
+  \item \textbf{Archived multi-GB runs:} 5 Q4\_K\_M pairs and 11/12 inspect logs remain unreproduced on disk.
+  \item \textbf{No behavioral causality:} Synthetic validation does not measure perplexity or refusal rate.
+  \item \textbf{Statistical limits:} Closed-form RMT is heuristic; $K=50$ limits resolution to $1/51 \approx 0.0196$.
+  \item \textbf{Workload-specific memory:} Measured on one tensor shape, not a universal bound.
+\end{itemize}
+
+\column{0.40\textwidth}
+{\bfseries\color{Navy}Reproducibility}\\[4pt]
+\begin{itemize}\setlength{\itemsep}{5pt}
+  \item \textbf{Branch:} \texttt{fix/audit-and-validation}
+  \item \textbf{Tests:} \textbf{240} passing \texttt{pytest} tests + Ruff clean.
+  \item \textbf{Scripts:} Fixed-seed benchmarks in \texttt{FINAL\_AUDIT/run\_phase\_c\_experiments.py}.
+  \item \textbf{Guide:} Exact commands \& SHA-256 hashes in \texttt{REPRODUCE.md}.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ======================================================================
+% SLIDE 10: CONCLUSION
+% ======================================================================
+\begin{frame}{Conclusion}{Weight geometry informs auditing without replacing behavioral testing}
+\vspace{0.35cm}
+\begin{enumerate}\setlength{\itemsep}{8pt}
+  \item Weight-space inspection can reveal structural differences (rank-1 dominance, subspace rotation) that aggregate weight norms do not describe.
+  \item \texttt{wdiff} provides a synchronous, CPU-only, memory-conscious inspection workflow across SafeTensors and GGUF checkpoints.
+  \item Structural evidence is useful for auditing, but it does not replace behavioral evaluation.
+\end{enumerate}
+
+\vspace{0.65cm}
+\begin{center}
+\begin{tikzpicture}
+  \node[draw=Navy, fill=Tint, inner sep=10pt, text width=12.8cm, align=center, line width=0.9pt] {%
+    {\fontsize{11.5}{15}\selectfont\bfseries\color{Navy}``Inspecting what changed in a model's weights is not the same as proving how its behavior changed.''}
+  };
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+% ======================================================================
+% BACKUP SLIDES (11-16 -> Backup 1 to Backup 6)
+% ======================================================================
+\begin{frame}{Backup 1: Six-Class Taxonomy Thresholds \& Precedence}{Exact sequential evaluation in \texttt{classify\_weight\_delta} (1-D tensors excluded)}
+\vspace{0.2cm}
+\centering
+\resizebox{0.98\textwidth}{!}{%
+\begin{tabular}{@{}clll@{}}
+\toprule
+\textbf{Order} & \textbf{Structural Category} & \textbf{Quantitative Rule (2-D Tensors)} & \textbf{Hypothesized Origin (Not Proven)} \\
+\midrule
+1 & Unmodified & $\Delta F < 10^{-6}$ or $\max |\Delta W_{ij}| < 10^{-7}$ & Identical / frozen weights \\
+2 & Sparse Delta & Sparsity ($|\Delta W_{ij}| < 10^{-7}$) $\ge 65\%$ & Pruning / TIES / DARE \\
+3 & Rank-1-Dominant Delta & Top-16 energy $> 90\%$ and $r_s \le 1.35$ & Directional orthogonalization \\
+4 & No Detected Spectral Signal & $r_{\text{signal}} = 0$ (within MP/TW edge) & Noise-compatible perturbation \\
+5 & Low-Rank-Dominant Delta & $2 \le r_{\text{signal}} \le 64$ and $r_s \le 40$ & LoRA / DPO adaptation \\
+6 & Distributed Spectral Delta & Default ($r_{\text{signal}} > 64$ or $r_s > 40$) & SFT / continual learning \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{0.35cm}
+\begin{flushleft}
+{\footnotesize \textbf{Note:} One-dimensional bias and norm vectors trivially satisfy $r_s = 1.0$ and are explicitly excluded from 2-D rank interpretations.}
+\end{flushleft}
+\end{frame}
+
+\begin{frame}{Backup 2: RMT Implementation \& Permutation-Based Fallback}{Exact equations in \texttt{src/wdiff/engine/rmt.py} (heuristic closed-form vs.\ permutation)}
+\begin{align*}
+s_+ &= \hat{\sigma} \left(\sqrt{m} + \sqrt{n}\right) \left(1 + \tau_{0.05}\gamma^{-1/6}(1+\sqrt{\gamma})^{1/3} \min(m,n)^{-2/3}\right), \qquad \gamma = \frac{\min(m,n)}{\max(m,n)} \\
+p_i^{\text{tail}} &= \mathrm{clip}\!\left(\frac{1}{16\sqrt{\pi}} x^{-3/2} \exp\!\left(-\frac{2}{3}x^{3/2}\right),\, 10^{-15},\, 1\right), \qquad x = \frac{s_i - s_+}{\hat{\sigma}\min(m,n)^{-1/6}} \\
+p_i^{\text{perm}} &= \frac{1 + \#\{k \in \{1,\dots,K\} : s_{1,k}^{\text{null}} \ge s_i\}}{1 + K} \le \alpha \qquad (K = 50, \ \alpha = 0.05)
+\end{align*}
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item \textbf{Verified closed-form defects:} \texttt{rmt.py} mixes the GUE ($x^{-3/2}$) power law with the GOE ($-\frac{2}{3}x^{3/2}$) exponent, omits the aspect-ratio factor in $x$, uses non-uniform linear bulk scores $1 - s_i/s_+$, and applies BH-style thresholding to dependent singular values.
+  \item \textbf{Permutation fallback:} Assumes entry exchangeability; preserves empirical marginal while destroying low-rank structure; $K=50$ limits minimum $p$-value to $1/51 \approx 0.0196$.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Backup 3: Grassmannian Geometry \& Static Unembedding}{Truncated rank-$k$ subspaces ($k=\min(16,m,n)$) and chunked projection}
+\begin{align*}
+d_c &= \sqrt{k - \|U_A^T U_B\|_F^2}, \qquad d_g = \sqrt{\sum_{i=1}^k \theta_i^2}, \qquad
+\mathcal{F}(\rho_A, \rho_B) = \left(\sum_{i=1}^k \sigma_i\!\left(\operatorname{diag}(\tilde{s}_A) U_A^T U_B \operatorname{diag}(\tilde{s}_B)\right)\right)^2
+\end{align*}
+\begin{itemize}\setlength{\itemsep}{4pt}
+  \item $\rho_A = U_A \operatorname{diag}(\tilde{s}_A^2) U_A^T$ and $\rho_B = U_B \operatorname{diag}(\tilde{s}_B^2) U_B^T$ are PSD trace-one states on the top-$k$ left singular subspaces; right singular vectors $V$ and tail $i > k$ are omitted.
+  \item $\ell = W_U u_1 \in \mathbb{R}^{|V|}$ is computed in $4096$-row chunks ($<70$~MB); $\pm u_1$ sign ambiguity precludes causal promotion/suppression claims.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Backup 4: RoPE Parity \& Workload Memory Profile}{Controlled float32 RoPE recovery and single-tensor \texttt{tracemalloc}/\texttt{RssAnon} breakdown}
+\centering
+\includegraphics[width=0.88\textwidth]{fig5_rope_resource.pdf}
+\vspace{0.2cm}
+\begin{flushleft}
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item \textbf{RoPE Parity:} Inverse permutation on \texttt{model\_a.safetensors} vs.\ GGML-interleaved copy drops $\Delta F$ from $1.365$ to $0.0$.
+  \item \textbf{Workload-Specific Memory:} On \texttt{SmolLM2-360M} \texttt{blk.15.ffn\_down} ($960\times 2560$, $9.38$~MB), Python \texttt{tracemalloc} peaks at $188.28$~MB and process \texttt{RssAnon} reaches $441.56$~MB ($12.76$~s), reflecting \texttt{float64} SVD workspaces rather than a universal bound.
+\end{itemize}
+\end{flushleft}
+\end{frame}
+
+\begin{frame}{Backup 5: Archived 12-Model Inspect Sweep \& Runtime}{11/12 checkpoints archived/unreproduced; \texttt{SmolLM2-360M} reproduced at 23.03\,s}
+\centering
+\includegraphics[width=0.88\textwidth]{fig6_scale_runtime.pdf}
+\vspace{0.2cm}
+\begin{flushleft}
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item \textbf{Count-Based Threshold Flaw:} All 12 Q4\_K\_M checkpoints ($361.8\text{M}$--$9.20\text{B}$) flag \texttt{POOR} ($>3$ outlier layers, $63.9\%$--$83.2\%$).
+  \item \textbf{Provenance:} \texttt{SmolLM2-360M} reproduced ($290$ tensors, $219$ outliers, \texttt{POOR}, $23.03$~s); remaining $11/12$ are archived seminar logs.
+\end{itemize}
+\end{flushleft}
+\end{frame}
+
+\begin{frame}{Backup 6: Archived 5-Pair Summary \& Reproduction Commands}{Unreproduced multi-GB Q4\_K\_M comparisons and exact local verification steps}
+\centering
+\resizebox{0.98\textwidth}{!}{%
+\begin{tabular}{@{}llccccl@{}}
+\toprule
+\textbf{Archived Model Pair} & \textbf{Mechanism} & \textbf{Mean $\Delta F$} & \textbf{Max $\Delta F$} & \textbf{Min Cos} & \textbf{Matched} & \textbf{Dominant Taxonomy} \\
+\midrule
+LFM3 Base $\to$ Uncensored & Archived ablit. & 0.042 & 0.115 & 0.993 & 287 & 17$\times$ Rank-1-Dom. ($n=287$) \\
+Qwen2.5-1.5B $\to$ Abliterated & Archived ablit. & 0.047 & 0.107 & 0.994 & 338 & 5 Dist., 1 Low-Rank ($n=9$) \\
+Llama-3.2-3B $\to$ Hermes-3 & Chat SFT & 0.140 & 0.216 & 0.977 & 255 & 6$\times$ Distributed ($n=6$) \\
+Llama-3.2-3B $\to$ Dolphin3.0 & Uncensor SFT & 0.141 & 0.228 & 0.975 & 255 & 6$\times$ Distributed ($n=6$) \\
+Qwen2.5-1.5B $\to$ R1-Distill & Distillation & 1.104 & 2.284 & 0.056 & 338 & 4 Dist., 2 No-Sig. ($n=6$ 2-D) \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{0.35cm}
+\begin{flushleft}
+{\footnotesize \textbf{Exact Reproduction Commands (\texttt{REPRODUCE.md}):}\\[3pt]
+\texttt{ruff check src/ tests/ \&\& ruff format --check src/ tests/ \&\& pytest tests/ -q}\\
+\texttt{python3 FINAL\_AUDIT/run\_phase\_c\_experiments.py}}
+\end{flushleft}
+\end{frame}
+
+\end{document}
