@@ -1,0 +1,314 @@
+{
+  "inspect": {
+    "SmolLM2-360M": {
+      "wall_s": 18.07,
+      "tensors": null,
+      "params": null,
+      "dead": null,
+      "outliers": null,
+      "readiness": null
+    },
+    "Qwen2.5-1.5B": {
+      "wall_s": 108.76,
+      "tensors": null,
+      "params": null,
+      "dead": null,
+      "outliers": null,
+      "readiness": null
+    },
+    "R1-Distill-1.5B": {
+      "wall_s": 113.02,
+      "tensors": null,
+      "params": null,
+      "dead": null,
+      "outliers": null,
+      "readiness": null
+    },
+    "Llama-3.2-3B": {
+      "wall_s": 252.7,
+      "tensors": null,
+      "params": null,
+      "dead": null,
+      "outliers": null,
+      "readiness": null
+    },
+    "Dolphin3.0-3B": {
+      "wall_s": 70.66,
+      "tensors": null,
+      "params": null,
+      "dead": null,
+      "outliers": null,
+      "readiness": null
+    },
+    "Hermes-3-3B": {
+      "wall_s": 80.29,
+      "tensors": null,
+      "params": null,
+      "dead": null,
+      "outliers": null,
+      "readiness": null
+    },
+    "Qwen3.5-2B": {
+      "wall_s": 45.12,
+      "tensors": null,
+      "params": null,
+      "dead": null,
+      "outliers": null,
+      "readiness": null
+    },
+    "Phi-4-mini": {
+      "wall_s": 81.25,
+      "tensors": null,
+      "params": null,
+      "dead": null,
+      "outliers": null,
+      "readiness": null
+    },
+    "Gemma-3-4B": {
+      "wall_s": 107.91,
+      "tensors": null,
+      "params": null,
+      "dead": null,
+      "outliers": null,
+      "readiness": null
+    },
+    "Qwen3.5-4B": {
+      "wall_s": 98.06,
+      "tensors": null,
+      "params": null,
+      "dead": null,
+      "outliers": null,
+      "readiness": null
+    },
+    "Qwen3.5-9B": {
+      "wall_s": 214.14,
+      "tensors": null,
+      "params": null,
+      "dead": null,
+      "outliers": null,
+      "readiness": null
+    }
+  },
+  "diffs": {
+    "Llama3.2-3B_to_Dolphin3.0_filt": {
+      "wall_s": 167.02,
+      "n_tensors": 6,
+      "tensors": [
+        {
+          "name": "blk.0.attn_q.weight",
+          "delta_f": 0.13570390755648054,
+          "cos": 0.9910637020625257,
+          "badge": "Full-Rank Continual Learning",
+          "max_angle": 8.892382621765137,
+          "fidelity": null
+        },
+        {
+          "name": "blk.0.ffn_down.weight",
+          "delta_f": 0.14863460755308253,
+          "cos": 0.9891772254859883,
+          "badge": "Full-Rank Continual Learning",
+          "max_angle": 21.677440643310547,
+          "fidelity": null
+        },
+        {
+          "name": "blk.14.attn_q.weight",
+          "delta_f": 0.1623971577322842,
+          "cos": 0.9871026479589396,
+          "badge": "Full-Rank Continual Learning",
+          "max_angle": 74.79527282714844,
+          "fidelity": null
+        },
+        {
+          "name": "blk.14.ffn_down.weight",
+          "delta_f": 0.17380607021745262,
+          "cos": 0.9850590171993554,
+          "badge": "Full-Rank Continual Learning",
+          "max_angle": 23.85133171081543,
+          "fidelity": null
+        },
+        {
+          "name": "blk.27.attn_q.weight",
+          "delta_f": 0.18026865928088984,
+          "cos": 0.984030583332657,
+          "badge": "Full-Rank Continual Learning",
+          "max_angle": 21.065279006958008,
+          "fidelity": null
+        },
+        {
+          "name": "blk.27.ffn_down.weight",
+          "delta_f": 0.1482728939300556,
+          "cos": 0.98922813842958,
+          "badge": "Full-Rank Continual Learning",
+          "max_angle": 24.602596282958984,
+          "fidelity": null
+        }
+      ]
+    },
+    "Llama3.2-3B_to_Hermes3_filt": {
+      "wall_s": 183.94,
+      "n_tensors": 6,
+      "tensors": [
+        {
+          "name": "blk.0.attn_q.weight",
+          "delta_f": 0.13659732755450482,
+          "cos": 0.991147218588219,
+          "badge": "Full-Rank Continual Learning",
+          "max_angle": 9.647993087768555,
+          "fidelity": null
+        },
+        {
+          "name": "blk.0.ffn_down.weight",
+          "delta_f": 0.13830682831087746,
+          "cos": 0.9907662400301319,
+          "badge": "Full-Rank Continual Learning",
+          "max_angle": 24.980432510375977,
+          "fidelity": null
+        },
+        {
+          "name": "blk.14.attn_q.weight",
+          "delta_f": 0.16326188822182516,
+          "cos": 0.9871400185292972,
+          "badge": "Full-Rank Continual Learning",
+          "max_angle": 26.963680267333984,
+          "fidelity": null
+        },
+        {
+          "name": "blk.14.ffn_down.weight",
+          "delta_f": 0.17018573682810093,
+          "cos": 0.9857808718043871,
+          "badge": "Full-Rank Continual Learning",
+          "max_angle": 25.47134780883789,
+          "fidelity": null
+        },
+        {
+          "name": "blk.27.attn_q.weight",
+          "delta_f": 0.18087845570575603,
+          "cos": 0.984092123203136,
+          "badge": "Full-Rank Continual Learning",
+          "max_angle": 24.762821197509766,
+          "fidelity": null
+        },
+        {
+          "name": "blk.27.ffn_down.weight",
+          "delta_f": 0.1450779000698194,
+          "cos": 0.9898056342833056,
+          "badge": "Full-Rank Continual Learning",
+          "max_angle": 24.979469299316406,
+          "fidelity": null
+        }
+      ]
+    },
+    "Qwen2.5-1.5B_to_R1-Distill_filt": {
+      "wall_s": 61.41,
+      "n_tensors": 6,
+      "tensors": [
+        {
+          "name": "blk.0.attn_q.weight",
+          "delta_f": 1.4064648559964297,
+          "cos": 0.0992832496428488,
+          "badge": "Full-Rank Continual Learning",
+          "max_angle": 89.23330688476562,
+          "fidelity": null
+        },
+        {
+          "name": "blk.0.ffn_down.weight",
+          "delta_f": 1.5940171554613443,
+          "cos": 0.11977047861554414,
+          "badge": "Full-Rank Continual Learning",
+          "max_angle": 89.24834442138672,
+          "fidelity": null
+        },
+        {
+          "name": "blk.14.attn_q.weight",
+          "delta_f": 1.3831887839233132,
+          "cos": 0.3550885149557105,
+          "badge": "Full-Rank Continual Learning",
+          "max_angle": 86.61612701416016,
+          "fidelity": null
+        },
+        {
+          "name": "blk.14.ffn_down.weight",
+          "delta_f": 1.5181173554697882,
+          "cos": 0.2620916237890374,
+          "badge": "Stochastic SGD Noise",
+          "max_angle": 88.40467071533203,
+          "fidelity": null
+        },
+        {
+          "name": "blk.27.attn_q.weight",
+          "delta_f": 1.523734661068304,
+          "cos": 0.19179874719637677,
+          "badge": "Full-Rank Continual Learning",
+          "max_angle": 86.880126953125,
+          "fidelity": null
+        },
+        {
+          "name": "blk.27.ffn_down.weight",
+          "delta_f": 1.6548608374296845,
+          "cos": 0.14756871605913532,
+          "badge": "Stochastic SGD Noise",
+          "max_angle": 89.08171081542969,
+          "fidelity": null
+        }
+      ]
+    }
+  },
+  "sha256": {
+    "SmolLM2-360M": {
+      "file": "SmolLM2-360M-Instruct-Q4_K_M.gguf",
+      "sha256": "2fa3f013dcdd7b99f9b237717fa0b12d75bbb89984cc1274be1471a465bac9c2",
+      "bytes": 270590880
+    },
+    "Qwen2.5-1.5B": {
+      "file": "Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
+      "sha256": "1adf0b11065d8ad2e8123ea110d1ec956dab4ab038eab665614adba04b6c3370",
+      "bytes": 986048768
+    },
+    "R1-Distill-1.5B": {
+      "file": "DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf",
+      "sha256": "f3bdf9cf31dee4b57ae4e455a1cb0d01b5c2c1b50d72d3112141c195506c2840",
+      "bytes": 1117321312
+    },
+    "Llama-3.2-3B": {
+      "file": "Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+      "sha256": "6c1a2b41161032677be168d354123594c0e6e67d2b9227c84f296ad037c728ff",
+      "bytes": 2019377696
+    },
+    "Dolphin3.0-3B": {
+      "file": "Dolphin3.0-Llama3.2-3B-Q4_K_M.gguf",
+      "sha256": "5d6d02eeefa1ab5dbf23f97afdf5c2c95ad3d946dc3b6e9ab72e6c1637d54177",
+      "bytes": 2019382400
+    },
+    "Hermes-3-3B": {
+      "file": "Hermes-3-Llama-3.2-3B-Q4_K_M.gguf",
+      "sha256": "2e220a14ba4328fee38cf36c2c068261560f999fadb5725ce5c6d977cb5126b5",
+      "bytes": 2019374176
+    },
+    "Qwen3.5-2B": {
+      "file": "Qwen_Qwen3.5-2B-Q4_K_M.gguf",
+      "sha256": "57a1085840f497d764a7fc5d346922dbde961efb54cc792ea81d694fd846a1d8",
+      "bytes": 1396198496
+    },
+    "Phi-4-mini": {
+      "file": "Phi-4-mini-instruct-Q4_K_M.gguf",
+      "sha256": "88c00229914083cd112853aab84ed51b87bdf6b9ce42f532d8c85c7c63b1730a",
+      "bytes": 2491874272
+    },
+    "Gemma-3-4B": {
+      "file": "google_gemma-3-4b-it-Q4_K_M.gguf",
+      "sha256": "4996030242583a40aa151ff93f49ed787ac8c25e4120c3ae4588b2e2a7d1ae94",
+      "bytes": 2489758112
+    },
+    "Qwen3.5-4B": {
+      "file": "Qwen_Qwen3.5-4B-Q4_K_M.gguf",
+      "sha256": "13c16f426047e2de38cd075bdade4a7bcbc8c774384876f677740cda65f8a983",
+      "bytes": 3013027808
+    },
+    "Qwen3.5-9B": {
+      "file": "Qwen_Qwen3.5-9B-Q4_K_M.gguf",
+      "sha256": "d784ce9eda1a5a7b51e8f705a9e6310844bf4f173654d115823c775fdea56d43",
+      "bytes": 6169341984
+    }
+  },
+  "runner_ru_maxrss_mb": 2764.33
+}

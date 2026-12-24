@@ -1,0 +1,709 @@
+{
+  "model_a": "/mnt/legion/models/Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
+  "model_b": "/mnt/legion/models/DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf",
+  "format_a": "gguf",
+  "format_b": "gguf",
+  "duration_seconds": 55.26566599200032,
+  "peak_ram_mb": 2178.57,
+  "summary": {
+    "matched_count": 6,
+    "partial_match_count": 0,
+    "mismatched_shape_count": 0,
+    "only_in_a_count": 0,
+    "only_in_b_count": 0,
+    "lens_analyzed_count": 3,
+    "mean_frobenius": 1.5133972748914772,
+    "max_frobenius": 1.6548608374296845,
+    "max_frobenius_tensor": "blk.27.ffn_down.weight",
+    "min_cosine": 0.0992832496428488
+  },
+  "tensors": [
+    {
+      "name": "blk.0.attn_q.weight",
+      "shape_a": [
+        1536,
+        1536
+      ],
+      "shape_b": [
+        1536,
+        1536
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 1.4064648559964297,
+        "cosine_similarity": 0.0992832496428488,
+        "max_element_delta": 1.9658660888671875,
+        "mean_element_delta": 0.0478472311458265
+      },
+      "spectral": {
+        "singular_values": [
+          32.99042510986328,
+          28.068571090698242,
+          19.480684280395508,
+          16.13616371154785,
+          14.974379539489746,
+          13.287760734558105,
+          12.294144630432129,
+          11.053559303283691,
+          10.958086013793945,
+          10.561911582946777,
+          10.024127006530762,
+          9.217816352844238,
+          8.923025131225586,
+          8.50952434539795,
+          8.085241317749023,
+          7.716373920440674
+        ],
+        "primary_direction_energy": 0.2802010476589203,
+        "stable_rank": 10.08028793334961,
+        "effective_rank": 10.004905700683594,
+        "signal_rank": 201,
+        "marcenko_pastur_edge": 3.4379209939455038,
+        "signal_energy_ratio": 1.0
+      },
+      "subspace": {
+        "principal_angles_deg": [
+          29.94512939453125,
+          36.89748001098633,
+          40.75398635864258,
+          50.571502685546875,
+          53.42282485961914,
+          58.064697265625,
+          63.512393951416016,
+          66.8326187133789,
+          68.81670379638672,
+          71.4450912475586,
+          79.18282318115234,
+          80.52715301513672,
+          81.6689453125,
+          85.06178283691406,
+          87.83955383300781,
+          89.23330688476562
+        ],
+        "mean_cosine": 0.39606326818466187,
+        "chordal_distance": 3.5099399089813232,
+        "geodesic_distance": 4.727903366088867,
+        "max_principal_angle": 89.23330688476562,
+        "uhlmann_fidelity": 0.26397326588630676
+      },
+      "taxonomy": {
+        "badge": "Full-Rank Continual Learning",
+        "confidence": 0.75,
+        "explanation": "Full-Rank Continual Learning: signal rank 201, stable rank 10.1.",
+        "evidence": {
+          "sparsity": 3.814697265625e-06,
+          "relative_frobenius": 1.4064648559964297,
+          "max_element_delta": 1.9658660888671875,
+          "primary_direction_energy": 0.2802010476589203,
+          "stable_rank": 10.08028793334961,
+          "signal_rank": 201,
+          "effective_rank": 10.004905700683594
+        }
+      },
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.0.ffn_down.weight",
+      "shape_a": [
+        1536,
+        8960
+      ],
+      "shape_b": [
+        1536,
+        8960
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 1.5940171554613443,
+        "cosine_similarity": 0.11977047861554414,
+        "max_element_delta": 0.5502018928527832,
+        "mean_element_delta": 0.0338102974039473
+      },
+      "spectral": {
+        "singular_values": [
+          8.77731704711914,
+          8.033758163452148,
+          7.272173881530762,
+          6.53234338760376,
+          6.369246959686279,
+          6.279896259307861,
+          6.0774993896484375,
+          6.0535736083984375,
+          5.927615642547607,
+          5.813365936279297,
+          5.774443626403809,
+          5.710941791534424,
+          5.636898517608643,
+          5.5766730308532715,
+          5.533601760864258,
+          5.51670503616333
+        ],
+        "primary_direction_energy": 0.11860822141170502,
+        "stable_rank": 324.8477783203125,
+        "effective_rank": 15.312527656555176,
+        "signal_rank": 62,
+        "marcenko_pastur_edge": 5.675841894959798,
+        "signal_energy_ratio": 1.0
+      },
+      "subspace": {
+        "principal_angles_deg": [
+          38.344207763671875,
+          60.753273010253906,
+          64.65985107421875,
+          67.1912612915039,
+          70.20907592773438,
+          71.78668212890625,
+          73.14125061035156,
+          75.32170104980469,
+          76.22007751464844,
+          78.74658203125,
+          81.0388412475586,
+          81.68467712402344,
+          82.46003723144531,
+          85.31898498535156,
+          87.3250503540039,
+          89.24834442138672
+        ],
+        "mean_cosine": 0.2680879235267639,
+        "chordal_distance": 3.7796623706817627,
+        "geodesic_distance": 5.232570648193359,
+        "max_principal_angle": 89.24834442138672,
+        "uhlmann_fidelity": 0.10842627286911011
+      },
+      "taxonomy": {
+        "badge": "Full-Rank Continual Learning",
+        "confidence": 0.75,
+        "explanation": "Full-Rank Continual Learning: signal rank 62, stable rank 324.8.",
+        "evidence": {
+          "sparsity": 0.0007428850446428571,
+          "relative_frobenius": 1.5940171554613443,
+          "max_element_delta": 0.5502018928527832,
+          "primary_direction_energy": 0.11860822141170502,
+          "stable_rank": 324.8477783203125,
+          "signal_rank": 62,
+          "effective_rank": 15.312527656555176
+        }
+      },
+      "partial_info": null,
+      "lens": {
+        "layer_name": "blk.0.ffn_down.weight",
+        "canonical_name": "blk.0.ffn_down.weight",
+        "positive_tokens": [
+          {
+            "token_id": 117240,
+            "token": "\u00e4\u00bb\u0122\u00e4\u00b9\u012a\u00e9\u0125\u00bd\u00e4\u00b8\u012f",
+            "logit": 0.17305123805999756
+          },
+          {
+            "token_id": 98681,
+            "token": " manoe",
+            "logit": 0.17252890765666962
+          },
+          {
+            "token_id": 11162,
+            "token": " \u00f0\u0141",
+            "logit": 0.17224740982055664
+          },
+          {
+            "token_id": 64921,
+            "token": " parce",
+            "logit": 0.17071062326431274
+          },
+          {
+            "token_id": 142405,
+            "token": " \u00d1\u0122\u00d0\u00b5\u00d0\u00b3",
+            "logit": 0.1615661233663559
+          }
+        ],
+        "negative_tokens": [
+          {
+            "token_id": 22058,
+            "token": "ceil",
+            "logit": -0.10069042444229126
+          },
+          {
+            "token_id": 35575,
+            "token": "!:",
+            "logit": -0.10067585110664368
+          },
+          {
+            "token_id": 5240,
+            "token": " cause",
+            "logit": -0.10040538012981415
+          },
+          {
+            "token_id": 151643,
+            "token": "<\uff5cend\u2581of\u2581sentence\uff5c>",
+            "logit": -0.09512896090745926
+          },
+          {
+            "token_id": 105049,
+            "token": "\u00e7\u0143\u012b\u00e5\u013e\u00b0",
+            "logit": -0.09410403668880463
+          }
+        ],
+        "singular_value": 8.656582832336426,
+        "energy_ratio": 0.3358459174633026
+      }
+    },
+    {
+      "name": "blk.14.attn_q.weight",
+      "shape_a": [
+        1536,
+        1536
+      ],
+      "shape_b": [
+        1536,
+        1536
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 1.3831887839233132,
+        "cosine_similarity": 0.3550885149557105,
+        "max_element_delta": 0.4001884460449219,
+        "mean_element_delta": 0.028546480861273774
+      },
+      "spectral": {
+        "singular_values": [
+          5.22892427444458,
+          5.0630574226379395,
+          5.002871036529541,
+          4.901307106018066,
+          4.84433126449585,
+          4.708922863006592,
+          4.586241722106934,
+          4.549675941467285,
+          4.516805648803711,
+          4.442626953125,
+          4.341033458709717,
+          4.280116081237793,
+          4.263460159301758,
+          4.211662769317627,
+          4.191107749938965,
+          4.112979412078857
+        ],
+        "primary_direction_energy": 0.08110793679952621,
+        "stable_rank": 126.53828430175781,
+        "effective_rank": 15.828851699829102,
+        "signal_rank": 188,
+        "marcenko_pastur_edge": 2.32365686890091,
+        "signal_energy_ratio": 1.0
+      },
+      "subspace": {
+        "principal_angles_deg": [
+          30.696474075317383,
+          34.87497329711914,
+          38.35281753540039,
+          41.765968322753906,
+          43.46720504760742,
+          44.357948303222656,
+          48.582305908203125,
+          49.58528518676758,
+          52.66559982299805,
+          56.55789566040039,
+          60.327266693115234,
+          63.10558319091797,
+          74.33021545410156,
+          78.01224517822266,
+          82.53960418701172,
+          86.61612701416016
+        ],
+        "mean_cosine": 0.5457868576049805,
+        "chordal_distance": 3.203547477722168,
+        "geodesic_distance": 4.039599418640137,
+        "max_principal_angle": 86.61612701416016,
+        "uhlmann_fidelity": 0.32056665420532227
+      },
+      "taxonomy": {
+        "badge": "Full-Rank Continual Learning",
+        "confidence": 0.75,
+        "explanation": "Full-Rank Continual Learning: signal rank 188, stable rank 126.5.",
+        "evidence": {
+          "sparsity": 8.477105034722223e-06,
+          "relative_frobenius": 1.3831887839233132,
+          "max_element_delta": 0.4001884460449219,
+          "primary_direction_energy": 0.08110793679952621,
+          "stable_rank": 126.53828430175781,
+          "signal_rank": 188,
+          "effective_rank": 15.828851699829102
+        }
+      },
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.14.ffn_down.weight",
+      "shape_a": [
+        1536,
+        8960
+      ],
+      "shape_b": [
+        1536,
+        8960
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 1.5181173554697882,
+        "cosine_similarity": 0.2620916237890374,
+        "max_element_delta": 0.749866247177124,
+        "mean_element_delta": 0.03139920793339462
+      },
+      "spectral": {
+        "singular_values": [
+          10.968489646911621,
+          9.676908493041992,
+          7.608222961425781,
+          6.870250225067139,
+          6.487716197967529,
+          6.219281196594238,
+          6.063352584838867,
+          5.985605239868164,
+          5.839135646820068,
+          5.743732929229736,
+          5.697643756866455,
+          5.655513286590576,
+          5.607136249542236,
+          5.518054962158203,
+          5.510104656219482,
+          5.473945140838623
+        ],
+        "primary_direction_energy": 0.1656799614429474,
+        "stable_rank": 183.78274536132812,
+        "effective_rank": 14.236477851867676,
+        "signal_rank": 0,
+        "marcenko_pastur_edge": 15.119000962490116,
+        "signal_energy_ratio": 0.0
+      },
+      "subspace": {
+        "principal_angles_deg": [
+          21.300355911254883,
+          48.728702545166016,
+          53.26388168334961,
+          54.68319320678711,
+          56.26757049560547,
+          57.36451721191406,
+          60.44827651977539,
+          64.60497283935547,
+          66.98139190673828,
+          68.49156951904297,
+          70.69183349609375,
+          74.83707427978516,
+          77.51220703125,
+          81.73074340820312,
+          82.62712097167969,
+          88.40467071533203
+        ],
+        "mean_cosine": 0.41564494371414185,
+        "chordal_distance": 3.5254435539245605,
+        "geodesic_distance": 4.619231224060059,
+        "max_principal_angle": 88.40467071533203,
+        "uhlmann_fidelity": 0.24857723712921143
+      },
+      "taxonomy": {
+        "badge": "Stochastic SGD Noise",
+        "confidence": 0.9,
+        "explanation": "Pure stochastic SGD noise: no signal singular values beyond Marcenko-Pastur noise floor.",
+        "evidence": {
+          "sparsity": 6.466820126488095e-06,
+          "relative_frobenius": 1.5181173554697882,
+          "max_element_delta": 0.749866247177124,
+          "primary_direction_energy": 0.1656799614429474,
+          "stable_rank": 183.78274536132812,
+          "signal_rank": 0,
+          "effective_rank": 14.236477851867676
+        }
+      },
+      "partial_info": null,
+      "lens": {
+        "layer_name": "blk.14.ffn_down.weight",
+        "canonical_name": "blk.14.ffn_down.weight",
+        "positive_tokens": [
+          {
+            "token_id": 92428,
+            "token": " Tasmania",
+            "logit": 0.16351310908794403
+          },
+          {
+            "token_id": 118582,
+            "token": "\u00e6\u013a\u0130\u00e6\u013b\u00b0",
+            "logit": 0.1611170470714569
+          },
+          {
+            "token_id": 56516,
+            "token": " referencing",
+            "logit": 0.14992451667785645
+          },
+          {
+            "token_id": 114316,
+            "token": "\u00e6\u0125\u00b3\u00e5\u012a\u00b0\u00e4\u00ba\u0128",
+            "logit": 0.14906463027000427
+          },
+          {
+            "token_id": 48701,
+            "token": " Emirates",
+            "logit": 0.1478348970413208
+          }
+        ],
+        "negative_tokens": [
+          {
+            "token_id": 11162,
+            "token": " \u00f0\u0141",
+            "logit": -0.16768783330917358
+          },
+          {
+            "token_id": 91130,
+            "token": "/non",
+            "logit": -0.1664852797985077
+          },
+          {
+            "token_id": 22372,
+            "token": "United",
+            "logit": -0.151576429605484
+          },
+          {
+            "token_id": 16774,
+            "token": " vice",
+            "logit": -0.15008355677127838
+          },
+          {
+            "token_id": 57160,
+            "token": "\u0142\u00ed",
+            "logit": -0.14747458696365356
+          }
+        ],
+        "singular_value": 10.934535026550293,
+        "energy_ratio": 0.38228678703308105
+      }
+    },
+    {
+      "name": "blk.27.attn_q.weight",
+      "shape_a": [
+        1536,
+        1536
+      ],
+      "shape_b": [
+        1536,
+        1536
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 1.523734661068304,
+        "cosine_similarity": 0.19179874719637677,
+        "max_element_delta": 0.3424873352050781,
+        "mean_element_delta": 0.02942148437546166
+      },
+      "spectral": {
+        "singular_values": [
+          5.3782525062561035,
+          5.254371166229248,
+          5.0202741622924805,
+          4.865416049957275,
+          4.786019802093506,
+          4.754036903381348,
+          4.667306423187256,
+          4.640044689178467,
+          4.590181827545166,
+          4.53763484954834,
+          4.425133228302002,
+          4.320816993713379,
+          4.288715362548828,
+          4.227386951446533,
+          4.080113410949707,
+          4.03624153137207
+        ],
+        "primary_direction_energy": 0.08424677699804306,
+        "stable_rank": 127.60777282714844,
+        "effective_rank": 15.787729263305664,
+        "signal_rank": 184,
+        "marcenko_pastur_edge": 2.4485521193135478,
+        "signal_energy_ratio": 1.0
+      },
+      "subspace": {
+        "principal_angles_deg": [
+          42.44303894042969,
+          43.26815414428711,
+          44.92287826538086,
+          46.61896896362305,
+          49.62540054321289,
+          50.17522430419922,
+          53.592166900634766,
+          56.09650802612305,
+          61.68970489501953,
+          63.99175262451172,
+          67.72430419921875,
+          70.95612335205078,
+          73.31718444824219,
+          77.8097915649414,
+          79.95161437988281,
+          86.880126953125
+        ],
+        "mean_cosine": 0.4778621196746826,
+        "chordal_distance": 3.410449743270874,
+        "geodesic_distance": 4.337282657623291,
+        "max_principal_angle": 86.880126953125,
+        "uhlmann_fidelity": 0.23587071895599365
+      },
+      "taxonomy": {
+        "badge": "Full-Rank Continual Learning",
+        "confidence": 0.75,
+        "explanation": "Full-Rank Continual Learning: signal rank 184, stable rank 127.6.",
+        "evidence": {
+          "sparsity": 8.477105034722223e-06,
+          "relative_frobenius": 1.523734661068304,
+          "max_element_delta": 0.3424873352050781,
+          "primary_direction_energy": 0.08424677699804306,
+          "stable_rank": 127.60777282714844,
+          "signal_rank": 184,
+          "effective_rank": 15.787729263305664
+        }
+      },
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.27.ffn_down.weight",
+      "shape_a": [
+        1536,
+        8960
+      ],
+      "shape_b": [
+        1536,
+        8960
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 1.6548608374296845,
+        "cosine_similarity": 0.14756871605913532,
+        "max_element_delta": 1.291656494140625,
+        "mean_element_delta": 0.03229785875410016
+      },
+      "spectral": {
+        "singular_values": [
+          12.468779563903809,
+          8.276480674743652,
+          7.109169960021973,
+          6.961785316467285,
+          6.4574689865112305,
+          6.403264045715332,
+          6.213311195373535,
+          6.125633716583252,
+          6.037210464477539,
+          5.894230365753174,
+          5.876774311065674,
+          5.798637390136719,
+          5.695518970489502,
+          5.661733627319336,
+          5.65176248550415,
+          5.606511116027832
+        ],
+        "primary_direction_energy": 0.20756329596042633,
+        "stable_rank": 154.81361389160156,
+        "effective_rank": 13.956659317016602,
+        "signal_rank": 0,
+        "marcenko_pastur_edge": 15.903713763967419,
+        "signal_energy_ratio": 0.0
+      },
+      "subspace": {
+        "principal_angles_deg": [
+          20.686145782470703,
+          60.038936614990234,
+          68.8298110961914,
+          70.59752655029297,
+          74.84039306640625,
+          76.24309539794922,
+          78.21845245361328,
+          79.87716674804688,
+          80.88846588134766,
+          83.40837860107422,
+          84.21940612792969,
+          85.11722564697266,
+          86.03771209716797,
+          87.95401763916016,
+          88.19276428222656,
+          89.08171081542969
+        ],
+        "mean_cosine": 0.22618018090724945,
+        "chordal_distance": 3.791323184967041,
+        "geodesic_distance": 5.417733192443848,
+        "max_principal_angle": 89.08171081542969,
+        "uhlmann_fidelity": 0.11477208137512207
+      },
+      "taxonomy": {
+        "badge": "Stochastic SGD Noise",
+        "confidence": 0.9,
+        "explanation": "Pure stochastic SGD noise: no signal singular values beyond Marcenko-Pastur noise floor.",
+        "evidence": {
+          "sparsity": 0.0009239560081845238,
+          "relative_frobenius": 1.6548608374296845,
+          "max_element_delta": 1.291656494140625,
+          "primary_direction_energy": 0.20756329596042633,
+          "stable_rank": 154.81361389160156,
+          "signal_rank": 0,
+          "effective_rank": 13.956659317016602
+        }
+      },
+      "partial_info": null,
+      "lens": {
+        "layer_name": "blk.27.ffn_down.weight",
+        "canonical_name": "blk.27.ffn_down.weight",
+        "positive_tokens": [
+          {
+            "token_id": 133076,
+            "token": "\u00d0\u00bd\u00d0\u00b0\u00d0\u00bf\u00d1\u0122\u00d0\u00b8\u00d0\u00bc\u00d0\u00b5\u00d1\u0122",
+            "logit": 0.2337125986814499
+          },
+          {
+            "token_id": 144495,
+            "token": "\u00ec\u00a6\u012b",
+            "logit": 0.2105417549610138
+          },
+          {
+            "token_id": 98681,
+            "token": " manoe",
+            "logit": 0.20581813156604767
+          },
+          {
+            "token_id": 24461,
+            "token": " stainless",
+            "logit": 0.1993713527917862
+          },
+          {
+            "token_id": 88082,
+            "token": "Filed",
+            "logit": 0.19820627570152283
+          }
+        ],
+        "negative_tokens": [
+          {
+            "token_id": 92295,
+            "token": " refactor",
+            "logit": -0.14647534489631653
+          },
+          {
+            "token_id": 104773,
+            "token": "\u00e5\u0127\u00b1\u00e5\u0134\u012e\u00e5\u013d\u00bd",
+            "logit": -0.13715073466300964
+          },
+          {
+            "token_id": 30339,
+            "token": " straightforward",
+            "logit": -0.13628308475017548
+          },
+          {
+            "token_id": 7986,
+            "token": " goto",
+            "logit": -0.13550154864788055
+          },
+          {
+            "token_id": 32840,
+            "token": "indent",
+            "logit": -0.1312461942434311
+          }
+        ],
+        "singular_value": 12.439963340759277,
+        "energy_ratio": 0.49904435873031616
+      }
+    }
+  ]
+}

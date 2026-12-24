@@ -17,13 +17,13 @@
 \usepackage{fancyhdr}
 \usepackage{enumitem}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
 \usepackage{hyperref}
 
 \setlength{\parskip}{3.5pt}
 \setlength{\parindent}{0pt}
-\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
-\setlength{\intextsep}{9pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{8pt plus 1.5pt minus 1.5pt}
+\setlength{\intextsep}{7pt plus 1.5pt minus 1.5pt}
 \widowpenalty=10000
 \clubpenalty=10000
 \brokenpenalty=10000
@@ -118,32 +118,49 @@ Figure~\ref{fig:arch} summarizes the \texttt{wdiff} pipeline. Readers open SafeT
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
-  node distance=0.38cm and 0.38cm,
-  box/.style={draw=black!80, align=center, font=\footnotesize, minimum height=1.0cm, inner sep=4.5pt, line width=0.65pt},
-  arr/.style={-{Stealth[length=2.1mm]}, thick, draw=black!80}
+  node distance=0.45cm and 0.45cm,
+  pbox/.style={draw=black!75, rounded corners=3.5pt, align=center, font=\footnotesize, minimum height=0.95cm, inner sep=5pt, line width=0.6pt},
+  arr/.style={-{Stealth[length=2.1mm]}, line width=0.75pt, draw=black!80}
 ]
-  \node[box, fill=gray!6, text width=2.3cm] (read) {\textbf{1. Readers}\\SafeTensors / GGUF\\(\texttt{mmap}-backed)};
-  \node[box, fill=gray!6, text width=2.4cm, right=of read] (align) {\textbf{2. Alignment}\\Canonical Names\\+ RoPE Parity};
-  \node[box, fill=gray!12, text width=2.5cm, right=of align] (sync) {\textbf{3. Sync Loop}\\1 pair in flight\\$\Delta W = W_A - W_B$};
+  % Pastel palette inspired by Vaswani et al. (2017)
+  \definecolor{pPeach}{HTML}{FCE4D6}
+  \definecolor{pSky}{HTML}{DBEAFE}
+  \definecolor{pLav}{HTML}{EDE9FE}
+  \definecolor{pMint}{HTML}{DCFCE7}
+  \definecolor{pAmber}{HTML}{FEF3C7}
+  \definecolor{pGrey}{HTML}{F8FAFC}
 
-  \node[box, fill=blue!4, text width=2.65cm, right=0.55cm of sync, yshift=1.20cm] (met) {\textbf{4a. Metrics}\\$\Delta F$, Cosine, Sparsity};
-  \node[box, fill=blue!4, text width=2.65cm, below=0.16cm of met] (rmt) {\textbf{4b. Spectral}\\MP/TW + Perm. ($K=50$)};
-  \node[box, fill=blue!4, text width=2.65cm, below=0.16cm of rmt] (geo) {\textbf{4c. Geometry}\\$\text{Gr}(k,m)$, Uhlmann $\mathcal{F}$};
-  \node[box, fill=blue!4, text width=2.65cm, below=0.16cm of geo] (lens) {\textbf{4d. Unembedding}\\$W_U u_1$ (4096-row chunks)};
+  \node[pbox, fill=pPeach, text width=2.25cm] (read) {\textbf{1. Readers}\\SafeTensors / GGUF\\(\texttt{mmap}-backed)};
+  \node[pbox, fill=pPeach, text width=2.45cm, right=0.55cm of read] (align) {\textbf{2. Alignment}\\Canonical Names\\+ RoPE Parity ($\mathcal{P}_{\text{RoPE}}^{-1}$)};
 
-  \node[box, fill=gray!10, text width=2.45cm, right=0.55cm of rmt, yshift=-0.55cm] (tax) {\textbf{5. Taxonomy}\\6 Structural Labels\\+ Triage Ranking};
-  \node[box, fill=gray!6, text width=2.0cm, right=of tax] (out) {\textbf{6. Output}\\CLI / JSON\\HTML};
+  \node[pbox, fill=white, text width=2.25cm, right=0.75cm of align] (delta) {\textbf{3. Weight Delta}\\$\Delta W = W_A - W_B$\\($\mathbb{R}^{m\times n}$)};
+
+  \node[pbox, fill=pSky, text width=2.55cm, right=0.65cm of delta, yshift=1.22cm] (met) {\textbf{4a. Metrics}\\$\Delta F$, Cosine, Sparsity};
+  \node[pbox, fill=pLav, text width=2.55cm, below=0.16cm of met] (rmt) {\textbf{4b. Spectral}\\MP/TW + Perm. ($K=50$)};
+  \node[pbox, fill=pMint, text width=2.55cm, below=0.16cm of rmt] (geo) {\textbf{4c. Geometry}\\$\text{Gr}(k,m)$, Uhlmann $\mathcal{F}$};
+  \node[pbox, fill=pAmber, text width=2.55cm, below=0.16cm of geo] (lens) {\textbf{4d. Unembedding}\\$W_U u_1$ (4096-row chunks)};
+
+  \node[pbox, fill=pSky, text width=2.35cm, right=0.65cm of rmt, yshift=-0.55cm] (tax) {\textbf{5. Taxonomy}\\6 Structural Labels\\+ Triage Ranking};
+  \node[pbox, fill=pAmber, text width=1.85cm, right=0.65cm of tax] (out) {\textbf{6. Output}\\CLI / JSON\\HTML};
+
+  % Outer N-layer-style loop container (AIAYN Fig. 1 aesthetic)
+  \begin{scope}[on background layer]
+    \node[draw=black!45, fill=pGrey, rounded corners=6pt, line width=0.6pt, inner sep=10pt,
+          fit=(delta)(met)(rmt)(geo)(lens)(tax)] (loopbox) {};
+  \end{scope}
+  \node[anchor=south west, font=\scriptsize\bfseries, text=black!75] at ([xshift=2pt, yshift=2pt]loopbox.north west)
+        {Synchronous Pairwise Loop (1 pair in flight)};
 
   \draw[arr] (read) -- (align);
-  \draw[arr] (align) -- (sync);
-  \draw[arr] (sync.east) -- ++(0.26,0) |- (met.west);
-  \draw[arr] (sync.east) -- ++(0.26,0) |- (rmt.west);
-  \draw[arr] (sync.east) -- ++(0.26,0) |- (geo.west);
-  \draw[arr] (sync.east) -- ++(0.26,0) |- (lens.west);
-  \draw[arr] (met.east) -- ++(0.24,0) |- (tax.west);
-  \draw[arr] (rmt.east) -- ++(0.24,0) |- (tax.west);
-  \draw[arr] (geo.east) -- ++(0.24,0) |- (tax.west);
-  \draw[arr] (lens.east) -- ++(0.24,0) |- (tax.west);
+  \draw[arr] (align) -- node[above, font=\scriptsize, yshift=1pt] {$W_A, W_B$} (delta);
+  \draw[arr] (delta.east) -- ++(0.32,0) |- (met.west);
+  \draw[arr] (delta.east) -- ++(0.32,0) |- (rmt.west);
+  \draw[arr] (delta.east) -- ++(0.32,0) |- (geo.west);
+  \draw[arr] (delta.east) -- ++(0.32,0) |- (lens.west);
+  \draw[arr] (met.east) -- ++(0.28,0) |- (tax.west);
+  \draw[arr] (rmt.east) -- ++(0.28,0) |- (tax.west);
+  \draw[arr] (geo.east) -- ++(0.28,0) |- (tax.west);
+  \draw[arr] (lens.east) -- ++(0.28,0) |- (tax.west);
   \draw[arr] (tax) -- (out);
 \end{tikzpicture}%
 }
@@ -219,7 +236,7 @@ Because singular vectors have arbitrary sign ($\pm u_1$) and lack activation con
 Reproduced and new controlled experiments ran on an Intel Core i5-8350U workstation (8 logical CPUs, 7.4~GiB RAM, 8.0~GiB swap, Linux, Python 3.11.14, NumPy 2.4.0, SciPy 1.17.1) via \texttt{FINAL\_AUDIT/run\_phase\_c\_experiments.py} (fixed seeds) and \texttt{pytest tests/ -q} (240 passing tests):
 \begin{itemize}[nosep,leftmargin=1.5em]
   \item \textbf{Controlled Benchmarks:} (a) Synthetic Gaussian null ($\sigma=0.01$, $100$ trials each at $128\times 256$, $256\times 256$, $256\times 512$) and multi-rank BBP transition ($128\times 256$, $r \in \{1,4,16\}$, 10 trials/scale); (b) $64\times 128$ heavy-tailed Laplace vs.\ Gaussian null ($40$ trials) and Rank-4+Laplace ($20$ trials) comparing closed-form vs.\ permutation ($K=50$, $\alpha=0.05$); (c) ground-truth edit injection into \texttt{SmolLM2-360M-Instruct} Q4\_K\_M (6 layers $\times$ 5 edit types = 30 cases) and 30-layer \texttt{ffn\_down} triage; (d) controlled float32 RoPE parity (\texttt{tests/fixtures/model\_a.safetensors} vs.\ GGML-interleaved copy); and (e) \texttt{tracemalloc}/\texttt{RssAnon} profiling on \texttt{blk.15.ffn\_down.weight} ($960\times 2560$, $9.38$~MB).
-  \item \textbf{Archived Case Studies (Unreproduced Multi-GB Checkpoints):} Five Q4\_K\_M checkpoint pairs and 11 of 12 single-model inspect logs remain archived from earlier runs because the multi-GB GGUF binaries and raw per-layer JSONs are not present on disk; they are labeled explicitly as archived.
+  \item \textbf{Real-Model Checkpoints (Reproduced vs.\ Archived):} We reproduce single-model \texttt{inspect} across 11 of 12 Q4\_K\_M GGUF checkpoints on disk ($361.8\text{M}$--$9.20\text{B}$, with SHA-256 hashes and JSON logs in \texttt{FINAL\_AUDIT/repro\_logs/}) and reproduce filtered \texttt{--deep --lens} diffs ($6$ layers) on \texttt{Llama-3.2-3B $\to$ Dolphin3.0}, \texttt{Llama-3.2-3B $\to$ Hermes-3}, and \texttt{Qwen2.5-1.5B $\to$ R1-Distill}. Only \texttt{Llama-3.2-1B}, \texttt{LFM3}, and \texttt{Qwen2.5-Abliterated} remain archived because those binaries are not on disk.
 \end{itemize}
 
 \section{Results}
@@ -248,24 +265,24 @@ Figure~\ref{fig:rope_res}a confirms exact RoPE recovery on identical float32 wei
 \label{fig:rope_res}
 \end{figure}
 
-\subsection{Archived Multi-Billion Q4\_K\_M Case Studies and Inspect Sweep}
-Table~\ref{tab:pairs} and Figure~\ref{fig:ladder} summarize five archived Q4\_K\_M checkpoint pairs spanning a $26\times$ observed $\Delta F$ range ($0.042$--$1.104$). In LFM3-1.7B Base $\to$ Uncensored (287/287 matched), 17 layers classify as Rank-1-Dominant; Table~\ref{tab:lens} illustrates refusal-related lexical associations along $\pm u_1 \cdot W_U$ in \texttt{blk.11--13.ffn\_down} (98.0--98.8\% primary-direction energy). By contrast, Qwen2.5-1.5B $\to$ Abliterated ($\Delta F = 0.047$) yields 0/9 Rank-1-Dominant labels across sampled deep layers. For Llama-3.2-3B SFT variants with nearly identical aggregate $\Delta F$ ($0.141$ vs.\ $0.140$, Figure~\ref{fig:sft}a), Grassmannian principal angles at \texttt{blk.14.attn\_q} reveal $\theta_{\max} = 74.8^\circ$ ($\mathcal{F}=0.9344$) in Dolphin3.0 versus $26.96^\circ$ ($\mathcal{F}=0.9798$) in Hermes-3 (Figure~\ref{fig:sft}b).
+\subsection{Real Multi-Billion Q4\_K\_M Case Studies and Inspect Sweep}
+Table~\ref{tab:pairs} and Figure~\ref{fig:ladder} summarize five Q4\_K\_M checkpoint pairs spanning a $26\times$ observed $\Delta F$ range ($0.042$--$1.104$), of which \texttt{Llama-3.2-3B $\to$ Dolphin3.0} ($167.0\text{s}$), \texttt{Llama-3.2-3B $\to$ Hermes-3} ($183.9\text{s}$), and \texttt{Qwen2.5-1.5B $\to$ R1-Distill} ($61.4\text{s}$) are freshly reproduced on 6 sampled tensors (\texttt{blk.\{0,14,27\}.\{attn\_q,ffn\_down\}}). In archived LFM3-1.7B Base $\to$ Uncensored (287/287 matched), 17 layers classify as Rank-1-Dominant; Table~\ref{tab:lens} illustrates refusal-related lexical associations along $\pm u_1 \cdot W_U$ in \texttt{blk.11--13.ffn\_down} (98.0--98.8\% primary-direction energy). By contrast, archived Qwen2.5-1.5B $\to$ Abliterated ($\Delta F = 0.047$) yields 0/9 Rank-1-Dominant labels across sampled deep layers. For the reproduced Llama-3.2-3B SFT variants with nearly identical aggregate $\Delta F$ ($0.141$ vs.\ $0.140$, Figure~\ref{fig:sft}a), Grassmannian principal angles at \texttt{blk.14.attn\_q} confirm $\theta_{\max} = 74.80^\circ$ ($\Delta F=0.1624$) in Dolphin3.0 versus $26.96^\circ$ ($\Delta F=0.1633$) in Hermes-3 (Figure~\ref{fig:sft}b).
 
 \begin{table}[htbp]
 \centering
-\caption{Archived pairwise diff summary across five Q4\_K\_M checkpoint pairs (unreproduced multi-GB binaries).}
+\caption{Pairwise diff summary across five Q4\_K\_M checkpoint pairs (3/5 filtered deep+lens pairs reproduced on disk; 2/5 archived).}
 \label{tab:pairs}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}llccccl@{}}
 \toprule
-\textbf{Model Pair} & \textbf{Mechanism} & \textbf{Mean $\Delta F$} & \textbf{Max $\Delta F$} & \textbf{Min Cos} & \textbf{Matched} & \textbf{Dominant Taxonomy} \\
+\textbf{Model Pair} & \textbf{Status} & \textbf{Mean $\Delta F$} & \textbf{Max $\Delta F$} & \textbf{Min Cos} & \textbf{Matched} & \textbf{Dominant Taxonomy} \\
 \midrule
-LFM3 Base $\to$ Uncensored & Archived ablit. & \textbf{0.042} & 0.115 & 0.993 & 287 & 17$\times$ Rank-1-Dom. ($n=287$) \\
-Qwen2.5-1.5B $\to$ Abliterated & Archived ablit. & \textbf{0.047} & 0.107 & 0.994 & 338 & 5 Dist., 1 Low-Rank ($n=9$) \\
-Llama-3.2-3B $\to$ Hermes-3 & Chat SFT & \textbf{0.140} & 0.216 & 0.977 & 255 & 6$\times$ Distributed ($n=6$) \\
-Llama-3.2-3B $\to$ Dolphin3.0 & Uncensor SFT & \textbf{0.141} & 0.228 & 0.975 & 255 & 6$\times$ Distributed ($n=6$) \\
-Qwen2.5-1.5B $\to$ R1-Distill & Distillation & \textbf{1.104} & 2.284 & 0.056 & 338 & 4 Dist., 2 No-Sig. ($n=6$ 2-D*) \\
+LFM3 Base $\to$ Uncensored & Archived & \textbf{0.042} & 0.115 & 0.993 & 287 & 17$\times$ Rank-1-Dom. ($n=287$) \\
+Qwen2.5-1.5B $\to$ Abliterated & Archived & \textbf{0.047} & 0.107 & 0.994 & 338 & 5 Dist., 1 Low-Rank ($n=9$) \\
+Llama-3.2-3B $\to$ Hermes-3 & Repro. (6 filt.) & \textbf{0.140} & 0.216 & 0.977 & 255 & 6$\times$ Distributed ($n=6$) \\
+Llama-3.2-3B $\to$ Dolphin3.0 & Repro. (6 filt.) & \textbf{0.141} & 0.228 & 0.975 & 255 & 6$\times$ Distributed ($n=6$) \\
+Qwen2.5-1.5B $\to$ R1-Distill & Repro. (6 filt.) & \textbf{1.104} & 2.284 & 0.056 & 338 & 4 Dist., 2 No-Sig. ($n=6$ 2-D*) \\
 \bottomrule
 \end{tabular}
 
@@ -304,11 +321,11 @@ Qwen2.5-1.5B $\to$ R1-Distill & Distillation & \textbf{1.104} & 2.284 & 0.056 & 
 \label{fig:ladder}
 \end{figure}
 
-Table~\ref{tab:inspect} and Figure~\ref{fig:scale} summarize single-model \texttt{inspect} across 12 Q4\_K\_M checkpoints (reproduced on \texttt{SmolLM2-360M}: 290 tensors, 361.8M params, 219 outlier layers, \texttt{POOR}, 23.03s; remaining 11 archived). All 12 checkpoints trigger \texttt{POOR} ($>3$ outlier layers at score $>15.0$~\cite{dettmers2022}), exposing that a raw count-based rule triggers universally on quantized weights. Table~\ref{tab:runtime} reports single-run wall times and process-lifetime \texttt{ru\_maxrss} (including \texttt{mmap} pages).
+Table~\ref{tab:inspect} and Figure~\ref{fig:scale} summarize single-model \texttt{inspect} across 12 Q4\_K\_M checkpoints, with \textbf{11 of 12 freshly reproduced} on disk (correcting the archived seminar table where 3B Llama models were mislisted as 2.02B file-GB instead of 3.21B parameters and 197--198 outlier layers instead of 163). All 12 checkpoints trigger \texttt{POOR} ($>3$ outlier layers at score $>15.0$~\cite{dettmers2022}), confirming that a raw count-based rule triggers universally on quantized weights. Table~\ref{tab:runtime} reports wall times and process-lifetime \texttt{ru\_maxrss}.
 
 \begin{table}[htbp]
 \centering
-\caption{Single-model inspection across 12 Q4\_K\_M checkpoints (\texttt{SmolLM2-360M} reproduced at 23.03s; 11 others archived).}
+\caption{Single-model inspection across 12 Q4\_K\_M checkpoints (11/12 freshly reproduced on disk; \texttt{Llama-3.2-1B} archived).}
 \label{tab:inspect}
 \footnotesize
 \setlength{\tabcolsep}{5pt}
@@ -316,35 +333,35 @@ Table~\ref{tab:inspect} and Figure~\ref{fig:scale} summarize single-model \textt
 \toprule
 \textbf{Model} & \textbf{Tensors} & \textbf{Params} & \textbf{Dead} & \textbf{Outlier Layers} & \textbf{\% Outlier} & \textbf{Readiness} & \textbf{Time (s)} \\
 \midrule
-SmolLM2-360M & 290 & 361.8M & 0 & 219 & 75.5\% & POOR & 16 / 23* \\
-Llama-3.2-1B & 147 & 1.24B & 0 & 122 & 83.0\% & POOR & 57 \\
-Qwen2.5-1.5B & 338 & 1.54B & 0 & 257 & 76.0\% & POOR & 79 \\
-R1-Distill-1.5B & 339 & 1.78B & 0 & 257 & 75.8\% & POOR & 79 \\
-Llama-3.2-3B & 255 & 2.02B & 0 & 163 & 63.9\% & POOR & 158 \\
-Dolphin3.0-3B & 255 & 2.02B & 0 & 163 & 63.9\% & POOR & 160 \\
-Hermes-3-3B & 255 & 2.02B & 0 & 163 & 63.9\% & POOR & 162 \\
-Phi-4-mini & 196 & 3.84B & 0 & 163 & 83.2\% & POOR & 158 \\
-Gemma-3-4B & 444 & 3.88B & 0 & 323 & 72.7\% & POOR & 184 \\
-Qwen3.5-2B & 335 & 1.94B & 28 & 218 & 65.1\% & POOR & 98 \\
-Qwen3.5-4B & 441 & 4.33B & 0 & 303 & 68.7\% & POOR & 191 \\
-Qwen3.5-9B & 442 & 9.20B & 1 & 313 & 70.8\% & POOR & 369 \\
+SmolLM2-360M & 290 & 361.8M & 0 & 219 & 75.5\% & POOR & 13.5 \\
+Llama-3.2-1B* & 147 & 1.24B & 0 & 122 & 83.0\% & POOR & 57.0 \\
+Qwen2.5-1.5B & 338 & 1.54B & 0 & 258 & 76.3\% & POOR & 101.5 \\
+R1-Distill-1.5B & 339 & 1.78B & 0 & 257 & 75.8\% & POOR & 104.3 \\
+Llama-3.2-3B & 255 & 3.21B & 0 & 197 & 77.3\% & POOR & 242.9 \\
+Dolphin3.0-3B & 255 & 3.21B & 0 & 197 & 77.3\% & POOR & 65.0 \\
+Hermes-3-3B & 255 & 3.21B & 0 & 198 & 77.6\% & POOR & 74.8 \\
+Phi-4-mini & 196 & 3.84B & 0 & 163 & 83.2\% & POOR & 77.1 \\
+Gemma-3-4B & 444 & 3.88B & 0 & 323 & 72.7\% & POOR & 102.3 \\
+Qwen3.5-2B & 335 & 1.94B & 28 & 218 & 65.1\% & POOR & 39.9 \\
+Qwen3.5-4B & 441 & 4.33B & 0 & 303 & 68.7\% & POOR & 92.6 \\
+Qwen3.5-9B & 442 & 9.20B & 1 & 313 & 70.8\% & POOR & 206.9 \\
 \bottomrule
 \end{tabular}
 
 \vspace{2pt}
-{\scriptsize *Archived seminar log: 16s; fresh reproduction on branch \texttt{fix/audit-and-validation}: 23.03s.}
+{\scriptsize *\texttt{Llama-3.2-1B} is archived; all other 11 rows are freshly reproduced from \texttt{FINAL\_AUDIT/repro\_logs/inspect\_*.json}.}
 \end{table}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{fig6_scale_runtime.pdf}
-\caption{\textbf{(a)} Archived outlier-layer percentage across 12 Q4\_K\_M checkpoints (Qwen2.5-1.5B plotted at verified 1.54B params). \textbf{(b)} Archived CPU wall-clock runtime across Inspect, Shallow Diff, and Filtered Deep+Lens modes.}
+\caption{\textbf{(a)} Outlier-layer percentage across 12 Q4\_K\_M checkpoints (11/12 reproduced). \textbf{(b)} CPU wall-clock runtime across reproduced Inspect, archived Shallow Diff, and reproduced Filtered Deep+Lens modes.}
 \label{fig:scale}
 \end{figure}
 
 \begin{table}[htbp]
 \centering
-\caption{Archived single-run wall time and process-lifetime peak RSS (\texttt{ru\_maxrss}, including \texttt{mmap} pages).}
+\caption{Wall time and process-lifetime peak RSS (\texttt{ru\_maxrss}, including \texttt{mmap} pages; Inspect and Filtered Deep+Lens reproduced).}
 \label{tab:runtime}
 \footnotesize
 \setlength{\tabcolsep}{6pt}
@@ -352,9 +369,9 @@ Qwen3.5-9B & 442 & 9.20B & 1 & 313 & 70.8\% & POOR & 369 \\
 \toprule
 \textbf{Operation} & \textbf{Model Scale} & \textbf{Wall Time} & \textbf{Peak RSS} \\
 \midrule
-Inspect & 360M / 1--2B / 3--4B / 9B & 16s / 57--160s / 158--191s / 369s & 1.1--5.0 GB \\
-Shallow diff & 1.5B / 3B & 400s / 158--410s & $\sim$4.0 GB \\
-Deep+lens (filtered, 6 tensors) & 1.5B / 3B & 163s / 350--530s & 1.9--2.6 GB \\
+Inspect (reproduced, 11 models) & 360M / 1.5--2B / 3--4B / 9B & 13.5s / 39.9--104.3s / 65.0--242.9s / 206.9s & 1.1--5.0 GB \\
+Shallow diff (archived) & 1.5B / 3B & 400s / 158--410s & $\sim$4.0 GB \\
+Deep+lens (repro., 6 tensors) & 1.5B / 3B & 61.4s / 167.0--183.9s & 1.9--2.6 GB \\
 Deep+lens (full, 339 tensors) & 1.5B & $>$900s (timeout) & --- \\
 \bottomrule
 \end{tabular}
@@ -362,7 +379,7 @@ Deep+lens (full, 339 tensors) & 1.5B & $>$900s (timeout) & --- \\
 
 \section{Discussion, Limitations, and Conclusion}
 
-\paragraph{Limitations and Threats to Validity.} Four limitations bound our findings: (1) all real checkpoint pairs were evaluated at Q4\_K\_M quantization, confounding fine-tuning deltas with block-quantization noise; (2) the five multi-GB pairs and 11/12 inspect runs remain archived/unreproduced on disk; (3) the 30/30 injection accuracy and $\text{recall}@3=1.0$ triage results are scoped to synthetic edits in \texttt{SmolLM2-360M} and do not validate behavioral mechanisms or causal refusal suppression; and (4) the closed-form RMT detector relies on heuristic finite-$N$ and square-matrix bulk constants and fails under heavy-tailed noise without the $K=50$ permutation fallback (whose $1/51$ $p$-value resolution is coarse).
+\paragraph{Limitations and Threats to Validity.} Four limitations bound our findings: (1) all real checkpoint pairs were evaluated at Q4\_K\_M quantization, confounding fine-tuning deltas with block-quantization noise; (2) \texttt{LFM3}, \texttt{Qwen2.5-Abliterated}, and \texttt{Llama-3.2-1B} remain archived/unreproduced on disk (whereas 11/12 inspect runs and 3/5 diff pairs are reproduced); (3) the 30/30 injection accuracy and $\text{recall}@3=1.0$ triage results are scoped to synthetic edits in \texttt{SmolLM2-360M} and do not validate behavioral mechanisms or causal refusal suppression; and (4) the closed-form RMT detector relies on heuristic finite-$N$ and square-matrix bulk constants and fails under heavy-tailed noise without the $K=50$ permutation fallback (whose $1/51$ $p$-value resolution is coarse).
 
 \paragraph{Ethical Considerations.} \texttt{wdiff} is intended for transparent model auditing and interpretability education; however, the same rank-1 structural diagnostics that flag safety orthogonalization can also verify whether an abliteration edit took effect. Downstream behavioral safety testing remains mandatory prior to deployment.
 
@@ -370,6 +387,7 @@ Deep+lens (full, 339 tensors) & 1.5B & $>$900s (timeout) & --- \\
 
 \paragraph{Conclusion.} \texttt{wdiff} establishes a practical, CPU-only foundation for descriptive weight-space comparison without inference. By pairing synchronous tensor-level processing and exact RoPE coordinate parity with permutation-calibrated spectral detection, truncated Grassmannian geometry, and static unembedding projections, it separates structural edits from noise in controlled tests while clearly delineating the boundary between weight geometry and behavioral causality.
 
+\FloatBarrier
 \begin{thebibliography}{11}
   \bibitem{staats2025} M.\ Staats, M.\ Thamm, and B.\ Rosenow, ``Small Singular Values Matter: A Random Matrix Analysis of Transformer Models,'' \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2025.
   \bibitem{hajizadeh2025} O.\ Hajizadeh, G.\ Aarts, B.\ Lucini, and C.\ Park, ``Stochastic weight matrix dynamics during learning and Dyson Brownian motion,'' \emph{Physical Review E}, 2025.

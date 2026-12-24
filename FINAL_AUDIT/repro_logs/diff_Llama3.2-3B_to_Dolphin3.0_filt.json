@@ -1,0 +1,709 @@
+{
+  "model_a": "/mnt/legion/models/Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+  "model_b": "/mnt/legion/models/Dolphin3.0-Llama3.2-3B-Q4_K_M.gguf",
+  "format_a": "gguf",
+  "format_b": "gguf",
+  "duration_seconds": 160.46398425200005,
+  "peak_ram_mb": 2764.33,
+  "summary": {
+    "matched_count": 6,
+    "partial_match_count": 0,
+    "mismatched_shape_count": 0,
+    "only_in_a_count": 0,
+    "only_in_b_count": 0,
+    "lens_analyzed_count": 3,
+    "mean_frobenius": 0.15818054937837422,
+    "max_frobenius": 0.18026865928088984,
+    "max_frobenius_tensor": "blk.27.attn_q.weight",
+    "min_cosine": 0.984030583332657
+  },
+  "tensors": [
+    {
+      "name": "blk.0.attn_q.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.13570390755648054,
+        "cosine_similarity": 0.9910637020625257,
+        "max_element_delta": 0.1008768081665039,
+        "mean_element_delta": 0.0033527977956029848
+      },
+      "spectral": {
+        "singular_values": [
+          3.1172702312469482,
+          2.17691969871521,
+          1.714816927909851,
+          1.3857091665267944,
+          1.3354438543319702,
+          1.2170199155807495,
+          1.101532220840454,
+          1.011954665184021,
+          0.9731271266937256,
+          0.9452545642852783,
+          0.9069531559944153,
+          0.8930299282073975,
+          0.8702439665794373,
+          0.8386900424957275,
+          0.8019499778747559,
+          0.7780652046203613
+        ],
+        "primary_direction_energy": 0.31357595324516296,
+        "stable_rank": 20.687515258789062,
+        "effective_rank": 10.268880844116211,
+        "signal_rank": 278,
+        "marcenko_pastur_edge": 0.40911486602622704,
+        "signal_energy_ratio": 1.0
+      },
+      "subspace": {
+        "principal_angles_deg": [
+          1.9352256059646606,
+          2.222022771835327,
+          2.3001012802124023,
+          2.5163729190826416,
+          2.8540990352630615,
+          2.9995696544647217,
+          3.2347664833068848,
+          3.3023898601531982,
+          3.6357192993164062,
+          3.8166980743408203,
+          4.043025016784668,
+          4.447833061218262,
+          4.8490891456604,
+          5.325167179107666,
+          6.7388916015625,
+          8.892382621765137
+        ],
+        "mean_cosine": 0.9971555471420288,
+        "chordal_distance": 0.30126914381980896,
+        "geodesic_distance": 0.3018415570259094,
+        "max_principal_angle": 8.892382621765137,
+        "uhlmann_fidelity": 0.9962607026100159
+      },
+      "taxonomy": {
+        "badge": "Full-Rank Continual Learning",
+        "confidence": 0.75,
+        "explanation": "Full-Rank Continual Learning: signal rank 278, stable rank 20.7.",
+        "evidence": {
+          "sparsity": 0.00019666883680555556,
+          "relative_frobenius": 0.13570390755648054,
+          "max_element_delta": 0.1008768081665039,
+          "primary_direction_energy": 0.31357595324516296,
+          "stable_rank": 20.687515258789062,
+          "signal_rank": 278,
+          "effective_rank": 10.268880844116211
+        }
+      },
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.0.ffn_down.weight",
+      "shape_a": [
+        3072,
+        8192
+      ],
+      "shape_b": [
+        3072,
+        8192
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.14863460755308253,
+        "cosine_similarity": 0.9891772254859883,
+        "max_element_delta": 0.0283203125,
+        "mean_element_delta": 0.0020680745355316312
+      },
+      "spectral": {
+        "singular_values": [
+          0.8943178057670593,
+          0.8167108297348022,
+          0.6578359007835388,
+          0.6036614775657654,
+          0.5854834318161011,
+          0.5581422448158264,
+          0.5397509336471558,
+          0.5298691987991333,
+          0.5190823078155518,
+          0.5042111277580261,
+          0.4848078191280365,
+          0.4788707494735718,
+          0.46327269077301025,
+          0.45557162165641785,
+          0.4367401599884033,
+          0.42925912141799927
+        ],
+        "primary_direction_energy": 0.15160483121871948,
+        "stable_rank": 214.44036865234375,
+        "effective_rank": 14.377676963806152,
+        "signal_rank": 2,
+        "marcenko_pastur_edge": 0.6794186767938443,
+        "signal_energy_ratio": 0.2780394291026895
+      },
+      "subspace": {
+        "principal_angles_deg": [
+          2.181488037109375,
+          3.702479600906372,
+          4.153788089752197,
+          4.82271671295166,
+          5.400149345397949,
+          5.53498649597168,
+          6.230076789855957,
+          6.918519496917725,
+          7.546548366546631,
+          7.939141750335693,
+          8.807117462158203,
+          9.035745620727539,
+          10.2991361618042,
+          11.232980728149414,
+          12.968323707580566,
+          21.677440643310547
+        ],
+        "mean_cosine": 0.987174391746521,
+        "chordal_distance": 0.6352387070655823,
+        "geodesic_distance": 0.6424586176872253,
+        "max_principal_angle": 21.677440643310547,
+        "uhlmann_fidelity": 0.9802353978157043
+      },
+      "taxonomy": {
+        "badge": "Full-Rank Continual Learning",
+        "confidence": 0.75,
+        "explanation": "Full-Rank Continual Learning: signal rank 2, stable rank 214.4.",
+        "evidence": {
+          "sparsity": 0.006207585334777832,
+          "relative_frobenius": 0.14863460755308253,
+          "max_element_delta": 0.0283203125,
+          "primary_direction_energy": 0.15160483121871948,
+          "stable_rank": 214.44036865234375,
+          "signal_rank": 2,
+          "effective_rank": 14.377676963806152
+        }
+      },
+      "partial_info": null,
+      "lens": {
+        "layer_name": "blk.0.ffn_down.weight",
+        "canonical_name": "blk.0.ffn_down.weight",
+        "positive_tokens": [
+          {
+            "token_id": 11,
+            "token": ",",
+            "logit": 0.11261982470750809
+          },
+          {
+            "token_id": 198,
+            "token": "\u010a",
+            "logit": 0.08650452643632889
+          },
+          {
+            "token_id": 13,
+            "token": ".",
+            "logit": 0.08633462339639664
+          },
+          {
+            "token_id": 220,
+            "token": " ",
+            "logit": 0.08538410067558289
+          },
+          {
+            "token_id": 72,
+            "token": "i",
+            "logit": 0.08438140153884888
+          }
+        ],
+        "negative_tokens": [
+          {
+            "token_id": 103451,
+            "token": " ti\u00c3\u00aan",
+            "logit": -0.13511815667152405
+          },
+          {
+            "token_id": 49568,
+            "token": "rtl",
+            "logit": -0.13473816215991974
+          },
+          {
+            "token_id": 96237,
+            "token": "restaurants",
+            "logit": -0.1327524185180664
+          },
+          {
+            "token_id": 72823,
+            "token": "rente",
+            "logit": -0.13198024034500122
+          },
+          {
+            "token_id": 65185,
+            "token": "existent",
+            "logit": -0.13160406053066254
+          }
+        ],
+        "singular_value": 0.8941777348518372,
+        "energy_ratio": 0.3594922721385956
+      }
+    },
+    {
+      "name": "blk.14.attn_q.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1623971577322842,
+        "cosine_similarity": 0.9871026479589396,
+        "max_element_delta": 0.038218021392822266,
+        "mean_element_delta": 0.0031275295318601414
+      },
+      "spectral": {
+        "singular_values": [
+          0.8874688148498535,
+          0.6289036273956299,
+          0.5933323502540588,
+          0.5847774744033813,
+          0.5701596736907959,
+          0.5640904903411865,
+          0.5578969120979309,
+          0.5490456819534302,
+          0.5366566181182861,
+          0.5354296565055847,
+          0.5250202417373657,
+          0.5241920351982117,
+          0.5195337533950806,
+          0.5154781937599182,
+          0.5129594802856445,
+          0.5089666247367859
+        ],
+        "primary_direction_energy": 0.14815597236156464,
+        "stable_rank": 200.17208862304688,
+        "effective_rank": 15.179031372070312,
+        "signal_rank": 250,
+        "marcenko_pastur_edge": 0.40288335009006426,
+        "signal_energy_ratio": 1.0
+      },
+      "subspace": {
+        "principal_angles_deg": [
+          3.532191753387451,
+          4.454301834106445,
+          4.4976677894592285,
+          4.688929557800293,
+          4.928076267242432,
+          5.1603851318359375,
+          5.257286548614502,
+          5.806300163269043,
+          5.920563220977783,
+          6.156700134277344,
+          6.274542331695557,
+          6.913158893585205,
+          7.6060967445373535,
+          8.475235939025879,
+          9.545157432556152,
+          74.79527282714844
+        ],
+        "mean_cosine": 0.9484943151473999,
+        "chordal_distance": 1.050374984741211,
+        "geodesic_distance": 1.370060682296753,
+        "max_principal_angle": 74.79527282714844,
+        "uhlmann_fidelity": 0.9343997836112976
+      },
+      "taxonomy": {
+        "badge": "Full-Rank Continual Learning",
+        "confidence": 0.75,
+        "explanation": "Full-Rank Continual Learning: signal rank 250, stable rank 200.2.",
+        "evidence": {
+          "sparsity": 0.00013648139105902778,
+          "relative_frobenius": 0.1623971577322842,
+          "max_element_delta": 0.038218021392822266,
+          "primary_direction_energy": 0.14815597236156464,
+          "stable_rank": 200.17208862304688,
+          "signal_rank": 250,
+          "effective_rank": 15.179031372070312
+        }
+      },
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.14.ffn_down.weight",
+      "shape_a": [
+        3072,
+        8192
+      ],
+      "shape_b": [
+        3072,
+        8192
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.17380607021745262,
+        "cosine_similarity": 0.9850590171993554,
+        "max_element_delta": 0.030454635620117188,
+        "mean_element_delta": 0.002430027033822076
+      },
+      "spectral": {
+        "singular_values": [
+          0.5690063834190369,
+          0.49816861748695374,
+          0.4856420159339905,
+          0.48240336775779724,
+          0.47759324312210083,
+          0.4722464084625244,
+          0.47138264775276184,
+          0.47023841738700867,
+          0.46677011251449585,
+          0.4639023244380951,
+          0.46268078684806824,
+          0.46038585901260376,
+          0.4588025212287903,
+          0.45692214369773865,
+          0.45643553137779236,
+          0.4540885388851166
+        ],
+        "primary_direction_energy": 0.08924509584903717,
+        "stable_rank": 732.8995361328125,
+        "effective_rank": 15.894150733947754,
+        "signal_rank": 149,
+        "marcenko_pastur_edge": 0.44456277439921665,
+        "signal_energy_ratio": 1.0
+      },
+      "subspace": {
+        "principal_angles_deg": [
+          2.4664857387542725,
+          4.622918128967285,
+          6.117216110229492,
+          6.223180770874023,
+          7.062219619750977,
+          7.9452223777771,
+          9.451428413391113,
+          9.905181884765625,
+          9.968628883361816,
+          10.357157707214355,
+          10.809297561645508,
+          11.767718315124512,
+          13.05504035949707,
+          15.899197578430176,
+          18.77903938293457,
+          23.85133171081543
+        ],
+        "mean_cosine": 0.9791048765182495,
+        "chordal_distance": 0.8090123534202576,
+        "geodesic_distance": 0.8206329345703125,
+        "max_principal_angle": 23.85133171081543,
+        "uhlmann_fidelity": 0.9691747426986694
+      },
+      "taxonomy": {
+        "badge": "Full-Rank Continual Learning",
+        "confidence": 0.75,
+        "explanation": "Full-Rank Continual Learning: signal rank 149, stable rank 732.9.",
+        "evidence": {
+          "sparsity": 5.4001808166503906e-05,
+          "relative_frobenius": 0.17380607021745262,
+          "max_element_delta": 0.030454635620117188,
+          "primary_direction_energy": 0.08924509584903717,
+          "stable_rank": 732.8995361328125,
+          "signal_rank": 149,
+          "effective_rank": 15.894150733947754
+        }
+      },
+      "partial_info": null,
+      "lens": {
+        "layer_name": "blk.14.ffn_down.weight",
+        "canonical_name": "blk.14.ffn_down.weight",
+        "positive_tokens": [
+          {
+            "token_id": 12655,
+            "token": "ousel",
+            "logit": 0.12230126559734344
+          },
+          {
+            "token_id": 97343,
+            "token": " Faul",
+            "logit": 0.11140824109315872
+          },
+          {
+            "token_id": 51455,
+            "token": "zas",
+            "logit": 0.11132338643074036
+          },
+          {
+            "token_id": 67923,
+            "token": "alink",
+            "logit": 0.10455654561519623
+          },
+          {
+            "token_id": 14627,
+            "token": "IFT",
+            "logit": 0.10443805158138275
+          }
+        ],
+        "negative_tokens": [
+          {
+            "token_id": 92179,
+            "token": " Regards",
+            "logit": -0.09355244040489197
+          },
+          {
+            "token_id": 3596,
+            "token": " ever",
+            "logit": -0.09117436408996582
+          },
+          {
+            "token_id": 24886,
+            "token": " regards",
+            "logit": -0.08962192386388779
+          },
+          {
+            "token_id": 682,
+            "token": " all",
+            "logit": -0.08864083886146545
+          },
+          {
+            "token_id": 18813,
+            "token": " equally",
+            "logit": -0.08803416788578033
+          }
+        ],
+        "singular_value": 0.5398639440536499,
+        "energy_ratio": 0.29843437671661377
+      }
+    },
+    {
+      "name": "blk.27.attn_q.weight",
+      "shape_a": [
+        3072,
+        3072
+      ],
+      "shape_b": [
+        3072,
+        3072
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.18026865928088984,
+        "cosine_similarity": 0.984030583332657,
+        "max_element_delta": 0.027467727661132812,
+        "mean_element_delta": 0.0029743691538391837
+      },
+      "spectral": {
+        "singular_values": [
+          1.1837265491485596,
+          1.0580756664276123,
+          0.9449787735939026,
+          0.8248471021652222,
+          0.8073678016662598,
+          0.7842339873313904,
+          0.7329206466674805,
+          0.7128514647483826,
+          0.711675763130188,
+          0.684587299823761,
+          0.6697928309440613,
+          0.6515774130821228,
+          0.6424987316131592,
+          0.6361404657363892,
+          0.6166189312934875,
+          0.6080049872398376
+        ],
+        "primary_direction_energy": 0.14266061782836914,
+        "stable_rank": 99.64261627197266,
+        "effective_rank": 14.624214172363281,
+        "signal_rank": 254,
+        "marcenko_pastur_edge": 0.3645635028895698,
+        "signal_energy_ratio": 1.0
+      },
+      "subspace": {
+        "principal_angles_deg": [
+          3.170891046524048,
+          3.874239206314087,
+          4.260436534881592,
+          4.589749336242676,
+          5.01274299621582,
+          5.075897693634033,
+          5.601296424865723,
+          5.9450459480285645,
+          6.200488567352295,
+          6.320682048797607,
+          6.989768981933594,
+          7.3073954582214355,
+          7.9110541343688965,
+          9.028348922729492,
+          10.674901962280273,
+          21.065279006958008
+        ],
+        "mean_cosine": 0.989924430847168,
+        "chordal_distance": 0.5631252527236938,
+        "geodesic_distance": 0.569399893283844,
+        "max_principal_angle": 21.065279006958008,
+        "uhlmann_fidelity": 0.9867700934410095
+      },
+      "taxonomy": {
+        "badge": "Full-Rank Continual Learning",
+        "confidence": 0.75,
+        "explanation": "Full-Rank Continual Learning: signal rank 254, stable rank 99.6.",
+        "evidence": {
+          "sparsity": 0.00012652079264322916,
+          "relative_frobenius": 0.18026865928088984,
+          "max_element_delta": 0.027467727661132812,
+          "primary_direction_energy": 0.14266061782836914,
+          "stable_rank": 99.64261627197266,
+          "signal_rank": 254,
+          "effective_rank": 14.624214172363281
+        }
+      },
+      "partial_info": null,
+      "lens": null
+    },
+    {
+      "name": "blk.27.ffn_down.weight",
+      "shape_a": [
+        3072,
+        8192
+      ],
+      "shape_b": [
+        3072,
+        8192
+      ],
+      "status": "MATCH",
+      "metrics": {
+        "relative_frobenius": 0.1482728939300556,
+        "cosine_similarity": 0.98922813842958,
+        "max_element_delta": 0.097442626953125,
+        "mean_element_delta": 0.0019692385603870357
+      },
+      "spectral": {
+        "singular_values": [
+          1.0564744472503662,
+          0.8348870277404785,
+          0.7686554193496704,
+          0.6148931980133057,
+          0.5589174032211304,
+          0.5557537078857422,
+          0.5403184294700623,
+          0.5385363101959229,
+          0.5212005972862244,
+          0.512445330619812,
+          0.5102241635322571,
+          0.5038433074951172,
+          0.5012799501419067,
+          0.498154878616333,
+          0.49306708574295044,
+          0.49097901582717896
+        ],
+        "primary_direction_energy": 0.1854861080646515,
+        "stable_rank": 150.21600341796875,
+        "effective_rank": 13.89449405670166,
+        "signal_rank": 4,
+        "marcenko_pastur_edge": 0.6303104167246155,
+        "signal_energy_ratio": 0.4623448492060121
+      },
+      "subspace": {
+        "principal_angles_deg": [
+          4.114279270172119,
+          5.674264430999756,
+          7.520108699798584,
+          8.343154907226562,
+          8.673599243164062,
+          9.065509796142578,
+          9.646058082580566,
+          9.9222412109375,
+          10.08584213256836,
+          10.77568531036377,
+          11.136251449584961,
+          12.212041854858398,
+          13.728282928466797,
+          15.841888427734375,
+          18.768884658813477,
+          24.602596282958984
+        ],
+        "mean_cosine": 0.977203905582428,
+        "chordal_distance": 0.8448687791824341,
+        "geodesic_distance": 0.857199490070343,
+        "max_principal_angle": 24.602596282958984,
+        "uhlmann_fidelity": 0.9605326652526855
+      },
+      "taxonomy": {
+        "badge": "Full-Rank Continual Learning",
+        "confidence": 0.75,
+        "explanation": "Full-Rank Continual Learning: signal rank 4, stable rank 150.2.",
+        "evidence": {
+          "sparsity": 0.007928212483723959,
+          "relative_frobenius": 0.1482728939300556,
+          "max_element_delta": 0.097442626953125,
+          "primary_direction_energy": 0.1854861080646515,
+          "stable_rank": 150.21600341796875,
+          "signal_rank": 4,
+          "effective_rank": 13.89449405670166
+        }
+      },
+      "partial_info": null,
+      "lens": {
+        "layer_name": "blk.27.ffn_down.weight",
+        "canonical_name": "blk.27.ffn_down.weight",
+        "positive_tokens": [
+          {
+            "token_id": 264,
+            "token": " a",
+            "logit": 0.13571910560131073
+          },
+          {
+            "token_id": 4194,
+            "token": "\u00c2\u0142",
+            "logit": 0.13375593721866608
+          },
+          {
+            "token_id": 304,
+            "token": " in",
+            "logit": 0.13329216837882996
+          },
+          {
+            "token_id": 323,
+            "token": " and",
+            "logit": 0.1332344114780426
+          },
+          {
+            "token_id": 11,
+            "token": ",",
+            "logit": 0.12288247048854828
+          }
+        ],
+        "negative_tokens": [
+          {
+            "token_id": 89425,
+            "token": " manned",
+            "logit": -0.16002607345581055
+          },
+          {
+            "token_id": 60479,
+            "token": " criticised",
+            "logit": -0.14494511485099792
+          },
+          {
+            "token_id": 98511,
+            "token": " prosecutions",
+            "logit": -0.1446721851825714
+          },
+          {
+            "token_id": 78302,
+            "token": " unavoid",
+            "logit": -0.14374196529388428
+          },
+          {
+            "token_id": 84608,
+            "token": " busiest",
+            "logit": -0.141024649143219
+          }
+        ],
+        "singular_value": 1.050830364227295,
+        "energy_ratio": 0.41153663396835327
+      }
+    }
+  ]
+}

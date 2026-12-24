@@ -162,27 +162,12 @@
 % SLIDE 4: THE WDIFF APPROACH (CENTRAL ARCHITECTURE)
 % ======================================================================
 \begin{frame}{The \texttt{wdiff} Architecture}{Synchronous, memory-mapped, pairwise tensor inspection on CPU}
-\vspace{0.25cm}
+\vspace{0.05cm}
 \centering
-\resizebox{0.98\textwidth}{!}{%
-\begin{tikzpicture}[
-  node distance=0.35cm,
-  box/.style={draw=Charcoal, fill=Tint, align=center, font=\footnotesize, minimum height=1.25cm, text width=2.05cm, line width=0.7pt},
-  core/.style={draw=Navy, fill=white, align=center, font=\footnotesize, minimum height=1.25cm, text width=2.35cm, line width=1.1pt},
-  arr/.style={-{Stealth[length=2.1mm]}, thick, draw=Navy}
-]
-  \node[box] (in) {\textbf{Checkpoints}\\A + B\\(\texttt{mmap}-backed)};
-  \node[box, right=of in] (al) {\textbf{Tensor}\\Alignment\\(Canonical IDs)};
-  \node[box, right=of al] (rp) {\textbf{RoPE}\\Parity\\($\mathcal{P}_{\text{RoPE}}^{-1}$)};
-  \node[core, right=of rp] (sy) {\textbf{\color{Navy}Synchronous Loop}\\1 tensor pair\\in flight ($\Delta W$)};
-  \node[box, right=of sy] (an) {\textbf{Spectral \&}\\Structural\\Analysis};
-  \node[box, right=of an] (rp2) {\textbf{Inspection}\\Report\\(CLI / JSON)};
-  \draw[arr] (in)--(al); \draw[arr] (al)--(rp); \draw[arr] (rp)--(sy); \draw[arr] (sy)--(an); \draw[arr] (an)--(rp2);
-\end{tikzpicture}%
-}
-\vspace{0.45cm}
+\includegraphics[width=0.84\textwidth]{fig1_arch.pdf}
+\vspace{0.12cm}
 \begin{flushleft}
-\begin{itemize}\setlength{\itemsep}{5pt}
+\begin{itemize}\setlength{\itemsep}{3pt}
   \item \textbf{Sequential execution:} \texttt{\_run\_paired\_buffer} processes \emph{one matched tensor pair at a time} synchronously (no parallel producer--consumer speedup).
   \item \textbf{Memory-conscious design:} SafeTensors and GGUF stay memory-mapped; peak footprint scales with single-tensor workspaces rather than total model size.
   \item \textbf{Zero inference:} Operates strictly on static weights using CPU-only NumPy/SciPy linear algebra.
@@ -191,49 +176,18 @@
 \end{frame}
 
 % ======================================================================
-% SLIDE 5: WHAT DOES WDIFF DETECT? (VISUAL TAXONOMY)
+% SLIDE 5: WHAT DOES WDIFF DETECT? (VISUAL TAXONOMY + HEATMAPS)
 % ======================================================================
 \begin{frame}{What Does \texttt{wdiff} Detect?}{Six structural delta categories (observed 2-D matrix geometry, not proven training origin)}
 \vspace{0.05cm}
 \centering
-\begin{tikzpicture}[
-  card/.style={draw=LightRule, fill=Tint, text width=4.2cm, minimum height=1.9cm, anchor=north west, inner sep=5pt}
-]
-  % 1. Unmodified
-  \node[card] (c1) at (0,0) {\hspace{1.05cm}\parbox{2.95cm}{{\bfseries\color{Navy}1. Unmodified}\\[2pt]{\scriptsize Near-zero entries.}\\[2pt]{\scriptsize\color{Muted}\emph{Hyp.:} Frozen weights}}};
-  \draw[draw=Charcoal, fill=white] (0.18,-0.25) rectangle (0.98,-1.05);
-
-  % 2. Sparse Delta
-  \node[card] (c2) at (4.65,0) {\hspace{1.05cm}\parbox{2.95cm}{{\bfseries\color{Navy}2. Sparse Delta}\\[2pt]{\scriptsize $\ge 65\%$ near-zero entries.}\\[2pt]{\scriptsize\color{Muted}\emph{Hyp.:} Pruning / TIES}}};
-  \draw[draw=Charcoal, fill=white] (4.83,-0.25) rectangle (5.63,-1.05);
-  \foreach \x/\y in {4.95/-0.38, 5.45/-0.50, 5.15/-0.72, 5.38/-0.92} {\fill[Navy] (\x,\y) circle (1.4pt);}
-
-  % 3. Rank-1-Dominant
-  \node[card] (c3) at (9.30,0) {\hspace{1.05cm}\parbox{2.95cm}{{\bfseries\color{Navy}3. Rank-1-Dominant}\\[2pt]{\scriptsize $>90\%$ energy in $u_1 v_1^T$.}\\[2pt]{\scriptsize\color{Muted}\emph{Hyp.:} Orthogonalization}}};
-  \draw[draw=Charcoal, fill=white] (9.48,-0.25) rectangle (10.28,-1.05);
-  \draw[Navy, line width=2.2pt] (9.88,-0.27) -- (9.88,-1.03);
-  \draw[Navy, line width=2.2pt] (9.50,-0.65) -- (10.26,-0.65);
-
-  % 4. No Spectral Signal
-  \node[card] (c4) at (0,-2.25) {\hspace{1.05cm}\parbox{2.95cm}{{\bfseries\color{Navy}4. No Spectral Signal}\\[2pt]{\scriptsize Within noise edge.}\\[2pt]{\scriptsize\color{Muted}\emph{Hyp.:} Noise-compatible}}};
-  \draw[draw=Charcoal, fill=white] (0.18,-2.50) rectangle (0.98,-3.30);
-  \foreach \x in {0.28,0.48,0.68,0.88} \foreach \y in {-2.62,-2.82,-3.02,-3.20} {\fill[Muted!65] (\x,\y) circle (0.9pt);}
-
-  % 5. Low-Rank-Dominant
-  \node[card] (c5) at (4.65,-2.25) {\hspace{1.05cm}\parbox{2.95cm}{{\bfseries\color{Navy}5. Low-Rank-Dominant}\\[2pt]{\scriptsize $2 \le r_{\text{signal}} \le 64$.}\\[2pt]{\scriptsize\color{Muted}\emph{Hyp.:} LoRA / DPO}}};
-  \draw[draw=Charcoal, fill=white] (4.83,-2.50) rectangle (5.63,-3.30);
-  \fill[Navy!45] (4.85,-2.52) rectangle (5.12,-3.28);
-  \fill[Navy!45] (4.85,-2.52) rectangle (5.61,-2.79);
-
-  % 6. Distributed Spectral
-  \node[card] (c6) at (9.30,-2.25) {\hspace{1.05cm}\parbox{2.95cm}{{\bfseries\color{Navy}6. Distributed Spectral}\\[2pt]{\scriptsize Broad rank ($r > 64$).}\\[2pt]{\scriptsize\color{Muted}\emph{Hyp.:} SFT / distillation}}};
-  \draw[draw=Charcoal, fill=white] (9.48,-2.50) rectangle (10.28,-3.30);
-  \fill[Navy!25] (9.50,-2.52) rectangle (10.26,-3.28);
-  \foreach \x/\y in {9.60/-2.62, 9.85/-2.85, 10.12/-3.10, 9.70/-3.15, 10.05/-2.65} {\fill[Navy] (\x,\y) circle (1.1pt);}
-\end{tikzpicture}
-\vspace{0.3cm}
+\includegraphics[width=0.98\textwidth]{fig_taxonomy_heatmaps.pdf}
+\vspace{0.25cm}
 \begin{flushleft}
-{\footnotesize \textbf{Scope note:} Sequential rule precedence on 2-D matrices (1-D biases excluded; exact thresholds in Backup 1).}
+\begin{itemize}\setlength{\itemsep}{4pt}
+  \item \textbf{Observed Geometry vs.\ Origin:} Categories reflect 2-D matrix structure (sparsity, leading rank, spectral spread), \emph{not} proven training mechanisms (LoRA, pruning, or orthogonalization remain hypotheses).
+  \item \textbf{Strict Precedence:} Evaluated sequentially 1 $\to$ 6 on 2-D matrices; 1-D bias/norm vectors are excluded from rank rules (exact thresholds in Backup 1).
+\end{itemize}
 \end{flushleft}
 \end{frame}
 
@@ -309,7 +263,7 @@ Unmodified control & Unmodified & 6 / 6 & $\max|\Delta\hat{F}-\Delta F|=3.79\tim
 \end{tikzpicture}
 \vspace{0.15cm}
 \begin{flushleft}
-{\footnotesize \textbf{Archived Case Study (Unreproduced Multi-GB):} On \texttt{Llama-3.2-3B}, \texttt{Dolphin3.0} vs.\ \texttt{Hermes-3} share $\Delta F$ ($0.141$ vs.\ $0.140$) yet show $\theta_{\max} = 74.8^\circ$ vs.\ $26.96^\circ$ leading weight-subspace rotation at \texttt{blk.14.attn\_q}.}
+{\footnotesize \textbf{Reproduced Case Study (On-Disk Multi-GB):} On \texttt{Llama-3.2-3B}, \texttt{Dolphin3.0} vs.\ \texttt{Hermes-3} share $\Delta F$ ($0.141$ vs.\ $0.140$) yet show $\theta_{\max} = 74.80^\circ$ vs.\ $26.96^\circ$ leading weight-subspace rotation at \texttt{blk.14.attn\_q}.}
 \end{flushleft}
 
 \column{0.48\textwidth}
@@ -333,7 +287,7 @@ Unmodified control & Unmodified & 6 / 6 & $\max|\Delta\hat{F}-\Delta F|=3.79\tim
 {\bfseries\color{Navy}Key Limitations}\\[4pt]
 \begin{itemize}\setlength{\itemsep}{5pt}
   \item \textbf{Quantization confound:} No FP16 vs.\ Q4\_K\_M quantization-only control pairs.
-  \item \textbf{Archived multi-GB runs:} 5 Q4\_K\_M pairs and 11/12 inspect logs remain unreproduced on disk.
+  \item \textbf{Partial archived runs:} 11/12 inspect models and 3/5 diff pairs are reproduced; \texttt{LFM3}, \texttt{Qwen-Abliterated}, and \texttt{Llama-3.2-1B} remain archived.
   \item \textbf{No behavioral causality:} Synthetic validation does not measure perplexity or refusal rate.
   \item \textbf{Statistical limits:} Closed-form RMT is heuristic; $K=50$ limits resolution to $1/51 \approx 0.0196$.
   \item \textbf{Workload-specific memory:} Measured on one tensor shape, not a universal bound.
@@ -432,19 +386,19 @@ d_c &= \sqrt{k - \|U_A^T U_B\|_F^2}, \qquad d_g = \sqrt{\sum_{i=1}^k \theta_i^2}
 \end{flushleft}
 \end{frame}
 
-\begin{frame}{Backup 5: Archived 12-Model Inspect Sweep \& Runtime}{11/12 checkpoints archived/unreproduced; \texttt{SmolLM2-360M} reproduced at 23.03\,s}
+\begin{frame}{Backup 5: 12-Model Inspect Sweep \& Runtime}{11/12 checkpoints freshly reproduced on disk (\texttt{Llama-3.2-1B} archived)}
 \centering
 \includegraphics[width=0.88\textwidth]{fig6_scale_runtime.pdf}
 \vspace{0.2cm}
 \begin{flushleft}
 \begin{itemize}\setlength{\itemsep}{3pt}
-  \item \textbf{Count-Based Threshold Flaw:} All 12 Q4\_K\_M checkpoints ($361.8\text{M}$--$9.20\text{B}$) flag \texttt{POOR} ($>3$ outlier layers, $63.9\%$--$83.2\%$).
-  \item \textbf{Provenance:} \texttt{SmolLM2-360M} reproduced ($290$ tensors, $219$ outliers, \texttt{POOR}, $23.03$~s); remaining $11/12$ are archived seminar logs.
+  \item \textbf{Count-Based Threshold Flaw:} All 12 Q4\_K\_M checkpoints ($361.8\text{M}$--$9.20\text{B}$) flag \texttt{POOR} ($>3$ outlier layers, $65.1\%$--$83.2\%$).
+  \item \textbf{Verified Provenance:} 11/12 reproduced with SHA-256 hashes (correcting 3B Llama models to $3.21\text{B}$ params, $197$--$198$ outliers).
 \end{itemize}
 \end{flushleft}
 \end{frame}
 
-\begin{frame}{Backup 6: Archived 5-Pair Summary \& Reproduction Commands}{Unreproduced multi-GB Q4\_K\_M comparisons and exact local verification steps}
+\begin{frame}{Backup 6: 5-Pair Summary \& Reproduction Commands}{3/5 multi-GB Q4\_K\_M pairs reproduced on 6 filtered tensors; 2/5 archived}
 \centering
 \resizebox{0.98\textwidth}{!}{%
 \begin{tabular}{@{}llccccl@{}}

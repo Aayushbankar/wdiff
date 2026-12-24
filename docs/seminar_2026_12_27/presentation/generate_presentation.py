@@ -266,52 +266,12 @@ def build_deck() -> None:
         "Q&A: Q: Why synchronous instead of multi-threaded? A: v0.3.0 executes _run_paired_buffer synchronously to keep memory predictable on CPU.",
     )
     add_header(s4, "The wdiff Architecture", "Synchronous, memory-mapped, pairwise tensor inspection on CPU", 4)
-    stages = [
-        ("Checkpoints", "A + B\n(mmap-backed)", CHARCOAL),
-        ("Tensor", "Alignment\n(Canonical IDs)", CHARCOAL),
-        ("RoPE", "Parity\n(P_RoPE^-1)", CHARCOAL),
-        ("Sync Loop", "1 tensor pair\nin flight (ΔW)", NAVY),
-        ("Spectral &", "Structural\nAnalysis", CHARCOAL),
-        ("Inspection", "Report\n(CLI / JSON)", CHARCOAL),
-    ]
-    x = 0.65
-    for idx, (t1, t2, col) in enumerate(stages):
-        box = s4.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x), Inches(1.55), Inches(1.78), Inches(1.35))
-        box.fill.solid()
-        box.fill.fore_color.rgb = WHITE if col == NAVY else TINT
-        box.line.color.rgb = col
-        box.line.width = Pt(1.5 if col == NAVY else 0.9)
-        tf = box.text_frame
-        tf.word_wrap = True
-        tf.vertical_anchor = MSO_ANCHOR.MIDDLE
-        p1 = tf.paragraphs[0]
-        p1.alignment = PP_ALIGN.CENTER
-        p1.text = t1
-        p1.font.name = FONT_MAIN
-        p1.font.size = Pt(12)
-        p1.font.bold = True
-        p1.font.color.rgb = col
-        p2 = tf.add_paragraph()
-        p2.alignment = PP_ALIGN.CENTER
-        p2.text = t2
-        p2.font.name = FONT_MAIN
-        p2.font.size = Pt(10.5)
-        p2.font.color.rgb = CHARCOAL
-        if idx < len(stages) - 1:
-            arr = s4.shapes.add_textbox(Inches(x + 1.78), Inches(1.98), Inches(0.27), Inches(0.4))
-            ap = arr.text_frame.paragraphs[0]
-            ap.alignment = PP_ALIGN.CENTER
-            ap.text = "→"
-            ap.font.size = Pt(16)
-            ap.font.bold = True
-            ap.font.color.rgb = NAVY
-        x += 2.05
-
-    add_bullets(s4, 0.65, 3.45, 12.0, 3.0, [
+    s4.shapes.add_picture(str(FIG_DIR / "fig1_arch.png"), Inches(0.65), Inches(1.25), width=Inches(12.0))
+    add_bullets(s4, 0.65, 4.75, 12.0, 2.2, [
         "Sequential execution: _run_paired_buffer processes one matched tensor pair at a time synchronously (no parallel producer-consumer speedup).",
         "Memory-conscious design: SafeTensors and GGUF stay memory-mapped; peak footprint scales with single-tensor workspaces rather than total model size.",
         "Zero inference: Operates strictly on static weights using CPU-only NumPy/SciPy linear algebra.",
-    ], font_size=14, space_after=12)
+    ], font_size=13, space_after=8)
 
     # SLIDE 5 — What Does wdiff Detect?
     s5 = blank_slide(
@@ -321,25 +281,12 @@ def build_deck() -> None:
         "TRANSITION: How well does this detector behave in controlled experiments?\n"
         "Q&A: Q: What happens to 1-D bias tensors? A: They are excluded from 2-D rank rules because 1-D vectors trivially have stable rank 1.",
     )
-    add_header(s5, "What Does wdiff Detect?", "Six structural delta categories (observed geometry, not proven training origin)", 5)
-    cats = [
-        ("1. Unmodified", "Near-zero entries (ΔF < 1e-6).\nHypothesis: Frozen weights"),
-        ("2. Sparse Delta", "≥65% near-zero entries.\nHypothesis: Pruning / TIES / DARE"),
-        ("3. Rank-1-Dominant", "Single leading direction (>90% energy).\nHypothesis: Orthogonalization"),
-        ("4. No Spectral Signal", "All singular values within noise edge.\nHypothesis: Noise-compatible delta"),
-        ("5. Low-Rank-Dominant", "Moderate signal rank (2 ≤ r ≤ 64).\nHypothesis: LoRA / DPO"),
-        ("6. Distributed Spectral", "Broad high-rank spectrum (r > 64).\nHypothesis: Full SFT / distillation"),
-    ]
-    for idx, (h, b) in enumerate(cats):
-        row, col = divmod(idx, 3)
-        add_panel(s5, 0.65 + col * 4.10, 1.45 + row * 2.25, 3.83, 1.95, h, b, NAVY)
-
-    note5 = s5.shapes.add_textbox(Inches(0.65), Inches(6.15), Inches(12.0), Inches(0.5))
-    np5 = note5.text_frame.paragraphs[0]
-    np5.text = "Scope note: Categories describe 2-D matrix structure under sequential precedence (1-D biases excluded; exact thresholds in Backup Slide 11)."
-    np5.font.name = FONT_MAIN
-    np5.font.size = Pt(11.5)
-    np5.font.color.rgb = MUTED
+    add_header(s5, "What Does wdiff Detect?", "Six structural delta categories (observed 2-D matrix geometry, not proven training origin)", 5)
+    s5.shapes.add_picture(str(FIG_DIR / "fig_taxonomy_heatmaps.png"), Inches(0.65), Inches(1.45), width=Inches(12.0))
+    add_bullets(s5, 0.65, 4.25, 12.0, 2.4, [
+        "Observed Geometry vs. Origin: Categories reflect 2-D matrix structure (sparsity, leading rank, spectral spread), not proven training mechanisms (LoRA, pruning, or orthogonalization remain hypotheses).",
+        "Strict Precedence: Evaluated sequentially 1 → 6 on 2-D matrices; 1-D bias/norm vectors are excluded from rank rules (exact thresholds in Backup 1).",
+    ], font_size=13.5, space_after=10)
 
     # SLIDE 6 — Does the Method Work?
     s6 = blank_slide(
@@ -399,7 +346,7 @@ def build_deck() -> None:
     add_panel(
         s8, 0.65, 1.45, 5.7, 4.9,
         "Grassmannian Principal Angles Gr(k, m)",
-        "Measures angles θ_i between orthonormal top-k (k ≤ 16) left singular subspaces U_A and U_B.\n\nArchived Case Study (Unreproduced Multi-GB): On Llama-3.2-3B, Dolphin3.0 vs. Hermes-3 share ΔF (0.141 vs. 0.140) yet show θ_max = 74.8° vs. 26.96° leading weight-subspace rotation at blk.14.attn_q.",
+        "Measures angles θ_i between orthonormal top-k (k ≤ 16) left singular subspaces U_A and U_B.\n\nReproduced Case Study (On-Disk Multi-GB): On Llama-3.2-3B, Dolphin3.0 vs. Hermes-3 share ΔF (0.141 vs. 0.140) yet show θ_max = 74.80° vs. 26.96° leading weight-subspace rotation at blk.14.attn_q.",
         NAVY,
     )
     add_panel(
@@ -420,7 +367,7 @@ def build_deck() -> None:
     add_header(s9, "Limitations & Reproducibility", "Explicit experimental boundaries and verification artifacts", 9)
     add_bullets(s9, 0.65, 1.45, 7.1, 5.2, [
         "Quantization confound: No FP16 vs. Q4_K_M quantization-only control pairs.",
-        "Archived multi-GB runs: 5 Q4_K_M pairs and 11/12 inspect logs remain unreproduced on disk.",
+        "Partial archived runs: 11/12 inspect models and 3/5 diff pairs are reproduced; LFM3, Qwen-Abliterated, and Llama-3.2-1B remain archived.",
         "No behavioral causality: Synthetic validation does not measure perplexity or refusal rate.",
         "Statistical limits: Closed-form RMT is heuristic; K=50 limits resolution to 1/51 ≈ 0.0196.",
         "Workload-specific memory: Measured on one tensor shape, not a universal bound.",
@@ -494,16 +441,16 @@ def build_deck() -> None:
         "Workload-Specific Memory: SmolLM2-360M blk.15.ffn_down (9.38 MB) → 188.28 MB tracemalloc, 441.56 MB RssAnon (12.76 s).",
     ], font_size=12.5, space_after=8)
 
-    s15 = blank_slide(prs, "Backup 5: Archived 12-model inspect sweep (11/12 unreproduced; SmolLM2-360M reproduced).")
-    add_header(s15, "Backup 5: Archived 12-Model Inspect Sweep & Runtime", "11/12 checkpoints archived/unreproduced; SmolLM2-360M reproduced at 23.03 s", 15, backup=True)
+    s15 = blank_slide(prs, "Backup 5: 12-model inspect sweep (11/12 freshly reproduced on disk; Llama-3.2-1B archived).")
+    add_header(s15, "Backup 5: 12-Model Inspect Sweep & Runtime", "11/12 checkpoints freshly reproduced on disk (Llama-3.2-1B archived)", 15, backup=True)
     s15.shapes.add_picture(str(FIG_DIR / "fig6_scale_runtime.png"), Inches(0.85), Inches(1.25), width=Inches(11.6))
     add_bullets(s15, 0.65, 4.95, 12.0, 1.8, [
-        "Count-Based Threshold Flaw: All 12 Q4_K_M checkpoints (361.8M–9.20B) flag POOR (>3 outlier layers, 63.9%–83.2%).",
-        "Provenance: SmolLM2-360M reproduced (290 tensors, 219 outliers, POOR, 23.03 s); 11/12 archived.",
+        "Count-Based Threshold Flaw: All 12 Q4_K_M checkpoints (361.8M–9.20B) flag POOR (>3 outlier layers, 65.1%–83.2%).",
+        "Verified Provenance: 11/12 reproduced with SHA-256 hashes (correcting 3B Llama models to 3.21B params, 197–198 outliers).",
     ], font_size=12.5, space_after=8)
 
-    s16 = blank_slide(prs, "Backup 6: Archived 5-pair Q4_K_M table and exact reproduction commands.")
-    add_header(s16, "Backup 6: Archived 5-Pair Summary & Reproduction Commands", "Unreproduced multi-GB Q4_K_M comparisons and exact local verification steps", 16, backup=True)
+    s16 = blank_slide(prs, "Backup 6: 5-pair Q4_K_M table (3/5 reproduced on 6 filtered tensors; 2/5 archived) and reproduction commands.")
+    add_header(s16, "Backup 6: 5-Pair Summary & Reproduction Commands", "3/5 multi-GB Q4_K_M pairs reproduced on 6 filtered tensors; 2/5 archived", 16, backup=True)
     add_table(
         s16, 0.65, 1.35, 12.03, 3.3,
         ["Archived Model Pair", "Mechanism", "Mean ΔF", "Max ΔF", "Min Cos", "Matched", "Dominant Taxonomy"],
