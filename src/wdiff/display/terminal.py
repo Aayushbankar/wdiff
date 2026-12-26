@@ -327,7 +327,7 @@ def detect_anomalies(result: DiffResult) -> list[str]:
         if t.metrics:
             if t.metrics.cosine_similarity < 0.1:
                 anomalies.append(
-                    f"[red]⚠ Near-orthogonal shift[/red]: {t.name} "
+                    f"[red]⚠ Low weight cosine[/red]: {t.name} "
                     f"(cosine={t.metrics.cosine_similarity:.4f})"
                 )
             if t.metrics.relative_frobenius > 0.10:
@@ -340,13 +340,12 @@ def detect_anomalies(result: DiffResult) -> list[str]:
             if t.taxonomy:
                 if t.taxonomy.badge == TaxonomyBadge.RANK1_ABLATION:
                     anomalies.append(
-                        f"[bold magenta]⚠ Rank-1 Ablation Detected[/bold magenta]: {t.name} "
+                        f"[bold magenta]⚠ Rank-1-Dominant Update[/bold magenta]: {t.name} "
                         f"({t.taxonomy.confidence:.0%} confidence)"
                     )
                 elif t.taxonomy.badge == TaxonomyBadge.STOCHASTIC_NOISE:
                     anomalies.append(
-                        f"[dim red]⚠ Stochastic Noise[/dim red]: {t.name} "
-                        f"classified as pure SGD noise"
+                        f"[dim red]⚠ No Detected Signal[/dim red]: {t.name} within selected null"
                     )
 
             # Subspace geometry anomalies (learning/04 thresholds)

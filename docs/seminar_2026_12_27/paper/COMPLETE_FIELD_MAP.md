@@ -1,203 +1,80 @@
-# COMPLETE FIELD MAP — Weight Space Programming / Model Editing / Model Diffing (2022-2026)
+# COMPLETE FIELD MAP — Weight-Space Analysis, Model Editing, and Model Diffing (2021–2026)
 
-## 📜 THE FOUNDATIONAL LINEAGE (Chronological)
+> **Revision Status:** Updated for `wdiff` package `0.4.0` / revision branch `v.04.02` (branched from `main` @ `35e875e5`). All capability claims below are reconciled against verified `src/wdiff/` implementations and `FINAL_REVISION/AUDIT/IMPLEMENTATION_AUDIT.md`.
 
-| Year | Paper | Venue | Core Contribution | Field |
+---
+
+## 1. Foundational & Contemporary Literature Lineage
+
+| Year | Work | Venue / Identifier | Core Contribution | Domain |
 |---|---|---|---|---|
-| **2022** | **Task Arithmetic** (Ilharco et al.) | ICLR 2023 | **FOUNDATIONAL**: Task vectors = θ_ft - θ_pre; arithmetic on weight space | Task Arithmetic |
-| **2022** | Model Soups | ICML 2022 | Averaging fine-tuned weights = better accuracy | Model Merging |
-| **2022** | Fisher Merging | NeurIPS 2022 | Fisher-weighted averaging = Laplace approx | Model Merging |
-| **2023** | Task Arithmetic in Tangent Space | NeurIPS 2023 | Linearize fine-tuning → better weight disentanglement | Task Arithmetic |
-| **2023** | TIES-Merging | NeurIPS 2023 | Trim, Elect Sign & Merge → resolve interference | Model Merging |
-| **2023** | ROME / MEMIT | ICML/ICLR | Locate-then-edit for factual knowledge | Model Editing |
-| **2023** | Knowledge Editing Survey | ACM CS 2024 | Taxonomy: External Mem / Global Opt / Local Mod | Model Editing |
-| **2023** | Knowledge Editing Survey | EMNLP 2023 | Problems, methods, opportunities | Model Editing |
-| **2024** | CrossCoder / Sparse CrossCoder | NeurIPS 2024 | Sparse dictionary for model diffing | Model Diffing |
-| **2024** | DIT | ICLR 2026 | Train LoRA adapter to interpret weight diffs in NL | Model Diffing |
-| **2024** | WeightWatch | NeurIPS 2025 | ΔW SVD → behavioral vectors, monitoring | Model Diffing |
-| **2025** | CrossCoder / BatchTopK | NeurIPS 2025 | Sparse cross-coders for model diffing | Model Diffing |
-| **2025** | MNEME | EMNLP 2025 | Sparse diffing for side-effect prediction | Model Diffing |
-| **2025** | AlphaEdit / BetaEdit | ACL/IJCAI 2026 | Null-space editing with history-aware | Model Editing |
-| **2025** | Weight Patching | arXiv Apr 2026 | Parameter-space intervention for source-level | Model Diffing |
-| **2025** | Transcoder Adapters | arXiv Feb 2026 | Interpretable MLP computation diff | Model Diffing |
-| **2025** | Delta-Crosscoder | EMNLP 2026 | Delta-based loss for narrow fine-tuning | Model Diffing |
-| **2025** | Cross-Architecture Crosscoders | arXiv Feb 2026 | DFCs for cross-arch diffing | Model Diffing |
-| **2025** | ASPD | arXiv Sep 2026 | Joint activation-parameter decomposition | Weight Space Learning |
-| **2025** | Weight Patching | arXiv Apr 2026 | Parameter-space intervention for source-level | Model Diffing |
-| **2025** | Simple Baselines | arXiv Feb 2026 | LLM-based model diffing baselines | Model Diffing |
-| **2025** | Cross-Architecture Crosscoders | arXiv Feb 2026 | DFCs for cross-arch diffing | Model Diffing |
-| **2025** | Transcoder Adapters | arXiv Feb 2026 | Interpretable MLP computation diff | Model Diffing |
-| **2025** | Weight Patching | arXiv Apr 2026 | Parameter-space intervention for source-level | Model Diffing |
+| **2021** | **WeightWatcher** (Martin & Mahoney) | JMLR 22(165):1–73 | Heavy-tailed ESD power-law metrics for single-checkpoint spectral diagnostics | Spectral Diagnostics |
+| **2022** | **Model Soups** (Wortsman et al.) | ICML 2022 | Averaging fine-tuned checkpoints in weight space improves accuracy | Model Merging |
+| **2022** | **Fisher Merging** (Matena & Raffel) | NeurIPS 2022 | Fisher-information-weighted parameter averaging | Model Merging |
+| **2022** | **Task Arithmetic** (Ilharco et al.) | ICLR 2023 | Task vectors $\tau = \theta_{\mathrm{ft}} - \theta_{\mathrm{pre}}$ for linear editing | Task Arithmetic |
+| **2023** | **Task Arithmetic in Tangent Space** | NeurIPS 2023 | Linearized fine-tuning improves task-vector disentanglement | Task Arithmetic |
+| **2023** | **TIES-Merging** (Yadav et al.) | NeurIPS 2023 | Trim, elect sign, and disjoint merge to reduce parameter interference | Model Merging |
+| **2023** | **ROME / MEMIT** (Meng et al.) | NeurIPS 2022 / ICLR 2023 | Locate-and-edit causal rank-one/multi-rank factual memory updates | Model Editing |
+| **2023** | **Knowledge Editing Surveys** | EMNLP 2023 / ACM CS 2024 | Taxonomies across external memory, global optimization, and local edits | Model Editing |
+| **2024** | **Arcee's MergeKit** (Goddard et al.) | EMNLP 2024 Industry (`10.18653/v1/2024.emnlp-industry.36`) | Open-source merging suite and lazy checkpoint differential utilities | Model Merging / Diffing |
+| **2024** | **Sparse CrossCoders** | Anthropic / NeurIPS 2024–2025 | Joint sparse dictionary learning on paired model activations | Activation Diffing |
+| **2024** | **Refusal in LLMs Is Mediated by a Single Direction** (Arditi et al.) | NeurIPS 2024 (`arXiv:2406.11717`) | Activation-space single-direction intervention study | Interpretability |
+| **2025** | **Small Singular Values Matter** (Staats, Thamm, & Rosenow) | NeurIPS 2025 | Structured signal present in small singular values of transformer weights | RMT / Interpretability |
+| **2025** | **Dyson Brownian Motion in Weights** (Hajizadeh et al.) | Phys. Rev. E 111:015303 | Random-matrix level repulsion and eigenvalue dynamics during SGD | RMT / Dynamics |
+| **2026** | **Watch the Weights** (Zhong & Raghunathan) | ICLR 2026 (`arXiv:2508.00161`) | Unsupervised monitoring and spectral control of fine-tuned LLMs | Weight Monitoring |
+| **2026** | **DIT (Weight Diff Introspection)** (Goel, Kim, Shavit, & Wang) | ICLR 2026 (`arXiv:2510.05092`) | Trains LoRA introspection adapters to verbalize weight differences | Weight Diffing |
+| **2026** | **Delta-Crosscoder / Transcoder Adapters / Cross-Arch Crosscoders** | EMNLP / arXiv 2025–2026 | Delta-loss and cross-architecture dictionary learning for model diffing | Model Diffing |
+| **2026** | **deltaw** (Martin) | GitHub (`tcmartin/deltaw`) | Open-source tensor-level checkpoint inspection utility | Weight Diffing |
+| **2026** | **Cross-Domain Structural Baselines** | *Nat. Commun.* (`MELO`, Zheng et al. 2026); `bioRxiv` (`ResiRuler`, Baker et al. 2026); *NAR* (`PDBFlex`, Hrabe et al. 2016); *Acta Cryst. D* (Schneider 2000) | Magnitude-normalized delta, per-unit displacement norms, centered matrix correlation, and MAD error scaling adapted here to $\Delta W$ matrices | Bioinformatics / Structural Biology |
 
 ---
 
-## 🎯 FUTURE WORK GAPS — What Every Paper Says They Need
+## 2. How `wdiff` Maps to Open Research & Tooling Gaps
 
-### **1. DIT (ICLR 2026) — Three Core Challenges**
+### Implemented & Verified Core Workflow (`src/wdiff/`)
 
-| Future Work | Problem | wdiff Can Solve? |
-|---|---|---|
-| **Cross-behavior generalization** | DIT adapters don't generalize across behavior types (hidden topic → news summary = 0) | **YES** — wdiff's taxonomy + RMT provides structured, diverse weight diffs for training |
-| **Trigger inversion** | Can't find SEP triggers (0/100 success) — "trigger inversion harder than behavior discovery" | **PARTIAL** — wdiff's lens + taxonomy can identify trigger directions in weight space |
-| **Mechanistic understanding** | How does introspection work mechanistically? | **YES** — wdiff's taxonomy + RMT + lens provides mechanistic decomposition |
+1. **Memory-Bounded Synchronous Streaming (`diff.py`, `ring_buffer.py`):** Opens `.safetensors`, sharded `.safetensors`, and `.gguf` checkpoints via `mmap` and executes pairwise comparisons one matched tensor pair at a time inside `_run_paired_buffer` (wrapping the `PipelinedRingBuffer` depth-2 interface), bounding active tensor heap to a single matched pair plus workspace buffers on CPU.
+2. **Cross-Format Coordinate Parity & Partial Shape Slicing (`rope.py`, `readers/naming.py`, `diff.py`):** Automatically maps naming conventions across Hugging Face and GGUF architectures (LLaMA, Qwen2, Gemma/Gemma2, Phi-3), reverses GGML interleaved rotary coordinates (`deinterleave_rope`) to match split-half SafeTensors layouts within compatible topologies, and slices common prefixes on single-axis mismatches (e.g., vocabulary expansion).
+3. **Randomization-Calibrated RMT & Full-Spectrum Energy (`rmt.py`, `spectral.py`):** Replaces uncalibrated closed-form MP/TW thresholds (retained only as `rmt_signal_rank` fallback) with `rmt_signal_rank_permutation`, a **single-step max-singular-value randomization test** (`null_method="sign_flip"` default, $K=50$ replicates, $p_{\min}=1/(K+1)\approx 0.0196$, accelerated via 24-step Golub–Kahan–Lanczos bidiagonalization). Computes exact full-Frobenius top-1 energy $E_1 = \sigma_1^2 / \|\Delta W\|_F^2$, stable rank $r_s = \|\Delta W\|_F^2 / \sigma_1^2$, and full-spectrum variance-weighted Shannon effective rank $r_{\mathrm{eff}} = \exp(-\sum p_i \log p_i)$.
+4. **Grassmannian Subspace Geometry (`spectral.py`):** Evaluates top-$k$ ($k=16$) left-singular-vector principal angles, chordal distance, geodesic distance, and Uhlmann low-rank state fidelity on $\mathrm{Gr}(k, m)$.
+5. **Static Unembedding Projection (`lens.py`):** Projects the leading delta singular vector $u_1$ through chunked $W_U$ ($4096$ rows/chunk, $<70$~MB RAM) to surface lexical associations without forward passes (requires aligned vocabulary; subject to $\pm u_1$ sign ambiguity).
+6. **Cross-Domain Matrix Descriptors (`cross_domain.py`):** Exposes `row_col_l1_discrepancy` ($\max(\|A-B\|_\infty, \|A-B\|_1)$), `magnitude_normalized_delta` (reporting both median and mean to mitigate near-zero quantized denominators), `per_neuron_displacement`, flattened `frobenius_alignment` (`high_alignment`, `moderate_alignment`, `low_alignment`, anti-alignment), MAD `uncertainty_threshold` heuristic, and `delta_matrix_correlation` (Pearson/Spearman).
+7. **Six-Category Structural Heuristic Taxonomy (`taxonomy.py`):** Assigns deterministic structural badges (`No Significant Change Detected`, `Sparse Delta Pattern`, `Rank-1-Dominant Update`, `No Detected Signal (Selected Null)`, `Low-Rank-Dominant Update`, `Distributed Spectral Update`; 1-D tensors excluded from 2-D rank rules). These categories summarize measured matrix geometry under configured engineering cutoffs and **do not establish training provenance or causal mechanisms**.
 
-### **2. WeightWatch (arXiv v3, Apr 2026) — Implicit Future Work**
+### Experimental / Unvalidated Research Modules (`src/wdiff/engine/`)
 
-| Gap | Problem | wdiff Can Solve? |
-|---|---|---|
-| **Cross-architecture** | Assumes same architecture | **YES** — wdiff's RoPE parity + cross-format = cross-arch ready |
-| **Causal interpretation** | Correlational only (cosine similarity) | **PARTIAL** — wdiff's causal module implemented (unvalidated) |
-| **Natural language interpretation** | Only behavioral vectors, no text | **NO** — DIT does this |
-| **Trigger detection** | Only monitors, doesn't find triggers | **PARTIAL** — wdiff's lens + taxonomy can help |
-
-### **3. DIT Limitations (ICLR 2026 §6) — Explicit Future Work**
-
-| Future Work | Problem | wdiff Can Solve? |
-|---|---|---|
-| **Scaling up DIT** | Need diverse weight diffs + questions | **YES** — wdiff generates diverse, labeled weight diffs (taxonomy + RMT) |
-| **Better architectures** | Need lossless access to model internals | **YES** — wdiff's streaming + taxonomy provides structured access |
-| **Extended reasoning** | RL-based training for hard introspection | **NO** — requires RL training |
-
-### **4. AlphaEdit+ / BetaEdit (ACL/IJCAI 2026) — Editing Gaps**
-
-| Future Work | Problem | wdiff Can Solve? |
-|---|---|---|
-| **Cross-term control** | High-dimensional optimization for cross-term interactions | **PARTIAL** — wdiff's OT module could help align edit directions |
-| **Natural corpora** | Synthetic conflict patterns | **YES** — wdiff provides real weight diffs from real models |
-| **Efficient cross-term control** | High-dimensional optimization too costly | **PARTIAL** — wdiff's OT + compressed sensing could approximate |
-
-### **5. Weight Patching (arXiv Apr 2026) — Source-Level Localization**
-
-| Future Work | Problem | wdiff Can Solve? |
-|---|---|---|
-| **Cross-architecture** | Only same-architecture pairs | **YES** — wdiff's RoPE parity + cross-format |
-| **Diagnostic repair** | Which components failed to acquire specialization | **YES** — wdiff's taxonomy + inspect identifies dead/outlier neurons |
-| **Targeted repair** | Preserve/repair/reweight components | **PARTIAL** — wdiff's LoRA + OT merging could help |
-
-### **6. Transcoder Adapters (arXiv Feb 2026) — Reasoning Model Diffing**
-
-| Future Work | Problem | wdiff Can Solve? |
-|---|---|---|
-| **Non-MLP parameters** | Attention, embeddings unexplained | **YES** — wdiff diffs ALL parameters (attention, embeddings, MLP) |
-| **Broader fine-tuning** | Pre-training stages, human-assistant post-training | **YES** — wdiff works on any fine-tuning type |
-| **Cross-layer representations** | Matryoshka-style objectives | **PARTIAL** — wdiff's multi-layer taxonomy |
-
-### **7. ASPD (arXiv Sep 2026) — Joint Activation-Parameter Decomposition**
-
-| Future Work | Problem | wdiff Can Solve? |
-|---|---|---|
-| **Parameter Diffing** | "Identifying what changed in mechanisms of fine-tuned vs base" | **YES** — This IS wdiff's core capability! |
-| **Joint activation-parameter diffing** | Combine activation diffing + parameter decomposition | **YES** — wdiff's lens + taxonomy bridges both |
-
-### **8. Weight Patching (arXiv Apr 2026) — Source-Level Localization**
-
-| Future Work | Problem | wdiff Can Solve? |
-|---|---|---|
-| **Cross-architecture** | Only same-architecture | **YES** — wdiff's cross-format |
-| **Diagnostic repair** | Which components failed | **YES** — wdiff's taxonomy + inspect identifies dead/outlier neurons |
-| **Targeted repair** | Preserve/repair/reweight | **PARTIAL** — wdiff's LoRA + OT merging could help |
-
-### **8. Delta-Crosscoder / Cross-Architecture Crosscoders**
-
-| Future Work | Problem | wdiff Can Solve? |
-|---|---|---|
-| **Cross-architecture stability** | DFCs inconsistent across seeds | **YES** — wdiff's deterministic streaming + RMT |
-| **Mirror features** | Base vs finetune confusion | **YES** — wdiff's taxonomy distinguishes mechanisms |
-| **Provenance** | Explicit training vs data artifacts | **PARTIAL** — wdiff's taxonomy + RMT |
-
-### **9. Transcoder Adapters (Feb 2026)**
-
-| Future Work | Problem | wdiff Can Solve? |
-|---|---|---|
-| **Non-MLP parameters** | Attention, embeddings unexplained | **YES** — wdiff diffs ALL parameters |
-| **Broader fine-tuning** | Pre-training, human-assistant, emergent misalignment | **YES** — wdiff works on any fine-tuning type |
-| **Cross-layer representations** | Matryoshka-style objectives | **PARTIAL** — wdiff's multi-layer taxonomy |
-
-### **10. ASPD (arXiv Sep 2026) — Explicit Future Work**
-
-> **"Parameter Diffing (identifying what changed in the mechanisms of the fine-tuned compared to the base model) by jointly decomposing activation diffing and parameter decomposition. We leave this direction for future work."**
-
-**→ THIS IS EXACTLY WHAT wdiff DOES.**
-
-### **11. Weight Patching (arXiv Apr 2026)**
-
-> **"Developing such diagnostic and targeted repair mechanisms is a promising direction for future work."**
+Several exploratory modules exist in `src/wdiff/engine/` with unit tests, but are **not** integrated into CLI workflows and are **not** validated as empirical findings in the benchmark suite:
+- `optimal_transport.py`: Hungarian/Sinkhorn neuron alignment, Wasserstein barycenter merging, and Gromov-Wasserstein heterogeneous alignment.
+- `information.py`: Histogram KL divergence and causal mediation stubs.
+- `geometry.py`, `topology.py`, `changepoint.py`, `compressed_sensing.py`: Riemannian FIP paths, persistent homology (`ripser`/`persim`), PELT/CUSUM checkpoint change points, and compressed-sensing sketches.
+- Additional `rmt.py` helpers (`analyze_small_singulars`, `dyson_brownian_motion_checkpoints`, `sequential_signal_rank`): Standalone analytical helpers not wired into the default 6-category taxonomy.
 
 ---
 
-## 🎯 WHAT wdiff CAN SOLVE — The "First" Opportunities
+## 3. Capability Boundaries — What `wdiff` Does vs. Does Not Solve
 
-### **✅ STRONG MATCHES (wdiff directly solves these)**
-
-| Gap | Paper(s) | wdiff's Solution | "First" Potential |
-|---|---|---|---|
-| **Parameter Diffing with joint activation-parameter grounding** | ASPD (Sep 2026) | **YES** — wdiff's lens + taxonomy + RMT = joint grounding | **YES — First streaming parameter diffing with joint grounding** |
-| **Cross-architecture parameter diffing** | Weight Patching, Cross-Arch Crosscoders, Weight Patching | **YES** — RoPE parity + cross-format + streaming | **YES — First streaming cross-arch parameter diffing** |
-| **Real diverse weight diffs for DIT training** | DIT (ICLR 2026) | **YES** — wdiff generates 5 mechanism types × 11 models × RMT labels | **YES — First diverse, labeled weight diff dataset** |
-| **Cross-architecture parameter diffing with streaming** | Weight Patching, Cross-Arch Crosscoders | **YES** — Streaming + RoPE parity | **YES — First streaming cross-arch parameter diffing** |
-| **Deterministic cross-architecture parameter diffing** | Cross-Arch Crosscoders (inconsistent across seeds) | **YES** — Deterministic streaming + RMT | **YES — First deterministic cross-arch parameter diffing** |
-| **Parameter diffing for narrow fine-tuning** | Delta-Crosscoder | **YES** — Streaming + RMT works at any scale | **YES — First streaming narrow fine-tuning diffing** |
-| **Source-level diagnostic repair** | Weight Patching | **YES** — Inspect + taxonomy identifies dead/outlier neurons | **YES — First streaming diagnostic repair tool** |
-| **Non-MLP parameter diffing** | Transcoder Adapters (attention/embeddings unexplained) | **YES** — wdiff diffs ALL parameters | **YES — First full-parameter streaming diffing** |
-
----
-
-## 🎯 WHAT wdiff CANNOT SOLVE (Yet)
-
-| Gap | Paper(s) | Why Not |
+| Capability / Research Question | Related Literature | `wdiff` Status & Exact Scope |
 |---|---|---|
-| **Natural language interpretation of weight diffs** | DIT, Simple Baselines | Requires training LLM adapter (DIT) or LLM calls (Simple Baselines) |
-| **Trigger inversion** | DIT (§6.2) | Requires search/RL — wdiff is static analysis |
-| **Behavioral monitoring at inference** | WeightWatch | Requires inference-time activation monitoring |
-| **Backdoor/unlearning detection at inference** | WeightWatch | Requires inference-time monitoring |
-| **RL-based introspection reasoning** | DIT (§6.3) | Requires RL training |
-| **Causal guarantees** | MNEME, Weight Patching | wdiff's causal module unvalidated |
+| **CPU-only memory-bounded checkpoint diffing** | MergeKit, `deltaw`, WeightWatcher | **YES** — `mmap`-backed synchronous pair streaming across SafeTensors and GGUF with full parameter coverage (attention, MLP, embeddings, norms) |
+| **Cross-format SafeTensors ↔ GGUF alignment** | Weight Patching, Cross-Arch Crosscoders | **PARTIAL (same topology)** — Exact RoPE deinterleaving + naming canonicalization align HF and GGUF of the same topology; does not compare arbitrary differing architectures (aside from unvalidated Gromov-Wasserstein helpers) |
+| **Heteroscedastic & heavy-tailed rank testing** | Winkler et al. (2014), Bandeira & van Handel (2016) | **YES (under zero-mean symmetric independence)** — Default `sign_flip` single-step max-SV test preserves row/col/block scale heterogeneity; assumes independent zero-mean symmetric noise |
+| **Subspace rotation vs. magnitude drift** | Watch the Weights (ICLR 2026) | **YES (top-$k$ left subspaces)** — $\mathrm{Gr}(k,m)$ principal angles and Uhlmann fidelity separate gain scaling from subspace rotation |
+| **Inference-free lexical inspection** | DIT (ICLR 2026) | **PARTIAL** — Static $W_U u_1$ highlights token associations without GPU inference, but lacks activation context, depends on tokenizer availability, and carries $\pm u_1$ sign ambiguity |
+| **Natural-language diff explanations & trigger inversion** | DIT (ICLR 2026) | **NO** — Static weight inspection does not synthesize natural-language behavioral descriptions or invert prompt triggers |
+| **Causal circuit & downstream behavioral guarantees** | ROME/MEMIT, Arditi et al. (2024) | **NO** — Static weight descriptors cannot establish causal necessity/sufficiency or replace downstream behavioral evaluation |
+| **4-bit quantization readiness scoring** | Dettmers et al. (2022) | **LIMITED** — `wdiff inspect` fixed count threshold (`>3` layers with outlier score `>15.0`) saturates universally (`POOR`, 65.1%–83.2% flagged layers) on Q4\_K\_M checkpoints; needs FP16 control calibration |
 
 ---
 
-## 🎯 YOUR "FIRST" STRATEGY — What to Claim
+## 4. Accurate Positioning Summary
 
-### **You CAN be first at:**
+Rather than claiming generic priority over all weight-space analysis or claiming provenance proof, **`wdiff` is accurately positioned as an integrated, memory-conscious CPU-oriented structural checkpoint-auditing workflow** combining:
 
-| Claim | Evidence |
-|---|---|
-| **First streaming weight-space forensics with RMT-grounded statistics** | No other tool streams + RMT p-values + FDR |
-| **First cross-architecture parameter diffing with streaming** | No other tool streams + RoPE parity + cross-format |
-| **First deterministic cross-architecture parameter diffing** | Cross-coders are probabilistic; wdiff is deterministic |
-| **First 7-badge mechanistic taxonomy for weight diffs** | No other tool has Surgical Rank-1, Small-SV Signal, etc. |
-| **First static logit lens with zero inference** | WeightWatch needs inference; DIT needs training |
-| **First diverse, RMT-labeled weight diff dataset** | 5 mechanisms × 11 models × RMT labels = unique resource |
-| **First streaming parameter diffing with joint activation-parameter grounding** | ASPD explicitly leaves this for future work |
-
----
-
-## 🎯 RECOMMENDED PAPER POSITIONING
-
-**Don't claim:** "First weight-space forensics tool" (WeightWatch exists)
-
-**DO claim:** "First **streaming**, **RMT-grounded**, **cross-architecture** weight-space forensics tool with **mechanistic taxonomy** and **static semantic decoding**"
-
-**Your unique combination:** Streaming + RMT p-values/FDR + Cross-format RoPE parity + 7-badge taxonomy + Static logit lens = **no other tool has all 5**
-
----
-
-## 🎯 IMMEDIATE ACTION — Update Paper Claims
-
-In your paper, change:
-- ❌ "First weight-space forensics tool"
-- ✅ "First **streaming**, **RMT-grounded**, **cross-architecture** weight-space forensics tool with **mechanistic taxonomy** and **static semantic decoding**"
-
-**Add a "Related Work" table row showing your unique combination:**
-
-| Feature | WeightWatch | DIT | CrossCoder | **wdiff** |
-|---|---|---|---|---|
-| Streaming | ❌ | ❌ | ❌ | ✅ |
-| RMT p-values/FDR | ❌ | ❌ | ❌ | ✅ |
-| Cross-architecture | ❌ | ❌ | ✅ (probabilistic) | ✅ (deterministic) |
-| Mechanistic taxonomy | ❌ | ❌ | ❌ | ✅ (7 badges) |
-| Static semantic decoding | ❌ (needs inference) | ✅ (needs training) | ❌ | ✅ (zero inference) |
-| Full parameter coverage | ❌ (MLP only) | ✅ | ✅ | ✅ |
-
----
-
-**This is your defensible "first" — the unique combination of 5 capabilities that no other tool has.**
+| Capability | Watch the Weights | DIT | Sparse CrossCoders | MergeKit | `deltaw` | **`wdiff`** |
+|---|---|---|---|---|---|---|
+| Synchronous CPU `mmap` streaming | ❌ | ❌ | ❌ | Lazy only | ✅ | ✅ |
+| Randomization RMT rank test | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ (`sign_flip`, $K=50$) |
+| Cross-format RoPE parity (HF ↔ GGUF) | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ (shared topology) |
+| Structural heuristic taxonomy | ❌ | ❌ | ❌ | ❌ | Heuristic | ✅ (6 structural labels) |
+| Static lexical unembedding (`W_U u_1`) | Behavioral | Trained NL adapter | Activation SAE | ❌ | ❌ | ✅ (zero inference) |
+| Cross-domain matrix descriptors | ❌ | ❌ | ❌ | KL only | ❌ | ✅ (`--cross-domain`) |

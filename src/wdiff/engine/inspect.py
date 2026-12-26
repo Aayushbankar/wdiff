@@ -128,7 +128,14 @@ def _compute_outlier_score(w: np.ndarray) -> float:
 
 
 def _compute_quantization_readiness(outlier_risk_layer_count: int) -> str:
-    """Assess quantization readiness based on outlier risk layer count."""
+    """Heuristic count-based readiness label from Dettmers outlier scores.
+
+    Note: Uses uncalibrated fixed count thresholds (0, <=3, >3 layers exceeding
+    outlier_score > 15.0). On already-quantized 4-bit (Q4_K_M) checkpoints, block
+    discretization alters MAD dispersion and empirically triggers ``POOR`` across
+    all 12 tested Q4_K_M models (65.1%--83.2% flagged layers), so this heuristic
+    lacks discriminative calibration on Q4_K_M checkpoints.
+    """
     if outlier_risk_layer_count == 0:
         return "EXCELLENT (Safe for Q4_K_M)"
     elif outlier_risk_layer_count <= 3:

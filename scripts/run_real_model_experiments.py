@@ -2,12 +2,11 @@
 """Real-model weight differencing & cross-domain validation suite.
 
 Evaluates:
-1. Same-base Qwen2.5-1.5B Triplet (all 338 matched tensors shallow + full 196 2-D
-   Frobenius alignment / delta correlation + 12 depth-stratified deep RMT layers):
-   - Base: Qwen2.5-1.5B-Instruct (Q4_K_M)
-   - Abliteration: Qwen2.5-1.5B-Uncensored-Abliterated (Q4_K_M)
-   - Distillation: DeepSeek-R1-Distill-Qwen-1.5B (Q4_K_M)
-2. Reproduced Surgical Rank-1 Abliteration Pair (LFM3-1.7B):
+1. Qwen2.5-1.5B-Instruct (Q4_K_M, 338 tensors) vs:
+   - Same-lineage Qwen2.5-1.5B-Uncensored-Abliterated (Q4_K_M, 338 tensors)
+   - Unmatched-lineage DeepSeek-R1-Distill-Qwen-1.5B (Q4_K_M, 339 tensors;
+     distilled from Qwen/Qwen2.5-Math-1.5B with explicit output.weight)
+2. Same-lineage LFM3-1.7B Pair (Q4_K_M, 287 tensors):
    - Base: LFM3-1.7B (Q4_K_M)
    - Uncensored: LFM3-1.7B-Uncensored-AD (Q4_K_M)
 """
@@ -26,11 +25,11 @@ from pathlib import Path
 import numpy as np
 
 from wdiff.engine.cross_domain import (
-    cut_distance,
     delta_matrix_correlation,
     frobenius_alignment,
     magnitude_normalized_delta,
     per_neuron_displacement,
+    row_col_l1_discrepancy,
     uncertainty_threshold,
 )
 from wdiff.engine.metrics import compute_all_metrics
@@ -38,7 +37,7 @@ from wdiff.engine.spectral import compute_spectral_bundle, compute_subspace_geom
 from wdiff.engine.taxonomy import classify_weight_delta
 from wdiff.readers import align_tensor_names, get_reader
 
-OUT_PATH = Path("FINAL_AUDIT/repro_logs/real_cross_domain_results.json")
+DEFAULT_OUT_PATH = Path("FINAL_REVISION/EXPERIMENTS/corrected_results/real_cross_domain_corrected.json")
 
 QWEN_BASE = "/mnt/legion/models/Qwen2.5-1.5B-Instruct-Q4_K_M.gguf"
 QWEN_ABL = (
@@ -157,6 +156,9 @@ def analyze_pair(
                         "stable_rank": float(spectral.stable_rank),
                         "effective_rank": float(spectral.effective_rank),
                         "primary_direction_energy": float(spectral.primary_direction_energy),
+                        "retained_k_energy_ratio": float(spectral.retained_k_energy_ratio)
+                        if spectral.retained_k_energy_ratio is not None
+                        else None,
                         "signal_energy_ratio": float(spectral.signal_energy_ratio),
                         "rmt_noise_std": float(spectral.rmt_noise_std)
                         if spectral.rmt_noise_std is not None
@@ -174,6 +176,7 @@ def analyze_pair(
                         else None,
                         "uhlmann_fidelity": float(subspace.uhlmann_fidelity) if subspace else None,
                         "mag_norm_mean": float(mag_norm.mean_normalized_delta),
+                        "mag_norm_median": float(mag_norm.median_normalized_delta),
                         "mag_norm_sparsity_gt10pct": float(mag_norm.sparsity_normalized),
                         "neuron_disp_row_mean": float(disp_rows.mean_displacement),
                         "neuron_disp_row_std": float(disp_rows.std_displacement),
@@ -294,9 +297,11 @@ def analyze_triplet_alignment(
                     corr_spearman = delta_matrix_correlation(d_abl, d_dist, method="spearman")
                 entry["spearman_corr"] = float(corr_spearman)
                 n_perms = 10 if max(info.shape) <= 1536 else 0
-                cd = cut_distance(d_abl, d_dist, n_permutations=n_perms, random_state=42)
-                entry["cut_distance"] = float(cd.cut_distance)
-                entry["cut_p_value"] = cd.p_value
+                disc = row_col_l1_discrepancy(
+                    d_abl, d_dist, n_permutations=n_perms, random_state=42
+                )
+                entry["row_col_l1_discrepancy"] = float(disc.max_l1_discrepancy)
+                entry["discrepancy_p_value"] = disc.p_value
 
             per_layer.append(entry)
             del w_base, w_abl, w_dist, d_abl, d_dist
@@ -324,9 +329,9 @@ def analyze_triplet_alignment(
         r_dist.close()
 
 
-def _run_or_load_stage(stage_name: str, fn) -> dict:
-    stage_path = OUT_PATH.parent / f"stage_{stage_name}.json"
-    if stage_path.exists():
+def _run_or_load_stage(out_path: Path, stage_name: str, fn, use_cache: bool = True) -> dict:
+    stage_path = out_path.parent / f"stage_{stage_name}.json"
+    if use_cache and stage_path.exists():
         print(f"  [cache] Loaded {stage_path}", flush=True)
         return json.loads(stage_path.read_text(encoding="utf-8"))
     res = fn()
@@ -343,12 +348,26 @@ def main() -> None:
         default="all",
         help="Run a single cached stage or all stages.",
     )
+    parser.add_argument(
+        "--out",
+        type=Path,
+        default=DEFAULT_OUT_PATH,
+        help="Destination JSON path for aggregated results.",
+    )
+    parser.add_argument(
+        "--no-cache",
+        action="store_true",
+        help="Force recomputation instead of loading stage_*.json cache.",
+    )
     args = parser.parse_args()
+    out_path: Path = args.out
+    use_cache = not args.no_cache
 
     t_start = time.perf_counter()
     print("=== Real-Model Weight Diff & Cross-Domain Suite ===", flush=True)
 
     sha256 = _run_or_load_stage(
+        out_path,
         "sha256",
         lambda: {
             "qwen_base": sha256_file(QWEN_BASE),
@@ -357,6 +376,7 @@ def main() -> None:
             "lfm3_base": sha256_file(LFM3_BASE),
             "lfm3_uncensored": sha256_file(LFM3_UNC),
         },
+        use_cache=use_cache,
     )
 
     res_qwen_abl = None
@@ -365,31 +385,39 @@ def main() -> None:
     res_triplet = None
 
     if args.stage in ("all", "qwen_ablation", "merge"):
-        print("\n[1/4] Analyzing Qwen2.5-1.5B -> Abliterated...", flush=True)
+        print("\n[1/4] Analyzing Qwen2.5-1.5B-Instruct -> Abliterated...", flush=True)
         res_qwen_abl = _run_or_load_stage(
+            out_path,
             "qwen_ablation",
             lambda: analyze_pair("qwen_ablation", QWEN_BASE, QWEN_ABL, QWEN_DEEP_LAYERS),
+            use_cache=use_cache,
         )
 
     if args.stage in ("all", "qwen_distillation", "merge"):
-        print("\n[2/4] Analyzing Qwen2.5-1.5B -> R1-Distill...", flush=True)
+        print("\n[2/4] Analyzing Qwen2.5-1.5B-Instruct -> R1-Distill (cross-checkpoint)...", flush=True)
         res_qwen_dist = _run_or_load_stage(
+            out_path,
             "qwen_distillation",
             lambda: analyze_pair("qwen_distill", QWEN_BASE, QWEN_R1, QWEN_DEEP_LAYERS),
+            use_cache=use_cache,
         )
 
     if args.stage in ("all", "lfm3_ablation", "merge"):
         print("\n[3/4] Analyzing LFM3-1.7B -> Uncensored-AD...", flush=True)
         res_lfm3 = _run_or_load_stage(
+            out_path,
             "lfm3_ablation",
             lambda: analyze_pair("lfm3_ablation", LFM3_BASE, LFM3_UNC, LFM3_DEEP_LAYERS),
+            use_cache=use_cache,
         )
 
     if args.stage in ("all", "triplet", "merge"):
-        print("\n[4/4] Computing Qwen2.5 Triplet Frobenius Alignment & DDM Correlation...", flush=True)
+        print("\n[4/4] Computing Qwen Cross-Checkpoint Frobenius Alignment & DDM Corr...", flush=True)
         res_triplet = _run_or_load_stage(
+            out_path,
             "qwen_triplet_alignment",
             lambda: analyze_triplet_alignment(QWEN_BASE, QWEN_ABL, QWEN_R1, QWEN_DEEP_LAYERS),
+            use_cache=use_cache,
         )
 
     if args.stage not in ("all", "merge"):
@@ -400,6 +428,11 @@ def main() -> None:
     payload = {
         "total_wall_s": round(time.perf_counter() - t_start, 2),
         "peak_ram_mb": peak_mb,
+        "comparison_metadata": {
+            "qwen_ablation": "Same-lineage base Qwen2.5-1.5B-Instruct (338 matched tensors, Q4_K_M)",
+            "qwen_distillation": "Unmatched-lineage comparison: Qwen2.5-1.5B-Instruct (338 tensors) vs DeepSeek-R1-Distill-Qwen-1.5B (339 tensors; distilled from Qwen/Qwen2.5-Math-1.5B with explicit output.weight)",
+            "lfm3_ablation": "Same-lineage base LFM3-1.7B -> LFM3-1.7B-Uncensored-AD (287 matched tensors, Q4_K_M)",
+        },
         "sha256": sha256,
         "qwen_ablation": res_qwen_abl,
         "qwen_distillation": res_qwen_dist,
@@ -407,9 +440,9 @@ def main() -> None:
         "qwen_triplet_alignment": res_triplet,
     }
 
-    OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUT_PATH.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-    print(f"\nDone in {payload['total_wall_s']}s (peak RSS {peak_mb} MB) -> {OUT_PATH}", flush=True)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    print(f"\nDone in {payload['total_wall_s']}s (peak RSS {peak_mb} MB) -> {out_path}", flush=True)
 
 
 if __name__ == "__main__":

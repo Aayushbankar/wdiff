@@ -76,3 +76,30 @@ def test_taxonomy_precedence_and_boundaries():
     m_r1 = compute_all_metrics(W_base, W_base - delta_r1)
     s_r1 = compute_spectral_bundle(delta_r1, k=16, frobenius_norm=float(np.linalg.norm(delta_r1)))
     assert classify_weight_delta(delta_r1, m_r1, s_r1).badge == TaxonomyBadge.RANK1_ABLATION
+
+
+def test_sign_flip_rejects_heteroscedastic_noise_unlike_entry_permutation():
+    """Sign-flip randomization preserves row/col scale heterogeneity that breaks entry permutation."""
+    rng = np.random.default_rng(42)
+    m, n = 64, 128
+    row_scales = np.exp(rng.normal(0.0, 1.0, size=(m, 1))).astype(np.float32)
+    col_scales = np.exp(rng.normal(0.0, 1.0, size=(1, n))).astype(np.float32)
+
+    fp_perm = 0
+    fp_sf = 0
+    for trial in range(6):
+        z = rng.laplace(0.0, 0.01, size=(m, n)).astype(np.float32)
+        het = row_scales * z * col_scales
+        res_perm = rmt_signal_rank_permutation(
+            het, n_permutations=50, alpha=0.05, random_state=trial, null_method="entry_permutation"
+        )
+        res_sf = rmt_signal_rank_permutation(
+            het, n_permutations=50, alpha=0.05, random_state=trial, null_method="sign_flip"
+        )
+        if res_perm.signal_rank > 0:
+            fp_perm += 1
+        if res_sf.signal_rank > 0:
+            fp_sf += 1
+
+    assert fp_perm == 6
+    assert fp_sf <= 1

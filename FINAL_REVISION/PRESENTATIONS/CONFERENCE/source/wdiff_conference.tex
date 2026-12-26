@@ -1,0 +1,359 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{DejaVu Sans Mono}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage[most]{tcolorbox}
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{}
+
+% Exact Attention-Is-All-You-Need / paper.tex Editorial Palette
+\definecolor{paperInk}{HTML}{0F172A}
+\definecolor{paperSlate}{HTML}{334155}
+\definecolor{paperMuted}{HTML}{64748B}
+\definecolor{paperRule}{HTML}{CBD5E1}
+\definecolor{paperBorder}{HTML}{94A3B8}
+\definecolor{skyBg}{HTML}{F0F7FF}
+\definecolor{skyAccent}{HTML}{1D4ED8}
+\definecolor{mintBg}{HTML}{F0FDF4}
+\definecolor{mintAccent}{HTML}{0F766E}
+\definecolor{slateBg}{HTML}{F8FAFC}
+\definecolor{coralAccent}{HTML}{DC2626}
+\definecolor{coralBg}{HTML}{FEF2F2}
+
+\graphicspath{
+  {../paper/figures/}
+  {../../../FINAL_REVISION/PRESENTATIONS/CONFERENCE/source/assets/}
+}
+
+\newcommand{\slidehead}[3]{%
+  \vspace{-0.22cm}
+  {\tiny\sffamily\bfseries\color{paperMuted} WEIGHTDIFF (\texttt{wdiff}) \quad|\quad #1 \hfill #3 / 12}\par\vspace{3pt}
+  {\fontsize{16}{19}\selectfont\bfseries\color{paperInk} #2}\par\vspace{4pt}
+  {\color{paperRule}\hrule height 0.6pt}\vspace{7pt}
+}
+
+\newtcolorbox{ecard}[2][skyAccent]{
+  enhanced,
+  colback=slateBg,
+  colframe=paperBorder,
+  borderline west={2.4pt}{0pt}{#1},
+  boxrule=0.45pt,
+  arc=2.5pt,
+  left=7pt, right=7pt, top=5pt, bottom=5pt,
+  before skip=2pt, after skip=4pt,
+  fontupper=\footnotesize\sffamily\color{paperSlate},
+  title={\scriptsize\sffamily\bfseries\color{#1} #2},
+  colbacktitle=slateBg,
+  attach title to upper={\par\vspace{2pt}}
+}
+
+\newtcolorbox{tbox}[1]{
+  enhanced,
+  colback=mintBg,
+  colframe=mintAccent!45!white,
+  borderline west={2.4pt}{0pt}{mintAccent},
+  boxrule=0.45pt,
+  arc=2.5pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+  before skip=2pt, after skip=4pt,
+  fontupper=\footnotesize\sffamily\color{paperInk},
+  title={\scriptsize\sffamily\bfseries\color{mintAccent} #1},
+  colbacktitle=mintBg,
+  attach title to upper={\par\vspace{2pt}}
+}
+
+\begin{document}
+
+% --- SLIDE 1: EDITORIAL TITLE ---
+\begin{frame}[plain]
+  \vspace{0.65cm}
+  {\color{skyAccent}\rule{\textwidth}{1.6pt}}\par\vspace{0.45cm}
+  {\fontsize{10}{12}\selectfont\sffamily\bfseries\color{skyAccent} RESEARCH PAPER PRESENTATION \quad$\cdot$\quad \texttt{weight-diff 0.4.0} (\texttt{main})}\par\vspace{0.30cm}
+  {\fontsize{28}{34}\selectfont\bfseries\color{paperInk} \texttt{git diff} for Large Language Models}\par\vspace{0.25cm}
+  {\fontsize{14}{18}\selectfont\color{paperSlate} WeightDiff (\texttt{wdiff}): A CPU-Oriented Weight-Space Auditing Workflow for Inspecting LLM Fine-Tunes}\par\vspace{0.55cm}
+  {\color{paperRule}\hrule height 0.6pt}\par\vspace{0.45cm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.50\textwidth}
+      {\normalsize\bfseries\color{paperInk} Aayush Bankar}\par\vspace{2pt}
+      {\small\sffamily\color{paperMuted} Independent Researcher $\cdot$ \texttt{github.com/Aayushbankar/wdiff}}\par
+      {\small\sffamily\color{paperMuted} December 27, 2026}
+    \column{0.48\textwidth}
+      \begin{ecard}[mintAccent]{VERIFIED ARTIFACTS}
+        \textbf{1.366 $\to$ 0.000} RoPE \quad$\cdot$\quad \textbf{40/40 $\to$ 0--1/40} FPs\par\vspace{1pt}
+        \textbf{290 \texttt{pytest}} tests passing \quad$\cdot$\quad \textbf{MIT License}
+      \end{ecard}
+  \end{columns}
+\end{frame}
+
+% --- SLIDE 2: THE PROBLEM ---
+\begin{frame}[plain]
+  \slidehead{01 PROBLEM}{Aggregate Norms Hide Structure: Same Distance ($\Delta F = 0.08$), Different Worlds}{2}
+  \centering
+  \includegraphics[width=0.90\textwidth,height=0.56\textheight,keepaspectratio]{slide2_same_norm_three_worlds.png}\par\vspace{6pt}
+  \begin{tbox}{WHY RAW NORMS AND BENCHMARKS ARE INSUFFICIENT}
+    Black-box benchmarks miss silent parameter edits, while Frobenius distance ($\|\Delta W\|_F / \|W_A\|_F$) collapses rank-1 spikes, compact subspaces, and diffuse noise into an identical scalar.
+  \end{tbox}
+\end{frame}
+
+% --- SLIDE 3: PRIOR WORK ---
+\begin{frame}[plain]
+  \slidehead{02 RELATED WORK}{WeightDiff Unifies Static Cross-Format Auditing Without GPU Inference}{3}
+  \vspace{4pt}
+  \centering
+  \renewcommand{\arraystretch}{1.45}
+  {\small\sffamily
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \textbf{Tool / Paper} & \textbf{Mode} & \textbf{RoPE Parity} & \textbf{RMT Null} & \textbf{Geometry / Descriptors} \\
+    \midrule
+    \textbf{WeightWatch} (ICLR 2026) & Activation hooks & Same-arch & No & Leading $\Delta W$ cosine \\
+    \textbf{DIT} (ICLR 2026) & Trained LoRA adapter & Same-arch & No & NL diff narration \\
+    \textbf{MergeKit} (EMNLP 2024) & Out-of-core merge & No & No & SLERP / TIES / DARE \\
+    \textbf{\texttt{deltaw}} & Tensor VCS & No & No & Optional leading SVD \\
+    \textbf{WeightWatcher} (JMLR 2021) & Single-model scan & No & Power-law ESD & Layer quality only \\
+    \midrule
+    {\color{skyAccent}\textbf{WeightDiff (\texttt{wdiff}, MIT)}} & {\color{skyAccent}\textbf{Sync \texttt{mmap} CPU}} & {\color{mintAccent}\textbf{Exact $\mathcal{P}_{\mathrm{RoPE}}^{-1}$}} & {\color{mintAccent}\textbf{\texttt{sign\_flip} ($K=50$)}} & {\color{skyAccent}\textbf{Grassmann + 6 cross-domain}} \\
+    \bottomrule
+  \end{tabular}}}
+  \vspace{10pt}
+  \begin{ecard}[skyAccent]{RESEARCH POSITIONING}
+    Rather than inventing isolated mathematical primitives, \texttt{wdiff} integrates cross-format alignment, randomization RMT, subspace geometry, and cross-domain matrix operators into one reproducible CPU workflow.
+  \end{ecard}
+\end{frame}
+
+% --- SLIDE 4: ARCHITECTURE & ROPE COORDINATE DIAGRAM ---
+\begin{frame}[plain]
+  \slidehead{03 ARCHITECTURE \& COORDINATE PARITY}{Synchronous \texttt{mmap} Streaming \& Exact RoPE Coordinate Alignment}{4}
+  \vspace{2pt}
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    node distance=0.45cm,
+    pbox/.style={draw=paperBorder, rounded corners=3pt, align=center, font=\scriptsize\sffamily, minimum height=1.05cm, inner sep=6pt, line width=0.7pt},
+    arr/.style={-{Stealth[length=2.2mm]}, line width=0.9pt, draw=paperSlate}
+  ]
+    \node[pbox, fill=slateBg, text width=2.4cm] (r) {\textbf{1.\ Readers}\\SafeTensors / GGUF\\(\texttt{mmap}, 0-copy)};
+    \node[pbox, fill=skyBg, draw=skyAccent, text width=3.4cm, right=0.45cm of r] (rope) {\textbf{2.\ RoPE Parity ($\mathcal{P}_{\mathrm{RoPE}}^{-1}$)}\\GGUF: $[-x_1,x_0,-x_3,x_2,\dots]$\\$\downarrow$ swap $(1,2)$\\HF: $[-x_{d_h/2:},\, x_{:d_h/2}]$};
+    \node[pbox, fill=white, draw=paperInk, text width=2.3cm, right=0.45cm of rope] (buf) {\textbf{3.\ Pair Buffer}\\$\Delta W = W_A - W_B$\\(1 pair in flight)};
+    \node[pbox, fill=mintBg, draw=mintAccent, text width=2.9cm, right=0.45cm of buf] (spec) {\textbf{4.\ Spectral + RMT}\\Full $E_1$, $r_s$, $r_{\mathrm{eff}}$\\24-step Lanczos \texttt{sign\_flip}};
+    \node[pbox, fill=slateBg, text width=2.3cm, right=0.45cm of spec] (out) {\textbf{5.\ Outputs}\\Taxonomy + Geometry\\CLI / JSON / HTML};
+    \draw[arr] (r) -- (rope);
+    \draw[arr] (rope) -- (buf);
+    \draw[arr] (buf) -- (spec);
+    \draw[arr] (spec) -- (out);
+  \end{tikzpicture}}
+  \vspace{8pt}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+      \begin{ecard}[coralAccent]{UNALIGNED vs.\ EXACT $\mathcal{P}_{\mathrm{RoPE}}^{-1}$ PARITY}
+        {\large\bfseries 1.366 $\to$ 0.000} relative $\Delta F$ on identical float32 \texttt{attn\_q} ($\cos: 0.067 \to 1.000$; \texttt{attn\_k}: $1.370 \to 0.000$).
+      \end{ecard}
+    \column{0.49\textwidth}
+      \begin{ecard}[mintAccent]{BOUNDED CPU MEMORY FOOTPRINT}
+        {\large\bfseries 168.47 MB} peak Python heap (\textbf{474.22 MB} process RSS) on \texttt{SmolLM2 blk.15} ($960\times 2560$, $13.69\text{s}$).
+      \end{ecard}
+  \end{columns}
+\end{frame}
+
+% --- SLIDE 5: THE CONTRADICTION ---
+\begin{frame}[plain]
+  \slidehead{04 STATISTICAL CONTRADICTION}{Textbook Noise Detectors Failed 40/40 Times on Real Weight Noise}{5}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.65\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.68\textheight,keepaspectratio]{slide5_rmt_contradiction.png}
+    \column{0.32\textwidth}
+      \vspace{8pt}
+      \begin{ecard}[coralAccent]{1.\ HEAVY TAILS BREAK MP}
+        Closed-form Mar\v{c}enko--Pastur assumes Gaussian noise; fires \textbf{40/40} false alarms on Laplace noise.
+      \end{ecard}
+      \vspace{6pt}
+      \begin{ecard}[coralAccent]{2.\ UNEVEN SCALES BREAK SHUFFLING}
+        Entry-wise permutation destroys row/column variance profiles $\to$ \textbf{40/40} FPs and \textbf{66--67 fake ranks} on \texttt{LFM3 attn\_q}.
+      \end{ecard}
+  \end{columns}
+\end{frame}
+
+% --- SLIDE 6: THE SIGN-FLIP SOLUTION (BALANCED TOP CURVES + BOTTOM CARDS) ---
+\begin{frame}[plain]
+  \slidehead{05 CORE METHODOLOGICAL FIX}{Flip Signs, Not Positions: Spectral Bulk, BBP Transition \& 0--1/40 FPs}{6}
+  \centering
+  \includegraphics[width=0.98\textwidth,height=0.44\textheight,keepaspectratio]{fig2_rmt_bbp.pdf}\par\vspace{4pt}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.49\textwidth}
+      \begin{ecard}[skyAccent]{SINGLE-STEP MAX-SV \texttt{sign\_flip} ($K=50$)}
+        $p_i = (1 + \#\{k : s_{1,k}^{\mathrm{null}} \ge s_i^{\mathrm{obs}}\}) / (1 + K)$ \quad ($p_{\min} = 1/51$)\par\vspace{2pt}
+        Preserves row/col scale; cuts heteroscedastic FPs from \textbf{40/40 $\to$ 0--1/40}.
+      \end{ecard}
+    \column{0.49\textwidth}
+      \begin{ecard}[mintAccent]{CPU LANCZOS ACCELERATION}
+        \textbf{20/20} exact Rank-4+Laplace recovery. Solving only $s_1^{\mathrm{null}}$ via 24-step Lanczos runs $1536\times 8960$ in \textbf{19.13s} (vs.\ 302.2s full SVD).
+      \end{ecard}
+  \end{columns}
+\end{frame}
+
+% --- SLIDE 7: MODERNIZED TAXONOMY DECISION FLOWCHART & CONTROLLED VALIDATION ---
+\begin{frame}[plain]
+  \slidehead{06 TAXONOMY FLOWCHART \& CONTROLLED VALIDATION}{Short-Circuit Structural Classification Achieves 97.2\% Controlled Recovery}{7}
+  \centering
+  \resizebox{0.97\textwidth}{!}{%
+  \begin{tikzpicture}[
+    dec/.style={draw=paperBorder, rounded corners=4pt, fill=white, align=center, font=\scriptsize\sffamily, inner sep=4.5pt, minimum height=0.78cm, line width=0.75pt},
+    leaf/.style={draw=paperBorder, rounded corners=4pt, align=center, font=\scriptsize\sffamily\bfseries, inner sep=4.5pt, minimum height=0.68cm, line width=0.75pt},
+    arr/.style={-{Stealth[length=2.1mm]}, line width=0.85pt, draw=paperSlate},
+    yesarr/.style={-{Stealth[length=2.1mm]}, line width=0.85pt, draw=mintAccent}
+  ]
+    \node[dec, fill=slateBg, text width=1.95cm] (in) {\textbf{Input $\Delta W$}\\$\Delta F$, sparsity};
+    \node[dec, right=0.45cm of in, text width=2.05cm] (r1) {\textbf{[1] Unchanged?}\\$\Delta F < 10^{-6}$};
+    \node[dec, right=0.45cm of r1, text width=1.95cm] (r2) {\textbf{[2] Sparse?}\\Zeros $\ge 35\%$};
+    \node[dec, right=0.45cm of r2, text width=1.80cm] (d1) {\textbf{[3] 1-D Vector?}\\$\mathrm{ndim} = 1$};
+    \node[dec, fill=skyBg, draw=skyAccent, line width=1.0pt, right=0.45cm of d1, text width=2.95cm] (rmt) {\textbf{[4] Lanczos \texttt{sign\_flip} RMT}\\$K=50,\; \alpha=0.05 \;\to\; r_{\mathrm{sig}}, r_s$};
+    %
+    \node[leaf, fill=slateBg, below=0.42cm of r1, text width=1.95cm] (b1) {No Significant\\Change};
+    \node[leaf, fill=slateBg, below=0.42cm of r2, text width=1.90cm] (b2) {Sparse Delta\\Pattern};
+    \node[leaf, fill=slateBg, below=0.42cm of d1, text width=1.80cm] (b0) {No Signal\\(1-D excl.)};
+    \node[leaf, fill=skyBg, draw=skyAccent, below=1.45cm of rmt, xshift=0.35cm, text width=2.20cm] (b6) {Distributed\\$r_{\mathrm{sig}}>64$ or $r_s>40$};
+    \node[leaf, fill=skyBg, draw=skyAccent, left=0.24cm of b6, text width=2.25cm] (b5) {Low-Rank\\$2{\le}r_{\mathrm{sig}}{\le}64,\; r_s{\le}40$};
+    \node[leaf, fill=slateBg, left=0.24cm of b5, text width=1.75cm] (b4) {No Signal\\$r_{\mathrm{sig}}=0$};
+    \node[leaf, fill=mintBg, draw=mintAccent, line width=1.0pt, left=0.24cm of b4, text width=1.85cm] (b3) {Rank-1-Dom.\\$r_{\mathrm{sig}}=1$};
+    %
+    \draw[arr] (in) -- (r1);
+    \draw[arr] (r1) -- node[above, font=\tiny\bfseries, text=paperSlate] {No} (r2);
+    \draw[arr] (r2) -- node[above, font=\tiny\bfseries, text=paperSlate] {No} (d1);
+    \draw[arr] (d1) -- node[above, font=\tiny\bfseries, text=paperSlate] {No} (rmt);
+    \draw[yesarr] (r1) -- node[right, font=\tiny\bfseries, text=mintAccent] {Yes} (b1);
+    \draw[yesarr] (r2) -- node[right, font=\tiny\bfseries, text=mintAccent] {Yes} (b2);
+    \draw[yesarr] (d1) -- node[right, font=\tiny\bfseries, text=mintAccent] {Yes} (b0);
+    \draw[arr] (rmt.south) -- ++(0,-1.14) -| (b3.north);
+    \draw[arr] (rmt.south) -- ++(0,-1.14) -| (b4.north);
+    \draw[arr] (rmt.south) -- ++(0,-1.14) -| (b5.north);
+    \draw[arr] (rmt.south) -- ++(0,-1.14) -| (b6.north);
+  \end{tikzpicture}}
+  \vspace{2pt}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+      \begin{ecard}[skyAccent]{FULL-MATRIX METRICS}
+        $E_1 = \sigma_1^2 / \|\Delta W\|_F^2$ (full norm, never top-16); separates $r_s$ vs.\ Shannon $r_{\mathrm{eff}}$.
+      \end{ecard}
+    \column{0.49\textwidth}
+      \begin{ecard}[mintAccent]{SMOLM2-360M RECOVERY (NO PROVENANCE PROOF)}
+        \textbf{29/30} (5-class, 96.7\%), \textbf{35/36} (6-class, 97.2\%), \textbf{1.0 Recall@3/6/12} triage.
+      \end{ecard}
+  \end{columns}
+\end{frame}
+
+% --- SLIDE 8: NOVELTY — GEOMETRY & CROSS-DOMAIN SCHEMATIC ---
+\begin{frame}[plain]
+  \slidehead{07 NOVELTY: GEOMETRY \& CROSS-DOMAIN OPERATORS}{Subspace Angles \& Structural Bioinformatics Localize What Norms Miss}{8}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.52\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.68\textheight,keepaspectratio]{slide8_dolphin_hermes.png}
+    \column{0.45\textwidth}
+      \vspace{2pt}
+      \resizebox{\textwidth}{!}{%
+      \begin{tikzpicture}[
+        box/.style={draw=paperBorder, rounded corners=3pt, align=left, font=\scriptsize\sffamily, inner sep=5pt, line width=0.6pt, text width=5.6cm},
+      ]
+        \node[box, fill=skyBg, draw=skyAccent] (g) {\textbf{1.\ Grassmannian \& Uhlmann:} Principal angles isolate \texttt{Dolphin3.0} ($74.8^\circ$) vs.\ \texttt{Hermes-3} ($27.0^\circ$) at identical $\Delta F \approx 0.14$.};
+        \node[box, fill=mintBg, draw=mintAccent, below=0.20cm of g] (m) {\textbf{2.\ MELO Relative Change:} $|\Delta W_{ij}|/(|W_{ij}|+\varepsilon)$; median $0.016\text{--}0.097$ avoids $1356\times$ mean blowup.};
+        \node[box, fill=slateBg, below=0.20cm of m] (r) {\textbf{3.\ ResiRuler Neuron $L_2$:} $\|\Delta W_{i,:}\|_2$ localizes edits (ablation $0.07\text{--}0.21$ vs.\ R1 $3.78\text{--}4.03$).};
+        \node[box, fill=slateBg, below=0.20cm of r] (o) {\textbf{4--6.\ PDBFlex / MAD / $L_1$ / Lens:} Cosine alignment, MAD $3\sigma$ gate, row/col $L_1$ discrepancy ($76\text{--}668$), chunked $W_U u_1$ ($<70$ MB).};
+      \end{tikzpicture}}
+  \end{columns}
+\end{frame}
+
+% --- SLIDE 9: REAL MODELS I — SAME-BASE ABLATION ---
+\begin{frame}[plain]
+  \slidehead{08 REAL MODELS I: SAME-BASE ABLATION}{Same-Base Abliteration Concentrates in \texttt{ffn\_down} (Rank-1-Dominant)}{9}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.64\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.68\textheight,keepaspectratio]{slide9_same_base_ablation.png}
+    \column{0.33\textwidth}
+      \vspace{6pt}
+      \begin{ecard}[mintAccent]{LFM3 \& QWEN ABLITERATED}
+        \textbf{8/10} sampled \texttt{LFM3} ($E_1=22.4\text{--}50.4\%$) and \textbf{5/5} \texttt{Qwen} \texttt{ffn\_down} layers ($E_1=10.2\text{--}55.5\%$) trigger \textit{Rank-1-Dominant}.
+      \end{ecard}
+      \vspace{6pt}
+      \begin{ecard}[skyAccent]{ATTENTION FALSE RANKS CLEARED}
+        Under \texttt{sign\_flip}, \texttt{attn\_q} drops cleanly to $r_{\mathrm{sig}}=0$ --- removing 33--111 false ranks from \texttt{entry\_permutation}.
+      \end{ecard}
+  \end{columns}
+\end{frame}
+
+% --- SLIDE 10: REAL MODELS II — CROSS-CHECKPOINT CONTRAST ---
+\begin{frame}[plain]
+  \slidehead{09 REAL MODELS II: CROSS-CHECKPOINT CONTRAST}{\texttt{Qwen2.5-1.5B-Instruct} (338) vs.\ \texttt{R1-Distill} (339): Unmatched Lineage}{10}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.61\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.68\textheight,keepaspectratio]{slide10_r1_cosine.png}
+    \column{0.36\textwidth}
+      \vspace{6pt}
+      \begin{ecard}[skyAccent]{CROSS-CHECKPOINT LINEAGE}
+        \texttt{R1-Distill} descends from \texttt{Qwen2.5-Math-1.5B} (+1 \texttt{output.weight}), yielding \textbf{8/10 Distributed} ($\Delta F = 1.1045$).
+      \end{ecard}
+      \vspace{6pt}
+      \begin{ecard}[mintAccent]{LOW FLATTENED ALIGNMENT}
+        All \textbf{196/196} shared \texttt{blk.*} layers stay in \texttt{low\_alignment} (mean $\cos=0.0180$, $\max=0.0664$) --- distinct flattened directions, not proven subspace orthogonality.
+      \end{ecard}
+  \end{columns}
+\end{frame}
+
+% --- SLIDE 11: EXPLICIT BOUNDARIES ---
+\begin{frame}[plain]
+  \slidehead{10 METHODOLOGICAL BOUNDARIES}{Five Explicit Limits Surfaced by Our Integrity Audit}{11}
+  \vspace{2pt}
+  {\small\sffamily
+  \begin{ecard}[coralAccent]{1.\ 4-BIT \texttt{Q4\_K\_M} CONFOUNDING \& 2.\ \texttt{12/12 POOR} READINESS SATURATION}
+    All real diffs lack full-precision FP16 controls; \texttt{inspect} flagged \textbf{12/12} Q4\_K\_M checkpoints \texttt{POOR} (65.1\%--83.2\% outlier layers), exposing saturation on 4-bit weights.
+  \end{ecard}
+  \vspace{3pt}
+  \begin{ecard}[coralAccent]{3.\ BEHAVIORAL PROBE EXCLUDED (256-TOKEN TRUNCATION)}
+    An exploratory 8+4 prompt test cut off \texttt{R1-Distill} reasoning mid-thought on 3/4 controls ($n=2, r=0.0$, \texttt{null} PPL) and lacked \texttt{lfm3} support; behavioral safety claims are removed.
+  \end{ecard}
+  \vspace{3pt}
+  \begin{ecard}[skyAccent]{4.\ CONFIGURABLE HEURISTICS \& 5.\ CPU DEEP SWEEP COST ($>$900s)}
+    Thresholds (35\% sparsity, $r_s \le 40$, $25^\circ$ drift) await sensitivity sweeps; single layers run in 19.1s, while 339-layer deep sweeps exceed 900s on CPU.
+  \end{ecard}}
+\end{frame}
+
+% --- SLIDE 12: CONCLUSION ---
+\begin{frame}[plain]
+  \slidehead{11 CONCLUSION}{WeightDiff: \texttt{git diff} for LLMs --- Built for CPU, Verified Honestly}{12}
+  \vspace{4pt}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.32\textwidth}
+      \begin{tbox}{1.\ ALIGN FIRST}
+        {\Large\bfseries 1.366 $\to$ 0.000}\par\vspace{4pt}
+        Exact RoPE deinterleaving and \texttt{mmap} 1-pair streaming prevent phantom layout errors.
+      \end{tbox}
+    \column{0.32\textwidth}
+      \begin{tbox}{2.\ FLIP SIGNS, NOT SEATS}
+        {\Large\bfseries 40/40 $\to$ 0--1/40}\par\vspace{4pt}
+        Single-step \texttt{sign\_flip} ($K=50$) preserves row/col scale and runs in 19.1s via Lanczos.
+      \end{tbox}
+    \column{0.32\textwidth}
+      \begin{tbox}{3.\ AUDIT HONESTLY}
+        {\Large\bfseries 290 Tests Pass}\par\vspace{4pt}
+        Unites geometry \& cross-domain ops while bounding provenance \& quantization limits.
+      \end{tbox}
+  \end{columns}
+  \vspace{12pt}
+  \begin{ecard}[skyAccent]{NEXT STEPS \& REPRODUCIBILITY}
+    \textbf{Roadmap:} Matched-base FP16/BF16 pairs $\cdot$ Threshold sensitivity analysis $\cdot$ Un-truncated behavioral evals\par\vspace{2pt}
+    \textbf{Code \& Logs:} \texttt{github.com/Aayushbankar/wdiff} \quad|\quad \texttt{main} (\texttt{weight-diff 0.4.0}) \quad|\quad \texttt{REPRODUCE.md}
+  \end{ecard}
+\end{frame}
+
+\end{document}

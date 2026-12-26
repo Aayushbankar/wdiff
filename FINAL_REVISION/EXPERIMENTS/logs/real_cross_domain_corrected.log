@@ -1,0 +1,75 @@
+=== Real-Model Weight Diff & Cross-Domain Suite ===
+
+[1/4] Analyzing Qwen2.5-1.5B-Instruct -> Abliterated...
+  [qwen_ablation] blk.0.attn_q.weight: ΔF=0.0874, sig_rank=0, r_s=90.6, E1=0.011, badge=No Detected Signal (Selected Null) (4.3s)
+  [qwen_ablation] blk.0.ffn_down.weight: ΔF=0.0345, sig_rank=1, r_s=1.8, E1=0.555, badge=Rank-1-Dominant Update (20.8s)
+  [qwen_ablation] blk.14.attn_k.weight: ΔF=0.0896, sig_rank=0, r_s=38.6, E1=0.026, badge=No Detected Signal (Selected Null) (0.3s)
+  [qwen_ablation] blk.14.attn_q.weight: ΔF=0.0942, sig_rank=0, r_s=148.4, E1=0.007, badge=No Detected Signal (Selected Null) (3.9s)
+  [qwen_ablation] blk.14.ffn_down.weight: ΔF=0.0838, sig_rank=1, r_s=7.4, E1=0.136, badge=Rank-1-Dominant Update (21.3s)
+  [qwen_ablation] blk.14.ffn_gate.weight: ΔF=0.0744, sig_rank=0, r_s=504.4, E1=0.002, badge=No Detected Signal (Selected Null) (19.8s)
+  [qwen_ablation] blk.21.ffn_down.weight: ΔF=0.0802, sig_rank=1, r_s=9.8, E1=0.102, badge=Rank-1-Dominant Update (22.5s)
+  [qwen_ablation] blk.27.attn_q.weight: ΔF=0.1053, sig_rank=0, r_s=206.5, E1=0.005, badge=No Detected Signal (Selected Null) (4.0s)
+  [qwen_ablation] blk.27.ffn_down.weight: ΔF=0.0368, sig_rank=1, r_s=1.9, E1=0.521, badge=Rank-1-Dominant Update (21.3s)
+  [qwen_ablation] blk.7.ffn_down.weight: ΔF=0.0806, sig_rank=1, r_s=9.1, E1=0.110, badge=Rank-1-Dominant Update (21.4s)
+
+[2/4] Analyzing Qwen2.5-1.5B-Instruct -> R1-Distill (cross-checkpoint)...
+  [qwen_distill] blk.0.attn_q.weight: ΔF=1.4065, sig_rank=9, r_s=10.1, E1=0.099, badge=Low-Rank-Dominant Update (4.7s)
+  [qwen_distill] blk.0.ffn_down.weight: ΔF=1.5940, sig_rank=15, r_s=303.2, E1=0.003, badge=Distributed Spectral Update (17.1s)
+  [qwen_distill] blk.14.attn_k.weight: ΔF=1.2567, sig_rank=5, r_s=57.7, E1=0.017, badge=Distributed Spectral Update (0.3s)
+  [qwen_distill] blk.14.attn_q.weight: ΔF=1.3832, sig_rank=39, r_s=123.2, E1=0.008, badge=Distributed Spectral Update (4.3s)
+  [qwen_distill] blk.14.ffn_down.weight: ΔF=1.5181, sig_rank=2, r_s=182.7, E1=0.005, badge=Distributed Spectral Update (16.7s)
+  [qwen_distill] blk.14.ffn_gate.weight: ΔF=1.5107, sig_rank=58, r_s=167.3, E1=0.006, badge=Distributed Spectral Update (15.0s)
+  [qwen_distill] blk.21.ffn_down.weight: ΔF=1.5165, sig_rank=7, r_s=409.9, E1=0.002, badge=Distributed Spectral Update (17.7s)
+  [qwen_distill] blk.27.attn_q.weight: ΔF=1.5237, sig_rank=38, r_s=123.7, E1=0.008, badge=Distributed Spectral Update (4.5s)
+  [qwen_distill] blk.27.ffn_down.weight: ΔF=1.6549, sig_rank=2, r_s=154.4, E1=0.006, badge=Distributed Spectral Update (17.1s)
+  [qwen_distill] blk.7.ffn_down.weight: ΔF=1.5142, sig_rank=1, r_s=362.3, E1=0.003, badge=Rank-1-Dominant Update (17.3s)
+
+[3/4] Analyzing LFM3-1.7B -> Uncensored-AD...
+  [lfm3_ablation] blk.0.ffn_down.weight: ΔF=0.0415, sig_rank=1, r_s=133.5, E1=0.007, badge=Rank-1-Dominant Update (21.9s)
+  [lfm3_ablation] blk.11.ffn_down.weight: ΔF=0.0962, sig_rank=1, r_s=3.0, E1=0.329, badge=Rank-1-Dominant Update (21.7s)
+  [lfm3_ablation] blk.12.attn_q.weight: ΔF=0.0813, sig_rank=0, r_s=250.9, E1=0.004, badge=No Detected Signal (Selected Null) (8.7s)
+  [lfm3_ablation] blk.12.ffn_down.weight: ΔF=0.1062, sig_rank=1, r_s=4.0, E1=0.247, badge=Rank-1-Dominant Update (21.8s)
+  [lfm3_ablation] blk.13.ffn_down.weight: ΔF=0.1077, sig_rank=1, r_s=4.4, E1=0.228, badge=Rank-1-Dominant Update (21.8s)
+  [lfm3_ablation] blk.14.ffn_down.weight: ΔF=0.0941, sig_rank=1, r_s=3.6, E1=0.277, badge=Rank-1-Dominant Update (23.1s)
+  [lfm3_ablation] blk.15.ffn_down.weight: ΔF=0.1044, sig_rank=1, r_s=4.5, E1=0.224, badge=Rank-1-Dominant Update (21.7s)
+  [lfm3_ablation] blk.2.attn_q.weight: ΔF=0.0853, sig_rank=0, r_s=349.4, E1=0.003, badge=No Detected Signal (Selected Null) (8.2s)
+  [lfm3_ablation] blk.23.ffn_down.weight: ΔF=0.0616, sig_rank=1, r_s=2.0, E1=0.504, badge=Rank-1-Dominant Update (21.8s)
+  [lfm3_ablation] blk.6.ffn_down.weight: ΔF=0.0799, sig_rank=1, r_s=138.6, E1=0.007, badge=Rank-1-Dominant Update (21.6s)
+=== Real-Model Weight Diff & Cross-Domain Suite ===
+  [cache] Loaded FINAL_REVISION/EXPERIMENTS/corrected_results/stage_sha256.json
+
+[3/4] Analyzing LFM3-1.7B -> Uncensored-AD...
+  [lfm3_ablation] blk.0.ffn_down.weight: ΔF=0.0415, sig_rank=1, r_s=133.5, E1=0.007, badge=Rank-1-Dominant Update (31.6s)
+  [lfm3_ablation] blk.11.ffn_down.weight: ΔF=0.0962, sig_rank=1, r_s=3.0, E1=0.329, badge=Rank-1-Dominant Update (34.5s)
+  [lfm3_ablation] blk.12.attn_q.weight: ΔF=0.0813, sig_rank=0, r_s=250.9, E1=0.004, badge=No Detected Signal (Selected Null) (11.6s)
+  [lfm3_ablation] blk.12.ffn_down.weight: ΔF=0.1062, sig_rank=1, r_s=4.0, E1=0.247, badge=Rank-1-Dominant Update (33.3s)
+  [lfm3_ablation] blk.13.ffn_down.weight: ΔF=0.1077, sig_rank=1, r_s=4.4, E1=0.228, badge=Rank-1-Dominant Update (38.7s)
+  [lfm3_ablation] blk.14.ffn_down.weight: ΔF=0.0941, sig_rank=1, r_s=3.6, E1=0.277, badge=Rank-1-Dominant Update (48.8s)
+  [lfm3_ablation] blk.15.ffn_down.weight: ΔF=0.1044, sig_rank=1, r_s=4.5, E1=0.224, badge=Rank-1-Dominant Update (34.9s)
+  [lfm3_ablation] blk.2.attn_q.weight: ΔF=0.0853, sig_rank=0, r_s=349.4, E1=0.003, badge=No Detected Signal (Selected Null) (9.8s)
+  [lfm3_ablation] blk.23.ffn_down.weight: ΔF=0.0616, sig_rank=1, r_s=2.0, E1=0.504, badge=Rank-1-Dominant Update (29.1s)
+  [lfm3_ablation] blk.6.ffn_down.weight: ΔF=0.0799, sig_rank=1, r_s=138.6, E1=0.007, badge=Rank-1-Dominant Update (31.4s)
+
+Stage 'lfm3_ablation' complete in 564.82s
+=== Real-Model Weight Diff & Cross-Domain Suite ===
+  [cache] Loaded FINAL_REVISION/EXPERIMENTS/corrected_results/stage_sha256.json
+
+[4/4] Computing Qwen Cross-Checkpoint Frobenius Alignment & DDM Corr...
+
+Stage 'triplet' complete in 175.58s
+=== Real-Model Weight Diff & Cross-Domain Suite ===
+  [cache] Loaded FINAL_REVISION/EXPERIMENTS/corrected_results/stage_sha256.json
+
+[1/4] Analyzing Qwen2.5-1.5B-Instruct -> Abliterated...
+  [cache] Loaded FINAL_REVISION/EXPERIMENTS/corrected_results/stage_qwen_ablation.json
+
+[2/4] Analyzing Qwen2.5-1.5B-Instruct -> R1-Distill (cross-checkpoint)...
+  [cache] Loaded FINAL_REVISION/EXPERIMENTS/corrected_results/stage_qwen_distillation.json
+
+[3/4] Analyzing LFM3-1.7B -> Uncensored-AD...
+  [cache] Loaded FINAL_REVISION/EXPERIMENTS/corrected_results/stage_lfm3_ablation.json
+
+[4/4] Computing Qwen Cross-Checkpoint Frobenius Alignment & DDM Corr...
+  [cache] Loaded FINAL_REVISION/EXPERIMENTS/corrected_results/stage_qwen_triplet_alignment.json
+
+Done in 0.01s (peak RSS 137.46 MB) -> FINAL_REVISION/EXPERIMENTS/corrected_results/real_cross_domain_corrected.json

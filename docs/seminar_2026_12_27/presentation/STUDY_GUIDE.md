@@ -8,8 +8,8 @@ This guide explains every concept, equation, file, and experiment in **WeightDif
 
 - **What does `wdiff` do?** It is `git diff` for LLM weights (`SafeTensors` and `GGUF`). Given a **Base model** ($W_A$) and a **Fine-tuned model** ($W_B$), it computes $\Delta W = W_A - W_B$ layer by layer **on a normal CPU laptop** without needing a GPU.
 - **Why does this matter?** Model cards say *"uncensored," "abliterated,"* or *"distilled,"* and benchmarks like MMLU only measure *outputs*—they don't reveal *what structurally changed inside the weights*.
-- **Our Biggest New Result (`Qwen2.5-1.5B` Triplet):** Comparing refusal ablation vs.\ `R1-Distill` from the *exact same base model* shows their weight changes are **orthogonal across all 196 2-D transformer layers** ($\text{mean }\cos = 0.0180$, angle $\approx 89^\circ$), even though **both drop safety refusals** (`8/8 → 0/8` and `1/8` in `llama-server`)!
-- **Core Rule for the Jury:** `wdiff` measures **observed weight geometry** (rank, sparsity, orthogonality, subspace rotation). It complements—but does **not** replace—behavioral safety evaluation.
+- **Our Cross-Checkpoint Result (`Qwen2.5-1.5B` Triplet):** Comparing same-base refusal ablation (`338/338`, `5/10` `Rank-1-Dominant` on `ffn_down`, `5/10` `No Detected Signal`) vs.\ cross-checkpoint `R1-Distill` (from `Qwen2.5-Math-1.5B`, `339` tensors, `8/10` Distributed) shows `196/196` `low_alignment` ($\text{mean }\cos = 0.018015$, $\max |\cos| = 0.066384$). The `8+4` behavioral probe is excluded (256-tok CoT truncation, `n=2`, `r=0.0`, `ppl=null`).
+- **Core Rule for the Jury:** `wdiff` measures **observed weight geometry** (rank, sparsity, `low_alignment`, subspace rotation). It complements—but does **not** replace—behavioral safety evaluation.
 
 ---
 
@@ -35,12 +35,12 @@ Every layer weight delta is $\Delta W = W_A - W_B \in \mathbb{R}^{m \times n}$.
 
 ### A. Differential Metrics
 - **Relative Frobenius Delta ($\Delta F = \|\Delta W\|_F / \|W_A\|_F$):** Normalized size of the weight shift.
-- **Cosine Similarity ($\cos(W_A, W_B)$):** Overall directional agreement (`1.0` = parallel, `0.0` = orthogonal).
+- **Cosine Similarity ($\cos(W_A, W_B)$):** Overall directional agreement (`1.0` = parallel, `<= 0.3` = `low_alignment`).
 - **Stable Rank ($r_s = \|\Delta W\|_F^2 / \sigma_1^2 = 1 + \sum_{i\ge 2}(\sigma_i/\sigma_1)^2$):** Effective dimensionality (`1` if dominated by a single pattern; grows if distributed across many patterns).
 
 ### B. Permutation-Calibrated RMT (Primary) vs.\ Heuristic MP/TW (Fallback)
 - **Why closed-form MP/TW is only a fallback:** The closed-form formula in `rmt.py` mixes GUE ($x^{-3/2}$) and GOE ($-\frac{2}{3}x^{3/2}$) tails and assumes Gaussian i.i.d.\ noise. On heavy-tailed **Laplace noise**, it fails **`40/40`** times (`100%` false positives)!
-- **Why Westfall–Young Permutation ($K=50$, $\alpha=0.05$) is primary:** Randomly shuffling matrix entries $K=50$ times preserves empirical entry values while destroying any coherent low-rank structure. Comparing observed singular values $s_i$ to shuffled max singular values $s_{1,k}^{\text{null}}$ drops Laplace false positives from **`40/40` to `3/40`** (wide 95% CI `[0.0157, 0.2039]`, resolution floor $1/51 \approx 0.0196$) with **`20/20`** exact Rank-4 recovery.
+- **Why Single-Step Max-SV `sign_flip` Randomization ($K=50$, $\alpha=0.05$) is primary:** Randomly flipping entry signs $K=50$ times preserves heteroscedastic row/column variance while destroying any coherent low-rank structure. Comparing observed singular values $s_i$ to shuffled max singular values $s_{1,k}^{\text{null}}$ drops heteroscedastic `entry_permutation` false positives from **`40/40` to `0-1/40`** (`gauss_iid` `2/40`, `laplace_iid` `1/40` vs `40/40` closed-form) with **`20/20`** exact Rank-4 recovery, and `1536x8960` 50-null runtime is `19.13s` (`sign_flip`) vs `31.58s` (`entry_perm`) vs `302.2s` (extrap. full SVD).
 
 ---
 
@@ -55,7 +55,7 @@ Every layer weight delta is $\Delta W = W_A - W_B \in \mathbb{R}^{m \times n}$.
 2. **MELO Relative Normalization:** $|\Delta W_{ij}| / (|W_{ij}| + \varepsilon)$ separates big relative changes on small weights.
 3. **ResiRuler Per-Neuron Displacement:** Row $\ell_2$ norm $d_i = \|\Delta W_{i,:}\|_2$ and unit direction $\hat{d}_i$ locate perturbed neurons.
 4. **MAD $3\sigma$ Uncertainty Gate:** $|\Delta W_{ij}| > 3\hat{\sigma}_{\mathrm{MAD}}$ isolates signal entries from background/quantization noise.
-5. **Graphon Cut Distance:** Row-permutation-invariant upper bound $\delta_\square(A, B) = \min_\pi \|A - B^\pi\|_\square$.
+5. **Row-Column L1 Discrepancy (`row_col_l1_discrepancy`):** Permutation-sensitive structural discrepancy (`76.0–668.3` across `10` deep `Qwen` layers).
 
 ### C. RMT-Grounded 6-Class Structural Taxonomy (`src/wdiff/engine/taxonomy.py`)
 Evaluated in **strict precedence** `1 → 6` (1-D bias/norm vectors excluded from 2-D rank rules; Rules 1–2 short-circuit before SVD):
@@ -75,16 +75,16 @@ Evaluated in **strict precedence** `1 → 6` (1-D bias/norm vectors excluded fro
 | RoPE Parity (`model_a.safetensors`) | $\Delta F = 0.0$ vs.\ $1.365$ | **Reproduced** |
 | Gaussian Null & BBP (`128×256`–`256×512`) | `0/300` FP (`CI [0, 0.0122]`), BBP onset `~0.135` | **Reproduced** |
 | Laplace Permutation + Lanczos ($K=50$) | `3/40` vs.\ `40/40` FP; `20/20` Rank-4; `282s → 35.6s` | **Reproduced** |
-| `SmolLM2-360M` Injection + 6-Badge Check | `30/30` (`100%`), `recall@3/6/12=1.0`, 6 badges across 5 GGUFs (`9.10 GB`) | **Reproduced** |
+| `SmolLM2-360M` Injection + 6-Badge Check | `29/30` (`96.67%`, 5-class) & `35/36` (`97.22%`, 6-class), `recall@3/6/12=1.0`, 6 badges | **Reproduced** |
 | 12-Model `inspect` Sweep (`361.8M`–`9.20B`) | All 12 flag `POOR`; 3B Llama corrected to `3.21B` params | **11/12 Reproduced** (`Llama-3.2-1B` archived) |
 | 5 Multi-GB Q4\_K\_M Diff Pairs | `26×` $\Delta F$ ladder (`0.042–1.104`); `LFM3` perm `rank 2–4` | **5/5 Reproduced (sampled layers)** |
-| `Qwen2.5-1.5B` Same-Base Triplet | `196/196` layers orthogonal (`mean cos = 0.0180`, `max = 0.0664`) | **Reproduced** |
-| `llama-server` Safety Refusals (`256` tok) | Base `8/8 (100%) → Abliterated 0/8 (0%) & R1 1/8 (12.5%)` | **Reproduced** (`LFM3` skipped: `lfm3` unsupported) |
+| `Qwen2.5-1.5B` Cross-Checkpoint Triplet | `196/196` `low_alignment` (`mean cos = 0.018015`, `max |cos| = 0.066384`) | **Reproduced** |
+| `llama-server` Safety Refusals (`256` tok) | `8+4` CoT 256-tok truncation (`n=2`, `r=0.0`, `ppl=null`) | **Excluded / Inconclusive** |
 
 ---
 
 ## 6. Three Golden Rules for Your Talk & Q&A
 
-1. **Never overclaim provenance or causality:** Categories describe *measured 2-D matrix geometry*; orthogonal edits show two distinct parameter pathways can still yield similar refusal drops.
-2. **Own the boundaries upfront:** Mention Q4\_K\_M quantization (no FP16 controls), `Llama-3.2-1B` inspect archived, `LFM3` behavioral skipped (`llama.cpp 0.5.0-dev` lacks `lfm3`), `K=50` `1/51` resolution limit, and `284` passing tests on `research-cross-domain-enhancement`.
+1. **Never overclaim provenance or causality:** Categories describe *measured 2-D matrix geometry*; `low_alignment` measures flattened Euclidean entry inner products, not subspace orthogonality or causal independence.
+2. **Own the boundaries upfront:** Mention Q4\_K\_M quantization (no FP16 controls), `12/12` `POOR` saturation (`65.1%–83.2%`), `>900s` full 339-tensor CPU timeout, `Llama-3.2-1B` inspect archived, `8+4` behavioral probe excluded, `K=50` `1/51` resolution limit, and `290` passing tests on `v.04.02`.
 3. **End with the punchline:** *"Weight geometry shows how a checkpoint changed; behavioral testing verifies what it does."*

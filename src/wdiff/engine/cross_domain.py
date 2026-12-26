@@ -16,19 +16,17 @@ This module integrates insights from adjacent research domains into the
      (ResiRuler bioRxiv 2026)
    - Correlation of ΔW matrices across homologous models (PDB Flex DDM)
 
-3. **Mathematics / Spectral Graph Theory**:
-   - Graphon cut distance for label-invariant matrix comparison
-     (arXiv 2510.20954, arXiv 2411.13229 cospectral graphons)
-   - Cospectral weight matrix detection
-   - Weyl's inequality perturbation bounds
-   - Measure-preserving bijections for different neuron orderings
+3. **Matrix Discrepancy Operators**:
+   - Induced max row/column L1 discrepancy: max(||A - B||_inf, ||A - B||_1),
+     with optional random row-permutation search across K draws.
+   - This is an entry-magnitude row/column L1 discrepancy bound (NOT the
+     subset-pair graphon cut distance).
 
-4. **Mathematics / Random Matrix Theory** (already in rmt.py):
-   - Permutation-calibrated signal rank with FWER-controlled p-values
-   - Marchenko-Pastur bulk edge with finite-N correction
+4. **Mathematics / Random Matrix Theory** (implemented in ``rmt.py``):
+   - Randomization-calibrated single-step max-singular-value signal test
+   - Marchenko-Pastur bulk edge heuristic fallback with finite-N correction
 
-All functions are memory-bounded and handle large matrices via chunking
-to respect the 7.6 GiB RAM constraint of the target hardware.
+All functions are memory-bounded and handle large matrices via chunking.
 """
 
 from __future__ import annotations
@@ -41,28 +39,27 @@ _EPS = 1e-12
 
 
 @dataclass(frozen=True, slots=True)
-class CutDistanceResult:
-    """Result of graphon cut distance computation between two matrices.
+class RowColDiscrepancyResult:
+    """Induced max row/column L1 discrepancy between two matrices.
 
-    The cut distance δ□(A, B) = inf_φ ||A - B^φ||_□ measures how different
-    two matrices are up to relabeling of rows/columns (neuron permutations).
-    This is label-invariant, making it suitable for cross-architecture
-    comparison where neuron orderings may differ.
+    Computes max(||A - B||_inf, ||A - B||_1) = max(max_i sum_j |A_ij - B_ij|,
+    max_j sum_i |A_ij - B_ij|), optionally minimized over n_permutations random
+    row permutations of B. Note: this evaluates row/column L1 sums rather than
+    the Frieze-Kannan / Lovasz subset-pair graphon cut norm.
     """
 
-    cut_distance: float
-    """The cut distance value (lower = more similar up to permutation)."""
+    max_l1_discrepancy: float
+    #: Maximum absolute row sum or column sum of (A - B) (or best row-permuted match).
     best_permutation: np.ndarray | None
-    #: The permutation that achieves the cut distance (None if not computed).
+    #: Row permutation achieving max_l1_discrepancy (None if n_permutations == 0).
     p_value: float | None
-    #: Permutation-calibrated p-value for the cut distance (None if
-    #  n_permutations == 0).
+    #: Empirical one-sided p-value against random row permutations (None if n_permutations == 0).
     null_mean: float
-    #: Mean cut distance under the permutation null distribution.
+    #: Mean discrepancy across random row permutations.
     null_std: float
-    #: Standard deviation of cut distance under the null distribution.
+    #: Standard deviation across random row permutations.
     n_permutations: int
-    #: Number of permutations used for calibration.
+    #: Number of random row permutations evaluated.
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,70 +91,75 @@ class PerNeuronDisplacement:
 class MagnitudeNormalizedDelta:
     """Magnitude-normalized weight delta.
 
-    Normalizes each element of ΔW by the magnitude of the reference weight,
-    following the MELO method (Nature Comm 2025) for protein structure
-    comparison: normalized difference = |ΔW_ij| / (|W_ij| + ε).
+    Normalizes each element of ΔW by reference magnitude |W_ij| + ε (inspired by
+    MELO relative comparison). Note that when reference entries |W_ij| are zero
+    or near zero (common in quantized checkpoints), small ε (default 1e-8) can
+    amplify the arithmetic mean; inspect ``median_normalized_delta`` alongside
+    ``mean_normalized_delta``.
     """
 
     normalized_delta: np.ndarray
     #: Element-wise normalized delta: |ΔW_ij| / (|W_ij| + ε).
     mean_normalized_delta: float
-    #: Mean normalized delta across all elements.
+    #: Arithmetic mean normalized delta (sensitive to near-zero W_ij under small ε).
+    median_normalized_delta: float
+    #: Median normalized delta across all elements (robust to near-zero reference tails).
     max_normalized_delta: float
     #: Maximum normalized delta across all elements.
     sparsity_normalized: float
     #: Fraction of elements where normalized delta > threshold (default
-    #  0.1, i.e. 10% relative change).
+    #  0.1, i.e. 10% relative change; engineering heuristic).
     high_change_elements: int
     #: Number of elements where normalized delta exceeds threshold.
 
 
 @dataclass(frozen=True, slots=True)
 class FrobeniusAlignmentResult:
-    """Frobenius inner product alignment between two weight deltas.
+    """Flattened Frobenius cosine alignment between two weight delta matrices.
 
-    Measures the alignment of ΔW directions between two fine-tuning runs,
-    analogous to the Frobenius inner product alignment of change directions
-    in neuroscience brain connectome studies (PMC12320921).
+    Computes <ΔW_A, ΔW_B>_F / (||ΔW_A||_F * ||ΔW_B||_F). This measures alignment
+    of vectorized entries in Euclidean space; it does NOT compute Grassmannian
+    subspace principal angles and does NOT establish causal or mechanistic
+    independence when near zero.
     """
 
     frobenius_inner_product: float
-    #: ⟨ΔW_A, ΔW_B⟩_F = sum(ΔW_A_ij * ΔW_B_ij).
+    #: <ΔW_A, ΔW_B>_F = sum(ΔW_A_ij * ΔW_B_ij).
     cosine_similarity: float
-    #: Normalized alignment: ⟨ΔW_A, ΔW_B⟩_F / (||ΔW_A||_F * ||ΔW_B||_F).
+    #: Normalized flattened cosine similarity in [-1, 1].
     frobenius_norm_a: float
     #: ||ΔW_A||_F.
     frobenius_norm_b: float
     #: ||ΔW_B||_F.
     alignment_quality: str
-    #: "aligned" (>0.7), "weakly_aligned" (0.3-0.7), "orthogonal" (<0.3),
-    #  or "anti_aligned" (<-0.7).
+    #: Heuristic summary: "high_alignment" (>0.7), "moderate_alignment" (0.3-0.7),
+    #  "low_alignment" ([-0.3, 0.3]), "moderate_anti_alignment" (-0.7 to -0.3),
+    #  or "high_anti_alignment" (<-0.7).
 
 
 @dataclass(frozen=True, slots=True)
 class UncertaintyThresholdResult:
-    """Uncertainty-thresholded weight delta classification.
+    """Heuristic MAD dispersion thresholding on weight delta elements.
 
-    Classifies each element of ΔW as "signal" or "noise" based on whether
-    |ΔW_ij| exceeds the uncertainty threshold derived from the noise
-    standard deviation (analogous to protein DDM uncertainty thresholds,
-    IUCrJ 2024).
+    Flags elements where |ΔW_ij| > k_sigma * noise_std (with MAD-scaled noise_std).
+    This is an uncalibrated dispersion heuristic rather than a guaranteed
+    probabilistic interval, especially on heavy-tailed or quantized weights.
     """
 
     uncertainty_threshold: float
-    #: Threshold = noise_std * k_sigma (default k_sigma = 3.0).
+    #: Heuristic cutoff = noise_std * k_sigma.
     signal_mask: np.ndarray
     #: Boolean mask: True where |ΔW_ij| > uncertainty_threshold.
     signal_count: int
-    #: Number of elements classified as signal.
+    #: Number of elements exceeding threshold.
     noise_count: int
-    #: Number of elements classified as noise.
+    #: Remaining elements within threshold.
     signal_fraction: float
     #: signal_count / total_elements.
     noise_std: float
-    #: Estimated noise standard deviation (MAD-based).
+    #: MAD-based dispersion estimate.
     k_sigma: float
-    #: Number of standard deviations used for the threshold.
+    #: Multiplier applied to noise_std (configurable heuristic, default 3.0).
 
 
 def _validate_shapes(a: np.ndarray, b: np.ndarray) -> None:
@@ -184,37 +186,31 @@ def _chunk_rows(n_rows: int, n_cols: int, max_elements: int = 4_000_000) -> int:
 
 
 # ============================================================================
-# 1. Graphon Cut Distance (from Mathematics / Spectral Graph Theory)
+# 1. Induced Max Row/Column L1 Discrepancy
 # ============================================================================
 
 
-def cut_distance(
+def row_col_l1_discrepancy(
     A: np.ndarray,
     B: np.ndarray,
     n_permutations: int = 0,
     random_state: int | None = None,
-) -> CutDistanceResult:
-    """Compute the graphon cut distance between two matrices.
+) -> RowColDiscrepancyResult:
+    """Compute the induced max row/column L1 discrepancy between two matrices.
 
-    The cut distance δ□(A, B) = inf_φ ||A - B^φ||_□ measures how different
-    two matrices are up to relabeling of rows and columns (neuron
-    permutations). This is label-invariant, making it suitable for
-    cross-architecture comparison where neuron orderings may differ.
-
-    The cut norm ||M||_□ = max_{S,T} |sum_{i in S, j in T} M_ij| is
-    approximated by the maximum absolute row/column sum of M, which is
-    a computationally tractable upper bound.
+    Evaluates max(||A - B||_inf, ||A - B||_1) = max(max_i sum_j |A_ij - B_ij|,
+    max_j sum_i |A_ij - B_ij|). When ``n_permutations > 0``, evaluates random row
+    permutations of B (columns fixed) and records the minimum discrepancy achieved.
+    Note: this does NOT compute the subset-pair graphon cut norm max_{S,T} |sum_{S,T} M_ij|.
 
     Parameters:
         A: First matrix (m x n).
         B: Second matrix (m x n), same shape as A.
-        n_permutations: Number of random permutations for null distribution
-            calibration (0 = no calibration, just compute the distance).
+        n_permutations: Number of random row permutations to sample (0 = direct only).
         random_state: Seed for random permutation generation.
 
     Returns:
-        CutDistanceResult with cut distance, optional permutation calibration,
-        and null distribution statistics.
+        RowColDiscrepancyResult with discrepancy and optional row-permutation stats.
     """
     _validate_shapes(A, B)
     A = _validate_2d(A, "A")
@@ -223,20 +219,16 @@ def cut_distance(
 
     rng = np.random.default_rng(random_state)
 
-    # Compute cut norm of A - B directly (identity permutation)
     diff = (A - B).astype(np.float64, copy=False)
-
-    # Approximate cut norm: max absolute row sum / column sum
-    # This is a tractable upper bound on the true cut norm
     row_sums = np.abs(diff).sum(axis=1)
     col_sums = np.abs(diff).sum(axis=0)
-    cut_norm_direct = float(max(np.max(row_sums), np.max(col_sums)))
+    direct_disc = float(max(np.max(row_sums), np.max(col_sums)))
 
     best_permutation = None
     null_distances: list[float] = []
 
     if n_permutations > 0:
-        best_cut = cut_norm_direct
+        best_disc = direct_disc
         best_perm = np.arange(m)
         for _ in range(n_permutations):
             perm = rng.permutation(m)
@@ -244,30 +236,27 @@ def cut_distance(
             diff_perm = (A - B_perm).astype(np.float64, copy=False)
             row_sums_p = np.abs(diff_perm).sum(axis=1)
             col_sums_p = np.abs(diff_perm).sum(axis=0)
-            cut_norm_p = float(max(np.max(row_sums_p), np.max(col_sums_p)))
-            null_distances.append(cut_norm_p)
-            if cut_norm_p < best_cut:
-                best_cut = cut_norm_p
+            disc_p = float(max(np.max(row_sums_p), np.max(col_sums_p)))
+            null_distances.append(disc_p)
+            if disc_p < best_disc:
+                best_disc = disc_p
                 best_perm = perm
 
         best_permutation = best_perm
-        cut_distance_val = best_cut
+        discrepancy_val = best_disc
 
-        # Compute null statistics
         null_arr = np.array(null_distances)
         null_mean = float(np.mean(null_arr))
         null_std = float(np.std(null_arr))
-
-        # Empirical one-sided p-value: probability random row permutations match or beat direct cut norm
-        p_value = float((1.0 + np.sum(null_arr <= cut_norm_direct)) / (1.0 + n_permutations))
+        p_value = float((1.0 + np.sum(null_arr <= direct_disc)) / (1.0 + n_permutations))
     else:
-        cut_distance_val = cut_norm_direct
-        null_mean = float(cut_norm_direct)
+        discrepancy_val = direct_disc
+        null_mean = float(direct_disc)
         null_std = 0.0
         p_value = None
 
-    return CutDistanceResult(
-        cut_distance=cut_distance_val,
+    return RowColDiscrepancyResult(
+        max_l1_discrepancy=discrepancy_val,
         best_permutation=best_permutation,
         p_value=p_value,
         null_mean=null_mean,
@@ -318,6 +307,7 @@ def magnitude_normalized_delta(
     normalized = abs_delta / (abs_ref + epsilon)
 
     mean_norm = float(np.mean(normalized))
+    median_norm = float(np.median(normalized)) if normalized.size > 0 else 0.0
     max_norm = float(np.max(normalized)) if normalized.size > 0 else 0.0
 
     high_change_mask = normalized > sparsity_threshold
@@ -327,6 +317,7 @@ def magnitude_normalized_delta(
     return MagnitudeNormalizedDelta(
         normalized_delta=normalized,
         mean_normalized_delta=mean_norm,
+        median_normalized_delta=median_norm,
         max_normalized_delta=max_norm,
         sparsity_normalized=sparsity_normalized,
         high_change_elements=high_change_elements,
@@ -454,7 +445,7 @@ def frobenius_alignment(
             cosine_similarity=0.0,
             frobenius_norm_a=frob_a,
             frobenius_norm_b=frob_b,
-            alignment_quality="orthogonal",
+            alignment_quality="low_alignment",
         )
 
     cosine_sim = inner_product / (frob_a * frob_b)
@@ -463,15 +454,15 @@ def frobenius_alignment(
     cosine_sim = float(np.clip(cosine_sim, -1.0, 1.0))
 
     if cosine_sim > 0.7:
-        quality = "aligned"
+        quality = "high_alignment"
     elif cosine_sim > 0.3:
-        quality = "weakly_aligned"
+        quality = "moderate_alignment"
     elif cosine_sim < -0.7:
-        quality = "anti_aligned"
+        quality = "high_anti_alignment"
     elif cosine_sim < -0.3:
-        quality = "weakly_anti_aligned"
+        quality = "moderate_anti_alignment"
     else:
-        quality = "orthogonal"
+        quality = "low_alignment"
 
     return FrobeniusAlignmentResult(
         frobenius_inner_product=inner_product,
@@ -492,20 +483,16 @@ def uncertainty_threshold(
     noise_std: float | None = None,
     k_sigma: float = 3.0,
 ) -> UncertaintyThresholdResult:
-    """Classify each element of ΔW as signal or noise using uncertainty
-    thresholding.
+    """Classify ΔW entries via an uncalibrated MAD dispersion heuristic.
 
-    Analogous to protein distance difference matrix (DDM) uncertainty
-    thresholds (IUCrJ 2024): elements where |ΔW_ij| > noise_std * k_sigma
-    are classified as signal; the rest are noise.
+    Flags elements where |ΔW_ij| > noise_std * k_sigma. Note: when ``noise_std``
+    is estimated from MAD on non-Gaussian or quantized deltas, ``k_sigma`` acts
+    as a configurable engineering cutoff rather than an exact significance level.
 
     Parameters:
         delta_W: Weight difference matrix ΔW.
-        noise_std: Estimated noise standard deviation. If None, estimated
-            from MAD of delta_W entries.
-        k_sigma: Number of standard deviations for the threshold
-            (default 3.0, corresponding to ~99.7% confidence for Gaussian
-            noise).
+        noise_std: Dispersion scale. If None, estimated from MAD of entries.
+        k_sigma: Standard-deviation multiplier (configurable heuristic, default 3.0).
 
     Returns:
         UncertaintyThresholdResult with signal mask, counts, and threshold.
@@ -629,11 +616,11 @@ def delta_matrix_correlation(
 class CrossDomainAnalysis:
     """Complete cross-domain analysis of a weight delta matrix.
 
-    Combines all cross-domain analyses into a single result object for
-    easy integration into the `wdiff` pipeline.
+    Combines matrix-level descriptors into a single result object for
+    integration into the ``wdiff`` pipeline.
     """
 
-    cut_distance: CutDistanceResult | None
+    row_col_discrepancy: RowColDiscrepancyResult | None
     magnitude_normalized: MagnitudeNormalizedDelta | None
     per_neuron_rows: PerNeuronDisplacement | None
     per_neuron_cols: PerNeuronDisplacement | None
@@ -656,10 +643,10 @@ def analyze_cross_domain(
         delta_W: Weight difference matrix ΔW (2D).
         reference_W: Optional reference weight matrix W for magnitude
             normalization.
-        compare_W: Optional second weight delta for Frobenius alignment
-            and delta matrix correlation.
-        n_permutations: Number of permutations for cut distance calibration.
-        k_sigma: Number of standard deviations for uncertainty thresholding.
+        compare_W: Optional second weight delta for row/column L1 discrepancy,
+            Frobenius alignment, and delta matrix correlation.
+        n_permutations: Number of random row permutations for row/col L1 discrepancy.
+        k_sigma: Heuristic MAD standard deviation multiplier.
         random_state: Seed for random number generation.
 
     Returns:
@@ -667,13 +654,14 @@ def analyze_cross_domain(
     """
     delta_W = _validate_2d(delta_W, "delta_W")
 
-    # Cut distance (self-comparison for null distribution if n_permutations > 0)
-    cut_dist = cut_distance(
-        delta_W,
-        delta_W,
-        n_permutations=n_permutations,
-        random_state=random_state,
-    )
+    row_col_disc = None
+    if compare_W is not None:
+        row_col_disc = row_col_l1_discrepancy(
+            delta_W,
+            compare_W,
+            n_permutations=n_permutations,
+            random_state=random_state,
+        )
 
     # Magnitude-normalized delta
     mag_norm = None
@@ -684,7 +672,7 @@ def analyze_cross_domain(
     per_neuron_rows = per_neuron_displacement(delta_W, axis=0)
     per_neuron_cols = per_neuron_displacement(delta_W, axis=1)
 
-    # Uncertainty thresholding
+    # Heuristic dispersion thresholding
     uncertainty = uncertainty_threshold(delta_W, k_sigma=k_sigma)
 
     # Frobenius alignment and delta correlation with compare_W
@@ -695,7 +683,7 @@ def analyze_cross_domain(
         delta_corr = delta_matrix_correlation(delta_W, compare_W, method="spearman")
 
     return CrossDomainAnalysis(
-        cut_distance=cut_dist,
+        row_col_discrepancy=row_col_disc,
         magnitude_normalized=mag_norm,
         per_neuron_rows=per_neuron_rows,
         per_neuron_cols=per_neuron_cols,

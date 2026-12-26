@@ -22,12 +22,12 @@ BADGE_COLORS = {
 }
 
 BADGE_LABELS = {
-    "RANK1_ABLATION": "Rank-1 Ablation",
-    "LOW_RANK_ADAPTER": "Low-Rank Adapter",
-    "SPARSE_UPDATE": "Sparse Update",
-    "FULL_RANK_CPT": "Full-Rank CPT",
-    "STOCHASTIC_NOISE": "Stochastic SGD Noise",
-    "UNMODIFIED": "Unmodified",
+    "RANK1_ABLATION": "Rank-1-Dominant Update",
+    "LOW_RANK_ADAPTER": "Low-Rank-Dominant Update",
+    "SPARSE_UPDATE": "Sparse Delta Pattern",
+    "FULL_RANK_CPT": "Distributed Spectral Update",
+    "STOCHASTIC_NOISE": "No Detected Signal (Selected Null)",
+    "UNMODIFIED": "No Significant Change Detected",
 }
 
 
@@ -1134,12 +1134,12 @@ def _generate_diff_html_content(result: DiffResult, title: str | None = None) ->
       </select>
       <select class="filter-select" id="badgeFilter" aria-label="Filter by classification">
         <option value="">All Classifications</option>
-        <option value="RANK1_ABLATION">Rank-1 Ablation</option>
-        <option value="LOW_RANK_ADAPTER">Low-Rank Adapter</option>
-        <option value="SPARSE_UPDATE">Sparse Update</option>
-        <option value="FULL_RANK_CPT">Full-Rank CPT</option>
-        <option value="STOCHASTIC_NOISE">Stochastic SGD Noise</option>
-        <option value="UNMODIFIED">Unmodified</option>
+        <option value="RANK1_ABLATION">Rank-1-Dominant Update</option>
+        <option value="LOW_RANK_ADAPTER">Low-Rank-Dominant Update</option>
+        <option value="SPARSE_UPDATE">Sparse Delta Pattern</option>
+        <option value="FULL_RANK_CPT">Distributed Spectral Update</option>
+        <option value="STOCHASTIC_NOISE">No Detected Signal (Selected Null)</option>
+        <option value="UNMODIFIED">No Significant Change Detected</option>
       </select>
       <select class="filter-select" id="lensFilter" aria-label="Filter by concept lens">
         <option value="">All Concept Lens</option>
@@ -1486,17 +1486,17 @@ function buildVerdict() {{
   const drifted = TABLE_DATA.filter(r => r.max_principal_angle !== null && Number(r.max_principal_angle) > 25.0).length;
 
   if (ablations > 0) {{
-    vHead.textContent = 'Rank-1 Ablation Detected';
+    vHead.textContent = 'Rank-1-Dominant Update Detected';
     vHead.style.color = 'var(--rose)';
-    vDet.textContent = `${{ablations}} layer(s) exhibit targeted rank-1 suppression (e.g. abliteration). Residual subspace alignment broken.`;
+    vDet.textContent = `${{ablations}} layer(s) exhibit rank-1-dominant delta structure under the selected null heuristic.`;
   }} else if (drifted > 0) {{
     vHead.textContent = 'Representation Drift';
     vHead.style.color = 'var(--rose)';
     vDet.textContent = `${{drifted}} layer(s) exhibit principal angle drift θmax > 25°. Latent feature orientation diverges from base.`;
   }} else if (loras > 0) {{
-    vHead.textContent = 'Low-Rank Adapter Applied';
+    vHead.textContent = 'Low-Rank-Dominant Update Detected';
     vHead.style.color = 'var(--cyan)';
-    vDet.textContent = `${{loras}} layers match low-rank adapter signature (rank < 32, signal energy > 70%). Base structure preserved.`;
+    vDet.textContent = `${{loras}} layers match low-rank structural heuristic (2 <= signal rank <= 64, stable rank <= 40).`;
   }} else if (max > 0.1 || minCos < 0.8) {{
     vHead.textContent = 'Significant Parameter Divergence';
     vHead.style.color = 'var(--amber)';
@@ -1859,12 +1859,12 @@ def _generate_inspection_html_content(
       </select>
       <select class="filter-select" id="badgeFilter">
         <option value="">All Classifications</option>
-        <option value="RANK1_ABLATION">Rank-1 Ablation</option>
-        <option value="LOW_RANK_ADAPTER">Low-Rank Adapter</option>
-        <option value="SPARSE_UPDATE">Sparse Update</option>
-        <option value="FULL_RANK_CPT">Full-Rank CPT</option>
-        <option value="STOCHASTIC_NOISE">Stochastic SGD Noise</option>
-        <option value="UNMODIFIED">Unmodified</option>
+        <option value="RANK1_ABLATION">Rank-1-Dominant Update</option>
+        <option value="LOW_RANK_ADAPTER">Low-Rank-Dominant Update</option>
+        <option value="SPARSE_UPDATE">Sparse Delta Pattern</option>
+        <option value="FULL_RANK_CPT">Distributed Spectral Update</option>
+        <option value="STOCHASTIC_NOISE">No Detected Signal (Selected Null)</option>
+        <option value="UNMODIFIED">No Significant Change Detected</option>
       </select>
     </div>
     <div class="table-scroll">

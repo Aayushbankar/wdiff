@@ -700,7 +700,7 @@ class SequentialTestResult:
 
 @dataclass(frozen=True, slots=True)
 class PermutationRMTResult:
-    """Result of empirical permutation-calibrated signal rank test."""
+    """Result of randomization-calibrated single-step max-singular-value RMT test."""
 
     singular_values: np.ndarray
     null_edge_mean: float
@@ -708,11 +708,12 @@ class PermutationRMTResult:
     signal_rank: int
     n_permutations: int
     noise_std: float
+    null_method: str = "sign_flip"
 
 
 def _lanczos_top_singular_value(
     mat: np.ndarray,
-    steps: int = 20,
+    steps: int = 24,
     seed: int = 0,
 ) -> float:
     """Golub-Kahan-Lanczos bidiagonalization for the leading singular value.
@@ -765,18 +766,34 @@ def rmt_signal_rank_permutation(
     n_permutations: int = 50,
     alpha: float = 0.05,
     random_state: int = 42,
+    null_method: str = "sign_flip",
 ) -> PermutationRMTResult:
-    """Empirical permutation-calibrated signal rank (Section 3.9 fallback).
+    """Empirical randomization-calibrated single-step max-singular-value signal test.
 
-    Permutes matrix entries uniformly across the matrix for K null replicates,
-    preserving the exact empirical entry distribution while destroying low-rank
-    structure. Uses the Westfall-Young max-singular-value null distribution
-    s_{1,k}^null to compute exact FWER-adjusted empirical p-values:
+    Constructs K null replicates via ``null_method`` and compares every observed
+    singular value against the null maximum singular value distribution s_{1,k}^null:
         p_i = (1 + #{k : s_{1,k}^null >= s_i}) / (1 + K)
-    and counts leading singular values with p_i <= alpha.
+    returning the count of leading contiguous singular values with p_i <= alpha.
+
+    Notes on procedure and assumptions:
+    - This is a **single-step max-statistic randomization test** (not step-down
+      Westfall-Young residual peeling). Finite replicate count K caps minimum
+      p-value resolution at 1 / (1 + K) (e.g., 1/51 ≈ 0.0196 for K=50).
+    - ``null_method="sign_flip"`` (default): applies independent Rademacher (+/-1)
+      entry sign flips. Assumes independent entries symmetric around zero under
+      H_0, without assuming identical variance across rows, columns, or quantization
+      blocks (preserving row/column heteroscedasticity and heavy tails).
+    - ``null_method="entry_permutation"``: permutes entries uniformly across the
+      entire matrix. Preserves arbitrary skewed/non-zero-mean pooled entry marginals
+      under global exchangeability, but breaks under row/column heteroscedasticity.
     """
     import threading
     from concurrent.futures import ThreadPoolExecutor
+
+    if null_method not in ("sign_flip", "entry_permutation"):
+        raise ValueError(
+            f"Unknown null_method: {null_method}. Use 'sign_flip' or 'entry_permutation'."
+        )
 
     if delta_W.ndim == 1:
         delta_W = delta_W.reshape(-1, 1)
@@ -798,45 +815,87 @@ def rmt_signal_rank_permutation(
         if noise_std == 0.0:
             noise_std = 1e-12
 
-    use_lanczos = min(m, n) > 20
+    lanczos_steps = 24
+    use_lanczos = min(m, n) > lanczos_steps
     seeds = rng.integers(0, 2**31 - 1, size=n_permutations, dtype=np.int64)
     null_max_svals = np.empty(n_permutations, dtype=np.float64)
 
-    if use_lanczos and flat.size >= 50_000 and n_permutations >= 4:
-        # Parallelize across 4 thread-local reusable buffers (shuffle + BLAS both release GIL)
-        tls = threading.local()
+    if null_method == "sign_flip":
+        # Cast to contiguous float32 or preserve float64 for fast IEEE-754 sign-bit XOR
+        if delta_W.dtype == np.float64:
+            base = np.ascontiguousarray(delta_W, dtype=np.float64)
+            base_bits = base.view(np.uint64)
+            bit_dtype = np.uint64
+            sign_shift = np.uint64(63)
+        else:
+            base = np.ascontiguousarray(delta_W, dtype=np.float32)
+            base_bits = base.view(np.uint32)
+            bit_dtype = np.uint32
+            sign_shift = np.uint32(31)
 
-        def _run_rep(idx: int) -> float:
-            buf = getattr(tls, "buf", None)
-            if buf is None:
-                buf = flat.copy()
-                tls.buf = buf
-            rep_rng = np.random.default_rng(int(seeds[idx]))
-            rep_rng.shuffle(buf)
-            return _lanczos_top_singular_value(
-                buf.reshape(m, n), steps=20, seed=int(seeds[idx]) ^ 0x5F3759DF
-            )
-
-        with ThreadPoolExecutor(max_workers=4) as pool:
-            for idx, val in enumerate(pool.map(_run_rep, range(n_permutations))):
-                null_max_svals[idx] = val
-    else:
-        buf = flat.copy()
-        for k in range(n_permutations):
-            rep_rng = np.random.default_rng(int(seeds[k]))
-            rep_rng.shuffle(buf)
-            perm = buf.reshape(m, n)
+        def _eval_signflip(rep_seed: int, buf: np.ndarray) -> float:
+            rep_rng = np.random.default_rng(rep_seed)
+            bits = rep_rng.integers(0, 2, size=base.shape, dtype=bit_dtype) << sign_shift
+            np.bitwise_xor(base_bits, bits, out=buf)
+            mat = buf.view(base.dtype)
             if use_lanczos:
-                null_max_svals[k] = _lanczos_top_singular_value(
-                    perm, steps=20, seed=int(seeds[k]) ^ 0x5F3759DF
+                return _lanczos_top_singular_value(
+                    mat, steps=lanczos_steps, seed=rep_seed ^ 0x5F3759DF
                 )
-            else:
-                null_max_svals[k] = float(np.linalg.svd(perm, compute_uv=False)[0])
+            return float(np.linalg.svd(mat, compute_uv=False)[0])
 
-    # Max-statistic empirical p-value per ordered singular value (controls FWER at alpha)
+        if use_lanczos and flat.size >= 50_000 and n_permutations >= 4:
+            tls = threading.local()
+
+            def _run_rep_sf(idx: int) -> float:
+                buf = getattr(tls, "buf", None)
+                if buf is None:
+                    buf = np.empty_like(base_bits)
+                    tls.buf = buf
+                return _eval_signflip(int(seeds[idx]), buf)
+
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                for idx, val in enumerate(pool.map(_run_rep_sf, range(n_permutations))):
+                    null_max_svals[idx] = val
+        else:
+            buf = np.empty_like(base_bits)
+            for k in range(n_permutations):
+                null_max_svals[k] = _eval_signflip(int(seeds[k]), buf)
+    else:
+        if use_lanczos and flat.size >= 50_000 and n_permutations >= 4:
+            tls = threading.local()
+
+            def _run_rep_perm(idx: int) -> float:
+                buf = getattr(tls, "buf", None)
+                if buf is None:
+                    buf = flat.copy()
+                    tls.buf = buf
+                rep_rng = np.random.default_rng(int(seeds[idx]))
+                rep_rng.shuffle(buf)
+                return _lanczos_top_singular_value(
+                    buf.reshape(m, n), steps=lanczos_steps, seed=int(seeds[idx]) ^ 0x5F3759DF
+                )
+
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                for idx, val in enumerate(pool.map(_run_rep_perm, range(n_permutations))):
+                    null_max_svals[idx] = val
+        else:
+            buf = flat.copy()
+            for k in range(n_permutations):
+                rep_rng = np.random.default_rng(int(seeds[k]))
+                rep_rng.shuffle(buf)
+                perm = buf.reshape(m, n)
+                if use_lanczos:
+                    null_max_svals[k] = _lanczos_top_singular_value(
+                        perm, steps=lanczos_steps, seed=int(seeds[k]) ^ 0x5F3759DF
+                    )
+                else:
+                    null_max_svals[k] = float(np.linalg.svd(perm, compute_uv=False)[0])
+
+    # Single-step max-statistic empirical p-value per ordered singular value
     counts = np.sum(null_max_svals[:, None] >= svals[None, :], axis=0)
     p_values = (1.0 + counts) / (1.0 + n_permutations)
-    # Count contiguous leading singular values exceeding the FWER threshold
+    # Count contiguous leading singular values exceeding threshold alpha
     signal_rank = 0
     for p in p_values:
         if p <= alpha:
@@ -851,4 +910,5 @@ def rmt_signal_rank_permutation(
         signal_rank=signal_rank,
         n_permutations=n_permutations,
         noise_std=noise_std,
+        null_method=null_method,
     )

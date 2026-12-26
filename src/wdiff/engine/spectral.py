@@ -7,6 +7,19 @@ import numpy as np
 
 @dataclass(frozen=True, slots=True)
 class SpectralBundle:
+    """Spectral summary of a weight or delta matrix.
+
+    - ``singular_values``: Top-k singular values (truncated to ``min(k, m, n)``).
+    - ``primary_direction_energy``: True full-energy share E_1 = sigma_1^2 / ||W||_F^2.
+    - ``stable_rank``: r_stable = ||W||_F^2 / sigma_1^2.
+    - ``effective_rank``: Full-spectrum Roy-Vetterli Shannon spectral entropy
+      exp(-sum p_i log p_i) where p_i = sigma_i^2 / ||W||_F^2.
+    - ``signal_energy_ratio``: Share of full Frobenius energy in the detected signal
+      singular values (sum_{i <= r_sig} sigma_i^2 / ||W||_F^2).
+    - ``retained_k_energy_ratio``: Share of total Frobenius energy retained by the top-k
+      singular values (sum_{i <= k} sigma_i^2 / ||W||_F^2).
+    """
+
     singular_values: tuple[float, ...]
     primary_direction_energy: float
     stable_rank: float
@@ -14,10 +27,11 @@ class SpectralBundle:
     signal_rank: int
     marcenko_pastur_edge: float
     signal_energy_ratio: float
-    # RMT enhancements (optional for backward compatibility)
+    # Randomization-calibrated RMT enhancements
     rmt_p_values: np.ndarray | None = None
     rmt_noise_std: float | None = None
     rmt_signal_rank: int | None = None
+    retained_k_energy_ratio: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -288,14 +302,19 @@ def compute_spectral_bundle(
     # Flatten higher-dimensional tensors (e.g. 4D conv weights: (out, in, h, w) -> (out, -1))
     matrix = delta_W.reshape(delta_W.shape[0], -1) if delta_W.ndim > 2 else delta_W
 
-    # Compute randomized SVD
-    _U, s, _Vt = fast_randomized_svd(matrix, k=k, n_iter=2, random_state=42)
+    # Compute exact full singular spectrum + randomization-calibrated signal rank
+    from wdiff.engine.rmt import rmt_signal_rank_permutation
 
-    # Compute spectral metrics
-    s_squared = s**2
-    total_energy = float(np.sum(s_squared))
+    rmt_result = rmt_signal_rank_permutation(matrix, alpha=alpha)
+    full_s = rmt_result.singular_values
+    k_eff = min(k, len(full_s))
+    s = full_s[:k_eff]
 
-    if total_energy == 0:
+    full_s_sq = full_s.astype(np.float64) ** 2
+    full_spec_energy = float(np.sum(full_s_sq))
+    frob_energy = float(frobenius_norm) ** 2 if frobenius_norm is not None else full_spec_energy
+
+    if frob_energy == 0.0 or full_spec_energy == 0.0:
         return SpectralBundle(
             singular_values=tuple(float(x) for x in s),
             primary_direction_energy=0.0,
@@ -307,46 +326,42 @@ def compute_spectral_bundle(
             rmt_p_values=None,
             rmt_noise_std=None,
             rmt_signal_rank=None,
+            retained_k_energy_ratio=0.0,
         )
 
-    # Primary direction energy (E1 = sigma_1^2 / sum sigma_i^2)
-    primary_direction_energy = float(s_squared[0] / total_energy)
+    # True top-1 update energy ratio: E_1 = sigma_1^2 / ||W||_F^2
+    primary_direction_energy = float(min(1.0, full_s_sq[0] / frob_energy))
 
-    # Stable rank = ||W||_F^2 / sigma_1^2 (use full norm when available)
-    frob_energy = float(frobenius_norm) ** 2 if frobenius_norm is not None else total_energy
-    stable_rank = float(frob_energy / s_squared[0]) if s_squared[0] > 0 else 0.0
+    # Stable rank = ||W||_F^2 / sigma_1^2 (over full matrix norm)
+    stable_rank = float(frob_energy / full_s_sq[0]) if full_s_sq[0] > 0 else 0.0
 
-    # Effective rank = exp(-sum p_i log p_i) where p_i = sigma_i^2 / sum sigma_j^2
-    p = s_squared / total_energy
+    # Entropy-based effective rank over full spectrum: exp(-sum p_i log p_i)
+    p = full_s_sq / full_spec_energy
     p = p[p > 0]  # Avoid log(0)
     effective_rank = float(np.exp(-np.sum(p * np.log(p))))
 
-    # RMT-grounded signal rank with permutation-calibrated p-values and FDR control
-    from wdiff.engine.rmt import rmt_signal_rank_permutation
-
-    rmt_result = rmt_signal_rank_permutation(matrix, alpha=alpha)
-
-    # Signal energy ratio (variance above noise floor / total variance)
-    # Use RMT signal rank for consistency
+    # Full-spectrum signal energy ratio: sum_{i <= signal_rank} sigma_i^2 / ||W||_F^2
     rmt_signal_rank_val = rmt_result.signal_rank
-    if rmt_signal_rank_val > 0 and rmt_signal_rank_val < len(s):
-        signal_energy = float(np.sum(s_squared[:rmt_signal_rank_val]))
-        signal_energy_ratio = signal_energy / total_energy
+    if rmt_signal_rank_val > 0:
+        signal_energy = float(np.sum(full_s_sq[:rmt_signal_rank_val]))
+        signal_energy_ratio = float(min(1.0, signal_energy / frob_energy))
     else:
-        signal_energy_ratio = 0.0 if rmt_signal_rank_val == 0 else 1.0
+        signal_energy_ratio = 0.0
+
+    retained_k_energy_ratio = float(min(1.0, np.sum(full_s_sq[:k_eff]) / frob_energy))
 
     return SpectralBundle(
         singular_values=tuple(float(x) for x in s),
         primary_direction_energy=primary_direction_energy,
         stable_rank=stable_rank,
         effective_rank=effective_rank,
-        signal_rank=rmt_result.signal_rank,  # RMT-grounded!
-        marcenko_pastur_edge=float(rmt_result.null_edge_mean),  # Finite-N corrected
+        signal_rank=rmt_result.signal_rank,
+        marcenko_pastur_edge=float(rmt_result.null_edge_mean),
         signal_energy_ratio=signal_energy_ratio,
-        # RMT enhancements
         rmt_p_values=rmt_result.p_values,
         rmt_noise_std=rmt_result.noise_std,
         rmt_signal_rank=rmt_result.signal_rank,
+        retained_k_energy_ratio=retained_k_energy_ratio,
     )
 
 

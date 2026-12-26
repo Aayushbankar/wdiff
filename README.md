@@ -4,8 +4,8 @@
 [![PyPI Version](https://img.shields.io/pypi/v/weight-diff.svg?color=blue)](https://pypi.org/project/weight-diff/)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Tests: 284 Passed](https://img.shields.io/badge/tests-284%20passed-success.svg)](tests/)
-[![Streaming Heap](https://img.shields.io/badge/heap%20bound-2T%20%2B%200.7GB-brightgreen.svg)](#-memory-model--resource-bounds)
+[![Tests: 290 Passed](https://img.shields.io/badge/tests-290%20passed-success.svg)](FINAL_REVISION/TESTS/test_report.txt)
+[![Streaming Mode](https://img.shields.io/badge/streaming-pairwise%20mmap-brightgreen.svg)](#-memory-model--resource-bounds)
 [![Zero GPU](https://img.shields.io/badge/compute-CPU%20only-orange.svg)](#)
 
 ```bash
@@ -13,39 +13,40 @@ pip install weight-diff
 wdiff modelA.safetensors modelB.gguf --deep --lens --report diff_report.html
 ```
 
-**`wdiff`** is an ultra-fast, memory-bounded CLI and visual forensics analyzer for Large Language Model weights (`.safetensors`, sharded indices, and `.gguf` quantizations).
+> **Version & Revision Metadata:** Package `weight-diff` version **`0.4.0`** (`pyproject.toml`, `src/wdiff/__init__.py`) on audit revision branch **`v.04.02`** (branched from `main` / tag `v0.4.0` at commit `35e875e5`). Note: local `uv.lock` / installed `.venv` dist-info metadata retains `0.3.0`, whereas importing `wdiff.__version__` reports `"0.4.0"`.
 
-When comparing fine-tuned, pruned, abliterated, or merged checkpoints, standard benchmark evaluations (MMLU, GSM8K) are slow, non-deterministic, and cannot explain *what mechanically altered inside the matrices*. `wdiff` streams through raw checkpoint tensors on CPU, performing:
+**`wdiff`** is a CPU-only, memory-bounded CLI and visual inspection framework for Large Language Model checkpoints (`.safetensors`, sharded indices, and `.gguf` quantizations).
 
-- **Exact Weight Drift**: Relative Frobenius norm ($\Delta F$), cosine similarity, $L_\infty$, and $L_1$ metrics.
-- **Permutation-Calibrated RMT (`--deep`)**: Separates true low-rank structure from noise via Westfall–Young permutation FWER testing ($K=50$, accelerated by 20-step Golub–Kahan–Lanczos) with closed-form Marčenko–Pastur / Tracy–Widom fallback.
-- **Grassmannian Subspace Geometry**: Measures principal angles ($\theta_1 \dots \theta_k$), geodesic/chordal distance, and Uhlmann state fidelity between top-$k$ left subspaces.
-- **Static Semantic Logit Lens (`--lens`)**: Multiplies leading delta singular vectors directly through the unembedding matrix ($W_U$) to surface lexical associations — **with zero forward passes and zero GPU runtime**.
-- **Cross-Domain Matrix Comparison (`--cross-domain`)**: Frobenius alignment, centered DDM correlation, MELO magnitude-normalized delta, ResiRuler per-neuron displacement vectors, MAD $3\sigma$ uncertainty gating, and graphon cut distance.
-- **Optimal Transport / Wasserstein Geometry**: Neuron alignment via Hungarian/Sinkhorn, Wasserstein barycenter merging, and Gromov-Wasserstein comparison.
-- **Cross-Format Parity**: Automatically deinterleaves GGML rotational coordinates to match Hugging Face split-half RoPE layouts.
-- **Standalone Interactive HTML Dashboards (`--report`)**: Generates self-contained interactive reports with embedded SVG profile charts, live search, and zero external network requests.
+Standard task benchmarks score model outputs without explaining *what structurally changed inside the weight matrices*. `wdiff` streams matched checkpoint tensor pairs synchronously on CPU via `mmap`, combining:
+
+- **Exact Weight Drift**: Relative Frobenius norm ($\Delta F$), cosine similarity, $L_\infty$ max delta, and $L_1$ mean delta.
+- **Randomization-Calibrated RMT (`--deep`)**: Separates leading spectral spikes from noise via a single-step max-singular-value randomization test (`rmt_signal_rank_permutation`, $K=50$, default `null_method="sign_flip"` preserving row/column/block variance heterogeneity under zero-mean symmetric independence, accelerated by 24-step Golub–Kahan–Lanczos bidiagonalization; closed-form Marčenko–Pastur / Tracy–Widom heuristic retained as `rmt_signal_rank` fallback). Computes full-Frobenius top-1 energy $E_1 = \sigma_1^2 / \|\Delta W\|_F^2$, stable rank $r_s = \|\Delta W\|_F^2 / \sigma_1^2$, and full-spectrum variance-weighted Shannon effective rank $r_{\mathrm{eff}} = \exp(-\sum p_i \log p_i)$.
+- **Grassmannian Subspace Geometry**: Measures principal angles ($\theta_1 \dots \theta_k$), chordal distance, geodesic distance, and low-rank Uhlmann state fidelity between top-$k$ left singular subspaces $\mathrm{Gr}(k, m)$.
+- **Static Semantic Unembedding Lens (`--lens`)**: Projects the leading delta singular vector ($u_1$) through chunked $W_U$ ($4096$ rows/chunk) to surface lexical token associations with zero forward passes (requires aligned vocabulary and carries $\pm u_1$ sign ambiguity).
+- **Cross-Domain Matrix Descriptors (`--cross-domain`)**: Row/column $L_1$ discrepancy (`row_col_l1_discrepancy`), MELO-inspired magnitude-normalized delta (median and mean), per-neuron displacement (`per_neuron_displacement`), flattened Frobenius cosine alignment (`frobenius_alignment`), centered DDM correlation (`delta_matrix_correlation`), and MAD dispersion heuristic (`uncertainty_threshold`).
+- **Cross-Format RoPE Parity**: Automatically deinterleaves GGML rotary coordinate pairs to match Hugging Face split-half RoPE layouts within matching topologies (`--no-rope-parity` to disable).
+- **Standalone Interactive HTML Dashboards (`--report`)**: Generates self-contained single-file HTML reports with embedded SVG charts, live search, and zero external network dependencies.
 
 ---
 
 ## 🖥️ Visual Tour
 
-### 1. Terminal Forensics Interface (Rich TUI)
-High-resolution terminal output on real models (`LFM3-1.7B` Base vs `LFM3-1.7B-Uncensored`), featuring an ASCII/Unicode **Transformer Architecture Topology flow**, relative delta distribution heatbars, spectral taxonomy classifications (`Full-Rank Continual Learning`, `LoRA Adapter`, `SGD Noise`), and **Logit Lens Concept Decoding** projecting top singular vectors directly into vocabulary space to detect promoted and suppressed token concepts:
+> *Note:* The UI screenshots in `docs/images/` were captured during the `v0.3.0` release; `v0.4.0` / branch `v.04.02` updates report terminology to the six structural heuristic labels listed below.
+
+### 1. Terminal Interface (Rich TUI)
+Terminal output on `LFM3-1.7B` vs `LFM3-1.7B-Uncensored-AD`, featuring a transformer topology flow, relative delta heatbars, structural taxonomy badges, and static unembedding lexical projections:
 
 ![Terminal Diff Output](docs/images/terminal_diff.svg)
 
 ### 2. Standalone Interactive HTML Report (`--report`)
-Self-contained single-file HTML reports on real model checkpoints featuring an **Interactive Transformer Architecture Topology Map**, multi-view **Spectral Landscape Charts**, live search & multi-filtering, and a slide-over **Layer Inspector Drawer** with SVD eigenvalue decay against Marchenko-Pastur noise floors, Grassmannian subspace geometry, and semantic logit lens cards. Completely air-gapped with zero remote CDN or external font dependencies:
+Self-contained single-file HTML reports featuring a transformer topology map, spectral landscape charts, live search & filtering, and a slide-over **Layer Inspector Drawer** with singular-value spectra, Grassmannian subspace angles, and lexical token cards:
 
 ![HTML Forensics Dashboard](docs/images/report_screenshot.png)
 
-*Clicking any layer in the topology map or table opens the Slide-Over Forensic Inspector with Marchenko-Pastur spectral plots, Grassmannian subspace angles, and Logit Lens token decodings:*
-
 ![Slide-over Layer Inspector Drawer](docs/images/report_drawer.png)
 
-### 3. Single-Model Health & Quantization Readiness (`wdiff inspect`)
-Real-world audit of `SmolLM2-360M-Instruct (Q8_0)` checking dead neurons, feature outlier spikes, and 4-bit quantization collapse risk in seconds with interactive norm distribution charts:
+### 3. Single-Model Health & Outlier Inspection (`wdiff inspect`)
+Single-checkpoint scan checking dead neurons ($L_2 < 10^{-7}$), Dettmers feature outlier scores, and structural diagnostics:
 
 ![Inspection Report](docs/images/inspect_screenshot.png)
 
@@ -53,158 +54,166 @@ Real-world audit of `SmolLM2-360M-Instruct (Q8_0)` checking dead neurons, featur
 
 ## 🚀 Installation & Quickstart
 
-The package is published on PyPI as **`weight-diff`** (the executable binary is invoked as **`wdiff`**):
+The package is published on PyPI as **`weight-diff`** (the CLI command is **`wdiff`**):
 
 ### Using `pip` or `uv`
 ```bash
-# Recommended: Install into user environment
+# Install into active Python environment
 pip install weight-diff
 
-# Or run instantly via uv without permanent installation
+# Or run transiently via uvx
 uvx --from weight-diff wdiff modelA.safetensors modelB.safetensors
 
-# Or install as an isolated tool
+# Or install as an isolated CLI tool
 uv tool install weight-diff
 ```
 
-### Install from Source
+### Install from Source (`v.04.02`)
 ```bash
 git clone https://github.com/Aayushbankar/wdiff.git
 cd wdiff
 uv sync --extra dev
-uv run wdiff --help
+.venv/bin/wdiff --help
 ```
 
 ---
 
 ## 💡 Practical Workflows & Examples
 
-### 1. Differential Autopsy (Base vs Uncensored / Fine-Tuned)
-Inspect what changed between a base model and its fine-tuned or abliterated successor:
+### 1. Differential Inspection (Base vs. Fine-Tuned Variant)
+Inspect weight changes and structural taxonomy between two checkpoints:
 ```bash
-wdiff Llama-3-8B.safetensors Llama-3-8B-Instruct.safetensors --deep --lens
+wdiff model_a.safetensors model_b.safetensors --deep --lens --tokenizer tokenizer.json
 ```
-*Detects whether safety guardrails were removed via Rank-1 abliteration or broad multi-rank continual learning, decoding suppressed tokens (e.g. `prohibited`, `unfortunately`, `impossible`).*
+*Flags layers exhibiting rank-1-dominant, low-rank-dominant, sparse, distributed, or null-compatible deltas, and projects down-projection $u_1$ vectors through $W_U$ when a vocabulary is available.*
 
-### 2. Cross-Format Diffing (Hugging Face SafeTensors vs Quantized GGUF)
-Diff an unquantized FP16 checkpoint against a quantized `Q4_K_M` or `Q8_0` GGUF file:
+### 2. Cross-Format Diffing (Hugging Face SafeTensors vs. Quantized GGUF)
+Compare an unquantized checkpoint against a quantized `Q4_K_M` or `Q8_0` GGUF file:
 ```bash
 wdiff model_fp16.safetensors model_q4_k_m.gguf --deep
 ```
-*`wdiff` automatically matches layer names across naming conventions, reverses GGUF Fortran memory ordering, dequantizes on the fly, and applies RoPE coordinate parity.*
+*`wdiff` aligns layer names across naming conventions, reverses GGUF tensor ordering, dequantizes per tensor, and applies RoPE coordinate parity.*
 
-### 5. Virtual LoRA Adapter Inspection (`--lora`)
-Compare a base model against a virtual LoRA adapter ($W_0 + \frac{\alpha}{r} B A$) without merging files to disk:
+### 3. Virtual LoRA Adapter Inspection (`--lora`)
+Compare a base model against a LoRA adapter ($W_0 + \frac{\alpha}{r} B A$) without merging weights to disk:
 ```bash
 wdiff base_model.safetensors --lora adapter.safetensors --deep --lens
 ```
-*Automatically parses `adapter_config.json` for rank $r$ and $\alpha$, applying exact PEFT scaling.*
+*Reads `adapter_config.json` when present for rank $r$ and scaling $\alpha$, applying exact PEFT scaling.*
 
-### 6. Optimal Transport Model Merging (`--deep`)
-Principled Wasserstein barycenter merging (LS-MERGE style) with optional Gromov-Wasserstein for heterogeneous architectures:
+### 4. Single-Model Health Scan (`wdiff inspect`)
+Inspect a single checkpoint for dead rows/columns ($L_2 < 10^{-7}$) and feature outlier scores:
 ```bash
-wdiff model_a.safetensors model_b.safetensors --deep --json | jq '.merge_suggestion'
+wdiff inspect model.safetensors --deep
 ```
-*Principled alternative to linear/TIES/DARE/SLERP merging — uses Wasserstein geometry of weight space.*
+*Note: fixed count-based readiness heuristics (`> 3` layers with Dettmers outlier score `> 15.0`) trigger `POOR` universally on tested 4-bit `Q4_K_M` checkpoints (`65.1%–83.2%` flagged layers) due to quantization discretization; interpret readiness labels alongside raw outlier percentages.*
 
-### 7. Single-Model Health Audit (`wdiff inspect`)
-Check an unknown or hand-merged model for structural corruption before deployment:
-```bash
-wdiff inspect merged_model.safetensors --deep
-```
-*Scans for dead rows/columns ($L_2 < 10^{-7}$), computes Dettmers feature outlier scores, and estimates quantization readiness.*
-
-### 8. Cross-Domain Triplet & Neuron Localization (`--cross-domain`)
-Compare fine-tunes from a shared base model and extract per-neuron displacement, MELO relative shift, and MAD uncertainty masks:
+### 5. Cross-Domain Matrix Descriptors (`--cross-domain`)
+Extract MELO-inspired magnitude-normalized deltas (both median and mean), per-neuron $L_2$ displacement, and MAD dispersion masks:
 ```bash
 wdiff base_model.gguf fine_tuned.gguf --deep --cross-domain --json | jq '.tensors[].cross_domain'
 ```
 
-### 9. Generate Shareable HTML Reports
+### 6. Generate Shareable HTML Reports
 ```bash
 wdiff modelA.safetensors modelB.safetensors --deep --lens --report report.html
 ```
 
-### 10. Pipeline Automation via JSON Output
+### 7. Pipeline Automation via JSON Output
 ```bash
 wdiff modelA.safetensors modelB.safetensors --deep --json | jq '.summary'
 ```
 
 ---
 
-## 🔬 Core Forensic Capabilities
+## 🔬 Core Methodology
 
-### 1. Spectral Analysis & Random Matrix Theory
-`wdiff` decomposes weight deltas $\Delta W = W_A - W_B$ using randomized SVD (Halko–Martinsson–Tropp, $k=16$) and separates signal from noise primarily via **Westfall–Young max-singular-value permutation testing** (`rmt_signal_rank_permutation`, $K=50$, $\alpha=0.05$), accelerated using 20-step Golub–Kahan–Lanczos bidiagonalization across 4 thread-local buffers. A closed-form **Marčenko–Pastur bulk edge with finite-$N$ Tracy–Widom correction** is retained as a fast heuristic fallback:
+### 1. Spectral Analysis & Randomization RMT
+`wdiff` extracts full singular spectra and separates leading spikes from background noise via `rmt_signal_rank_permutation` — a **single-step max-singular-value randomization test** ($K=50$, $\alpha=0.05$, minimum empirical resolution $p_{\min} = 1/(1+K) \approx 0.0196$), accelerated via 24-step Golub–Kahan–Lanczos bidiagonalization across 4 reusable thread-local buffers.
+- **Default `null_method="sign_flip"`**: Applies independent Rademacher ($\pm 1$) sign flips via IEEE-754 sign-bit XOR, preserving row-wise, column-wise, and quantization-block variance heterogeneity under independent zero-mean symmetric noise.
+- **Optional `null_method="entry_permutation"`**: Assumes global exchangeability across all entries; fails under row/column heteroscedasticity (`40/40` false detections across 5 heteroscedastic regimes vs `0–1/40` for `sign_flip`).
+- **Closed-Form Fallback (`rmt_signal_rank`)**: Retains the Marčenko–Pastur bulk edge with heuristic Tracy–Widom factor $s_+ = \hat{\sigma} (\sqrt{m} + \sqrt{n}) (1 + c \cdot \min(m,n)^{-2/3})$ as a fast heuristic helper (fails `40/40` on i.i.d. Laplace and heteroscedastic noise).
 
-$$s_+ = \hat{\sigma} \left(\sqrt{m} + \sqrt{n}\right) \left(1 + c \cdot \min(m,n)^{-2/3}\right)$$
-
-where $\hat{\sigma}$ is selected adaptively between MAD (low-SNR regime) and lower-80% bulk variance.
+Full-spectrum spectral descriptors:
+- **Full-Frobenius Top-1 Energy**: $E_1 = \sigma_1^2 / \|\Delta W\|_F^2$ (distinct from truncated top-$k$ `retained_k_energy_ratio` when $k=16$).
+- **Stable Rank**: $r_s = \|\Delta W\|_F^2 / \sigma_1^2$.
+- **Effective Rank**: Full-spectrum variance-weighted Shannon spectral entropy $r_{\mathrm{eff}} = \exp(-\sum_{i=1}^{\min(m,n)} p_i \log p_i)$ where $p_i = \sigma_i^2 / \sum_j \sigma_j^2$.
 
 ### 2. Grassmannian Subspace Geometry
-Beyond raw magnitude drift, `wdiff` analyzes the rotation of top-$k$ feature subspaces on the Grassmannian manifold $\text{Gr}(k, m)$:
-- **Principal Angles** ($\theta_1 \le \dots \le \theta_k$): Computed via SVD of the subspace overlap matrix $M = U_A^T U_B$.
+Beyond scalar delta norms, `wdiff` compares the top-$k$ ($k=16$) left singular subspaces $U_A, U_B \in \mathrm{Gr}(k, m)$ of $W_A$ and $W_B$:
+- **Principal Angles** ($\theta_1 \le \dots \le \theta_k$): Via SVD of $U_A^T U_B$.
 - **Chordal Distance**: $d_{\text{chord}} = \sqrt{k - \|U_A^T U_B\|_F^2}$.
 - **Geodesic Distance**: $d_{\text{geo}} = \sqrt{\sum_{i=1}^k \theta_i^2}$.
-- **Uhlmann State Fidelity**: Quantum transition fidelity $\mathcal{F}(\rho_A, \rho_B) \in [0, 1]$ across low-rank states.
-- **Drift Warning**: Layers with $\theta_{\max} > 25^\circ$ indicate representation drift rather than pure gain scaling.
+- **Uhlmann State Fidelity**: Transition fidelity $\mathcal{F}(\rho_A, \rho_B) \in [0, 1]$ between normalized top-$k$ spectral states.
+- **Drift Heuristic**: Layers with $\theta_{\max} > 25^\circ$ trigger a representation-drift warning.
 
-### 3. Static Semantic Logit Lens
-For down-projection layers ($W_{\text{down}}$), `wdiff` extracts the primary singular vector $u_1$ of $\Delta W$ and projects it into vocabulary logit space through the model's unembedding matrix $W_U$:
-
-$$\text{logits} = W_U \cdot u_1$$
-
-Using chunked matrix multiplication ($4096$ rows per chunk) and min-heaps, `wdiff` decodes the top-$k$ positive (promoted) and negative (suppressed) semantic concepts in $<70$ MB RAM without executing model inference.
+### 3. Static Unembedding Projection (`--lens`)
+For down-projection layers, `wdiff` projects $u_1$ of $\Delta W$ through the unembedding matrix $W_U$ in 4096-row vocabulary chunks ($\ell = W_U u_1$) using min-heaps to stay under $70$~MB RAM. Because singular vectors carry arbitrary $\pm$ sign and no activation context is executed, `--lens` surfaces lexical associations rather than causal token behaviors.
 
 ### 4. RoPE Coordinate Parity
-Hugging Face splits RoPE coordinates into two halves $[x_0, \dots, x_{d/2-1}]$ and $[x_{d/2}, \dots, x_{d-1}]$, whereas GGML / GGUF interleaves them as pairs $[(x_0, x_1), (x_2, x_3), \dots]$. Comparing cross-format weights naively yields false divergence. `wdiff` automatically detects RoPE projection layers and applies adaptive coordinate deinterleaving:
+Hugging Face SafeTensors split rotary query/key coordinates into two halves $[x_0, \dots, x_{d/2-1}]$ and $[x_{d/2}, \dots, x_{d-1}]$, whereas GGML/GGUF checkpoints interleave pairs $[(x_0, x_1), (x_2, x_3), \dots]$. `wdiff` automatically detects RoPE projection layers and applies inverse deinterleaving across matching topologies (`attn_q`, `attn_k`). On controlled float32 parity tests (`corrected_suite_results.json`), parity correction restores raw layout divergence $\Delta F = 1.366248$ ($\cos = 0.066683$) to $\Delta F = 0.0$ ($\cos = 1.0$).
 
-$$\text{deinterleave}: [n_{\text{heads}}, d_{\text{head}}/2, 2] \xrightarrow{\text{swapaxes}} [n_{\text{heads}}, 2, d_{\text{head}}/2]$$
+### 5. Structural Heuristic Taxonomy
+Every 2-D tensor delta is assigned one of **six structural heuristic labels** in strict evaluation precedence inside `classify_weight_delta` (1-D bias/norm tensors are excluded from 2-D rank rules; Python enum names are preserved for backward API compatibility):
 
-### 5. Automated Forensic Taxonomy
-Every 2-D layer delta is automatically classified into one of **6 structural categories** in strict rule precedence inside `classify_weight_delta` (1-D bias/norm vectors excluded from rank rules):
-
-| Order | Forensic Badge | Quantitative Rule (2-D Tensors) | Hypothesized Meaning |
+| Order | Display Label (Enum ID) | Quantitative Rule (2-D Tensors) | Structural Scope Note |
 |---|---|---|---|
-| 1 | `Unmodified` | $\Delta F < 10^{-6}$ or $\max\|\Delta W_{ij}\| < 10^{-7}$ | Identical or frozen parameter tensors. |
-| 2 | `Sparse Update (TIES/DARE)` | Sparsity ($\|\Delta W_{ij}\| < 10^{-7}$) $\ge 35\%$ | Sparse pruning, fine-tune mask, or delta merging. |
-| 3 | `Surgical Rank-1 Ablation` | $\text{signal rank} = 1$ (RMT-grounded) | Targeted rank-1 directional orthogonalization (e.g. Arditi et al.). |
-| 4 | `Stochastic SGD Noise` | $\text{signal rank} = 0$ (within permutation / MP edge) | Perturbation compatible with background/quantization noise. |
-| 5 | `Low-Rank Adapter (LoRA/DPO)` | $2 \le \text{signal rank} \le 64$ and $r_s \le 40$ | Parameter update constrained to low-rank subspace. |
-| 6 | `Full-Rank Continual Learning` | Default ($\text{signal rank} > 64$ or $r_s > 40$) | Broad distributed updates (SFT / distillation / CPT). |
+| 1 | `No Significant Change Detected` (`UNMODIFIED`) | $\Delta F < 10^{-6}$ or $\max\|\Delta W_{ij}\| < 10^{-7}$ | Numerical near-zero tolerance band. |
+| 2 | `Sparse Delta Pattern` (`SPARSE_UPDATE`) | Sparsity ($\|\Delta W_{ij}\| < 10^{-7}$) $\ge 35\%$ | Engineering cutoff; short-circuits prior to SVD. |
+| 3 | `Rank-1-Dominant Update` (`RANK1_ABLATION`) | `signal_rank == 1` (selected RMT null) | Single dominant spectral mode; does not prove training provenance. |
+| 4 | `No Detected Signal (Selected Null)` (`STOCHASTIC_NOISE`) | `signal_rank == 0` (within null edge) | Spectrum indistinguishable from selected randomization null; does not identify noise origin. |
+| 5 | `Low-Rank-Dominant Update` (`LOW_RANK_ADAPTER`) | $2 \le \text{signal\_rank} \le 64$ and $r_s \le 40.0$ | Heuristic low-rank region; does not prove LoRA/DPO provenance. |
+| 6 | `Distributed Spectral Update` (`FULL_RANK_CPT`) | Default ($\text{signal\_rank} > 64$ or $r_s > 40.0$) | Broad multi-rank spectral spread; does not prove SFT/CPT provenance. |
 
 ---
 
-## 📊 Real-World Benchmark Results
+## 📊 Verified Verification & Benchmark Results
 
-Benchmarks run across **19.6 Billion parameters** on standard consumer CPU hardware (x86_64, Linux):
+### 1. Controlled Suite (`FINAL_REVISION/EXPERIMENTS/corrected_results/corrected_suite_results.json`)
+- **Heteroscedastic & Heavy-Tailed Noise Suppression ($64\times 128$, 40 trials/regime, $K=50$, $\alpha=0.05$):** `entry_permutation` triggers `40/40` false detections across all five row/column heteroscedastic regimes (`gauss_row_hetero`, `gauss_col_hetero`, `gauss_both_hetero`, `laplace_row_hetero`, `laplace_col_hetero`); `sign_flip` reduces false detections to `0/40–1/40` across heteroscedastic regimes and `1/40` on `laplace_iid` (`2/40` on `gauss_iid`), while achieving `20/20` exact Rank-4+Laplace recovery (`95% CI [0.8316, 1.0]`).
+- **`SmolLM2-360M` Controlled Injection & Triage (`default_rng(2026)`):** `29/30` (`96.67%`, CI `[0.8278, 0.9992]`) on the 5-class synthetic suite and `35/36` (`97.22%`, CI `[0.8547, 0.9993]`) on the complete 6-class suite (1 Gaussian noise trial classified as Rank-1-Dominant); `recall@{3, 6, 12} = 1.0` across 30 `ffn_down` layers.
+- **CPU Runtime Breakdown (`Qwen2.5` `blk.0.ffn_down`, `1536x8960`):** `5.925s` single full SVD (`302.2s` extrapolated for 51 full SVDs), `0.087s` randomized SVD ($k=16$), `19.13s` end-to-end Lanczos `sign_flip` ($K=50$), `31.58s` Lanczos `entry_permutation` ($K=50$).
+- **Reproduced `Llama-3.2-3B` Filtered 6-Layer Deep Diffs (`Q4_K_M`, no FP16 control):** `Dolphin3.0` (`268.37s`, `2590.43 MB` peak RAM, filtered mean $\Delta F = 0.158181$) vs `Hermes-3` (`253.97s`, `2935.54 MB` peak RAM, filtered mean $\Delta F = 0.155718$), isolating `blk.14.attn_q` rotation (`74.80°` vs `26.96°`).
 
-| Model Architecture | Size | Parameter Count | Tensors | Time | Throughput | Dead Neurons | Outlier Layers |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **SmolLM2-360M-Instruct (Q8_0)** | 368.5 MB | 361,821,120 | 290 | 7.02s | **51.5 M param/s** | 0 | 219 |
-| **SmolLM2-1.7B-Instruct (Q4_K_M)** | 1,006.7 MB | 1,711,376,384 | 218 | 28.05s | **61.0 M param/s** | 0 | 192 |
-| **Qwen2.5-1.5B-Instruct (Q4_K_M)** | 1,065.6 MB | 1,777,088,000 | 339 | 36.10s | **49.2 M param/s** | 1 | 282 |
-| **Qwen2.5-Coder-3B-Instruct (Q4_K_M)** | 1,840.5 MB | 3,085,938,688 | 434 | 60.07s | **51.4 M param/s** | 0 | 337 |
-| **Qwen3.5-4B-3D-Coder (Q4_K_M)** | 2,583.3 MB | 4,205,751,296 | 426 | 81.59s | **51.5 M param/s** | 0 | 296 |
-| **K2-Horizon-4B (Q4_K_M)** | 3,010.4 MB | 5,058,255,360 | 327 | 92.35s | **54.8 M param/s** | 741 | 240 |
-| **LFM3-1.7B Base (Q4_K_M)** | 1,048.7 MB | 1,728,801,600 | 287 | 34.92s | **49.5 M param/s** | 60 | 228 |
-| **LFM3-1.7B Uncensored (Q4_K_M)** | 1,079.8 MB | 1,728,801,600 | 287 | 36.06s | **47.9 M param/s** | 60 | 228 |
-| **SD-v1.5 VAE Decoder (SafeTensors)** | 9.3 MB | 2,445,063 | 134 | 0.11s | **21.3 M param/s** | 0 | 50 |
+### 2. Reproduced Single-Model `wdiff inspect` Sweep (`FINAL_AUDIT/repro_logs/inspect_*.json`)
+Reproduced across 11 local `Q4_K_M` GGUF checkpoints on CPU (`Llama-3.2-1B` archived at `147` tensors, `1.24B` params, `122` outliers / `83.0%`, `57.0s`):
 
-*(See detailed methodology and real-world abliteration case studies in [`benchmarks/BENCHMARK_REPORT.md`](benchmarks/BENCHMARK_REPORT.md))*
+| Checkpoint (`Q4_K_M`) | Params | Tensors | Time | Dead Neurons | Outlier Layers (%) | Readiness Heuristic |
+| :--- | ---: | ---: | ---: | ---: | ---: | :--- |
+| **SmolLM2-360M-Instruct** | 361,821,120 | 290 | 13.49s | 0 | 219 (75.5%) | `POOR` (saturation)* |
+| **Qwen2.5-1.5B-Instruct** | 1,543,714,304 | 338 | 101.50s | 0 | 258 (76.3%) | `POOR` (saturation)* |
+| **DeepSeek-R1-Distill-Qwen-1.5B** | 1,777,088,000 | 339 | 104.31s | 0 | 257 (75.8%) | `POOR` (saturation)* |
+| **Qwen3.5-2B** | 1,942,653,248 | 335 | 39.85s | 28 | 218 (65.1%) | `POOR` (saturation)* |
+| **Llama-3.2-3B-Instruct** | 3,212,749,888 | 255 | 242.92s | 0 | 197 (77.3%) | `POOR` (saturation)* |
+| **Dolphin3.0-Llama3.2-3B** | 3,212,756,032 | 255 | 65.04s | 0 | 197 (77.3%) | `POOR` (saturation)* |
+| **Hermes-3-Llama-3.2-3B** | 3,212,749,888 | 255 | 74.80s | 0 | 198 (77.6%) | `POOR` (saturation)* |
+| **Phi-4-mini-instruct** | 3,836,021,856 | 196 | 77.13s | 0 | 163 (83.2%) | `POOR` (saturation)* |
+| **Gemma-3-4B-it** | 3,880,099,328 | 444 | 102.27s | 0 | 323 (72.7%) | `POOR` (saturation)* |
+| **Qwen3.5-4B** | 4,326,350,848 | 441 | 92.63s | 0 | 303 (68.7%) | `POOR` (saturation)* |
+| **Qwen3.5-9B** | 9,197,093,888 | 442 | 206.90s | 1 | 313 (70.8%) | `POOR` (saturation)* |
+
+*\*Fixed count threshold (`> 3` layers with Dettmers score `> 15.0`) triggers `POOR` across all 12/12 `Q4_K_M` checkpoints due to 4-bit block discretization. See [`benchmarks/BENCHMARK_REPORT.md`](benchmarks/BENCHMARK_REPORT.md) for the archived Nov 2026 (`v0.3.0`) run.*
+
+### 3. Real-Model Cross-Checkpoint & Lineage Diffs (`FINAL_REVISION/EXPERIMENTS/corrected_results/real_cross_domain_corrected.json`)
+Evaluated across local `Q4_K_M` checkpoints on CPU (`sign_flip`, $K=50$, $\alpha=0.05$; no `FP16`/`BF16` reference controls):
+
+| Comparison Pair | Lineage & Scope | Matched | Mean $\Delta F$ | Min Cosine | Deep Sample (`n=10`) Structural Taxonomy (`sign_flip`) |
+|---|---|---:|---:|---:|---|
+| **`LFM3-1.7B` $\to$ `LFM3-1.7B-Uncensored-AD`** | Same-lineage (`Q4_K_M`) | 287 / 287 | `0.042027` | `0.993328` | `8` `Rank-1-Dominant Update` (`ffn_down`, `blk.{11..15,23}` full $E_1=22.4\%\text{--}50.4\%$, $r_s=1.99\text{--}4.47$), `2` `No Detected Signal` (`attn_q`) |
+| **`Qwen2.5-1.5B-Instruct` $\to$ `Qwen2.5-1.5B-Uncensored-Abliterated`** | Same-lineage (`Q4_K_M`) | 338 / 338 | `0.047353` | `0.994291` | `5` `Rank-1-Dominant Update` (`ffn_down`, full $E_1=10.2\%\text{--}55.5\%$), `5` `No Detected Signal` (`attn/gate`) |
+| **`Qwen2.5-1.5B-Instruct` vs. `DeepSeek-R1-Distill-Qwen-1.5B`** | **Unmatched-lineage cross-checkpoint** (`R1` from `Qwen2.5-Math-1.5B`, `339` tensors incl. `output.weight`) | 338 | `1.104453` | `0.055566` | `8` `Distributed Spectral Update`, `1` `Low-Rank-Dominant Update`, `1` `Rank-1-Dominant Update` |
+
+- **196-Layer Cross-Checkpoint Frobenius Alignment (`qwen_triplet_alignment`):** Across `196` shared `blk.*` 2-D tensors comparing `Qwen2.5-1.5B-Instruct -> Abliterated` against `Qwen2.5-1.5B-Instruct -> R1-Distill`, all `196/196` layers fall in `low_alignment` ($\text{mean cos} = 0.018015$, $\max|\cos| = 0.066384$, `row_col_l1_discrepancy` $76.0\text{--}668.3$). This measures flattened entry inner products rather than subspace angles or causal independence.
+- **Excluded Behavioral Probe:** An exploratory `8+4` prompt `llama-server` script (`FINAL_AUDIT/repro_logs/behavioral_eval_results.json`) hit its `256`-token ceiling mid-reasoning on `3/4` neutral controls in `DeepSeek-R1-Distill-Qwen-1.5B` (leaving perplexity `null` and $n=2$ correlations at $r=0.0$) and is excluded as inconclusive. See [`FINAL_REVISION/AUDIT/EXPERIMENT_VERIFICATION.md`](FINAL_REVISION/AUDIT/EXPERIMENT_VERIFICATION.md) for full per-layer tables and caveats.
 
 ---
 
 ## 🧠 Memory Model & Resource Bounds
 
-`wdiff` guarantees that **anonymous heap consumption** scales with the size of the largest single tensor, not total model size:
+`wdiff` processes checkpoints synchronously one matched tensor pair at a time via `_run_paired_buffer` (wrapping the `PipelinedRingBuffer` depth-2 interface), so active tensor memory scales with the largest single matched layer rather than full model file size.
 
-$$\text{Heap Peak} \approx 2 \times T_{\max} + \mathcal{O}(1)$$
-
-For a standard 7B model where the largest single MLP tensor is $\approx 235$ MB, anonymous heap is bounded to $\approx 1.1$ GB.
-
-> [!NOTE]
-> **Process RSS vs Anonymous Heap**: While heap memory is bounded by the largest active tensor pair, the OS process Resident Set Size (RSS) will include pages cached by the Linux kernel's virtual memory subsystem from `mmap` checkpoint reads. Total process RSS on 1.7B GGUF models typically measures $\approx 4.3$ GB during a complete deep diff run.
+- **Measured Single-Tensor Profile (`SmolLM2-360M` `blk.15.ffn_down.weight`, `960x2560`, `9.38 MB` float32):** `tracemalloc` peak heap `168.47 MB`, process `RssAnon` `474.22 MB`, duration `13.69s`.
+- **Process RSS vs. Heap:** On full/filtered GGUF deep diffs, process-lifetime `ru_maxrss` also reflects OS `mmap` page caching (`2.59–2.94 GB` on 6-tensor `Llama-3.2-3B` filtered diffs), and full 339-tensor `1.5B` CPU deep+lens execution exceeds `900s` (use `-f/--filter` to target subsets on consumer CPUs).
 
 ---
 
@@ -213,30 +222,27 @@ For a standard 7B model where the largest single MLP tensor is $\approx 235$ MB,
 | Option | Flag | Description | Default |
 |---|---|---|---|
 | Filter | `-f`, `--filter REGEX` | Regex pattern matching tensor names (e.g. `blk\.0\.attn`) | `None` |
-| Deep Spectral | `--deep` | Enables randomized SVD, Marcenko-Pastur noise floor, and taxonomy | `False` |
-| Concept Lens | `--lens` | Decodes semantic concept directions on down-projection layers | `False` |
+| Deep Spectral | `--deep` | Enables full-spectrum metrics, `sign_flip` RMT rank, Grassmannian geometry, and structural taxonomy | `False` |
+| Concept Lens | `--lens` | Projects leading down-projection singular vector $u_1$ through $W_U$ | `False` |
 | LoRA Adapter | `--lora PATH` | Path to LoRA adapter (`.safetensors`) to fold onto `model_a` | `None` |
 | LoRA Scale | `--lora-scale FLOAT` | Global scaling factor multiplier for LoRA adapter | `1.0` |
-| ReDoS Protection | Built-in | Blocks catastrophic backtracking patterns (`)+`, `)*`, `)?`, `}+`) | Automatic |
+| ReDoS Protection | Built-in | Rejects nested-quantifier regex patterns | Automatic |
 | HTML Report | `--report PATH` | Path to export self-contained interactive HTML dashboard | `None` |
 | JSON Output | `--json` | Stream machine-readable JSON metrics to stdout | `False` |
-| Tokenizer Path | `--tokenizer PATH` | Path to `tokenizer.json` or directory for vocabulary lookup | Auto-discovered |
-| Lens Top-K | `--lens-top-k INT` | Number of positive/negative concept tokens per layer | `5` |
-| Cross-Domain | `--cross-domain` | Enable Frobenius alignment, MELO, ResiRuler, MAD $3\sigma$ gate & cut distance | `False` |
+| Tokenizer Path | `--tokenizer PATH` | Path to `tokenizer.json`, `vocab.json`, or directory for vocabulary lookup | Auto-discovered |
+| Lens Top-K | `--lens-top-k INT` | Number of positive/negative lexical tokens per layer | `5` |
+| Cross-Domain | `--cross-domain` | Enable `row_col_l1_discrepancy`, MELO normalization, per-neuron displacement, MAD heuristic, and Frobenius alignment | `False` |
 | RoPE Parity | `--no-rope-parity` | Disable automatic RoPE deinterleaving for cross-format diffs | `False` |
-| Version | `-v`, `--version` | Display version and exit | — |
+| Version | `-v`, `--version` | Display version (`wdiff 0.4.0`) and exit | — |
 
 ---
 
 ## 🐍 Python API
 
-In addition to the CLI, `wdiff` can be embedded directly into Python pipelines:
-
 ```python
 from wdiff.engine.diff import diff_models
 from wdiff.display.report import generate_html_report
 
-# Perform differential analysis
 result = diff_models(
     "model_a.safetensors",
     "model_b.safetensors",
@@ -248,23 +254,21 @@ print(f"Matched {result.summary.matched_count} layers")
 print(f"Mean Frobenius Delta: {result.summary.mean_frobenius:.6f}")
 print(f"Max Drift Layer: {result.summary.max_frobenius_tensor}")
 
-# Export standalone report
 generate_html_report(result, "audit_report.html")
 ```
 
 ---
 
-## 📚 Technical Documentation & Deep Dives
+## 📚 Technical Documentation & Audit Records
 
-- [**Seminar Research Paper (PDF)**](docs/seminar_2026_12_27/paper/paper.pdf): Full A4 paper covering RMT-grounded taxonomy, Lanczos permutation FWER, `Qwen2.5-1.5B` triplet & `llama-server` behavioral results.
-- [**Reproduction Guide**](REPRODUCE.md): Exact commands, dataset/model SHAs, and environment specifications (`research-cross-domain-enhancement`).
-- [**Technical Architecture & Streaming Buffers**](docs/ARCHITECTURE.md): Memory maps, chunked accumulation, and protocol design.
-- [**Tensor Naming & Canonicalization**](docs/learning/01_TENSOR_NAMING_CANONICALIZATION.md): Regex mapping tables across LLaMA, Qwen2, Gemma, Gemma2, and Phi-3.
-- [**Random Matrix Theory & Noise Floors**](docs/learning/03_RANDOM_MATRIX_THEORY_NOISE_FLOOR.md): Mathematical derivations of the Marcenko-Pastur distribution, Tracy-Widom corrections, and FWER/FDR control.
-- [**Grassmannian Subspace Geometry**](docs/learning/04_SUBSPACE_ANGLES_AND_GEOMETRY.md): Principal angles and Uhlmann fidelity proofs.
-- [**Optimal Transport for Model Merging**](docs/learning/05_OPTIMAL_TRANSPORT_MERGING.md): Wasserstein distances, barycenters, and Gromov-Wasserstein alignment.
-- [**Engineering Errors & Fixes Ledger**](docs/ERRORS_AND_FIXES.md): Forensic log of historical bugs and mitigations.
-- [**Development Roadmap**](docs/ROADMAP.md): Milestone tracker and roadmap.
+- [**Final Seminar Research Paper (PDF)**](FINAL_REVISION/PAPER/WeightDiff_Final_Paper.pdf) *(and [`docs/seminar_2026_12_27/paper/paper.tex`](docs/seminar_2026_12_27/paper/paper.tex))*: Full A4 paper covering single-step `sign_flip` randomization RMT, full-Frobenius $E_1$, Grassmannian geometry, cross-format RoPE parity, and Q4\_K\_M case studies.
+- [**Reproduction Guide**](REPRODUCE.md): Exact commands, model SHA-256 hashes, and environment specifications (`v.04.02` revision branch, package `0.4.0`).
+- [**Implementation Audit**](FINAL_REVISION/AUDIT/IMPLEMENTATION_AUDIT.md) & [**Changelog**](FINAL_REVISION/AUDIT/CHANGELOG.md): Complete record of code, math, statistical, experimental, and documentation corrections from `35e875e5` to `v.04.02`.
+- [**Test Report**](FINAL_REVISION/TESTS/test_report.txt): Full `ruff` and `pytest` output (`290 passed`).
+- [**Technical Architecture & Streaming Buffers**](docs/ARCHITECTURE.md): Memory maps, chunked accumulation, and reader protocol design.
+- [**Tensor Naming & Canonicalization**](docs/learning/01_TENSOR_NAMING_CANONICALIZATION.md): Canonical mapping across LLaMA, Qwen2, Gemma, Gemma2, and Phi-3.
+- [**Background Learning Primers (`v0.3.0`)**](docs/learning/README.md): Introductory educational notes on SVD, RMT, subspace geometry, and optimal transport *(historical `v0.3.0` conceptual notes; see the Implementation Audit for `v.04.02` metric and threshold corrections)*.
+- [**Engineering Errors & Fixes Ledger**](docs/ERRORS_AND_FIXES.md) & [**Development Roadmap**](docs/ROADMAP.md).
 
 ---
 
