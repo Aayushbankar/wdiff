@@ -30,7 +30,7 @@
 }
 \setbeamertemplate{frametitle}{%
   \vspace{0.35em}
-  {\fontsize{14}{17}\selectfont\bfseries\color{Charcoal}\insertframetitle\par}
+  {\fontsize{13.5}{16.5}\selectfont\bfseries\color{Charcoal}\insertframetitle\par}
   \ifx\insertframesubtitle\@empty\else
     {\fontsize{8.8}{11}\selectfont\color{Navy}\insertframesubtitle\par}
   \fi
@@ -41,11 +41,11 @@
 \setbeamertemplate{footline}{%
   \hspace{0.75cm}{\fontsize{7}{9}\selectfont\color{Muted}WeightDiff (\texttt{wdiff}) \ $|$ \ Weight-Space Forensics}%
   \hfill{\fontsize{7}{9}\selectfont\color{Muted}%
-  \ifnum\insertframenumber>10%
-    \setcounter{backupnum}{\insertframenumber}\addtocounter{backupnum}{-10}%
+  \ifnum\insertframenumber>11%
+    \setcounter{backupnum}{\insertframenumber}\addtocounter{backupnum}{-11}%
     Backup \arabic{backupnum} / 6%
   \else%
-    \insertframenumber{} / 10%
+    \insertframenumber{} / 11%
   \fi}\hspace{0.75cm}\vspace{0.2cm}
 }
 
@@ -80,7 +80,7 @@
 \begin{tikzpicture}[
   node distance=0.55cm,
   mat/.style={draw=Charcoal, fill=Tint, minimum width=2.0cm, minimum height=1.55cm, align=center, font=\small, line width=0.7pt},
-  pat/.style={draw=Navy, fill=white, minimum width=2.25cm, minimum height=0.85cm, align=center, font=\footnotesize, line width=0.7pt},
+  pat/.style={draw=Navy, fill=white, minimum width=2.35cm, minimum height=0.85cm, align=center, font=\footnotesize, line width=0.7pt},
   arr/.style={-{Stealth[length=2.2mm]}, thick, draw=Navy}
 ]
   \node[mat] (wa) {\textbf{Checkpoint A}\\$W_A^{(\ell)}$\\(Base)};
@@ -89,9 +89,9 @@
   \node[right=0.25cm of wb, font=\Large\bfseries\color{Charcoal}] (eq) {$=$};
   \node[mat, draw=Navy, right=0.25cm of eq] (dw) {\textbf{Weight Delta}\\$\Delta W^{(\ell)}$};
 
-  \node[pat, right=1.1cm of dw, yshift=1.15cm] (p1) {\textbf{Rank-1 Dominant}\\(e.g., orthogonalization)};
+  \node[pat, right=1.05cm of dw, yshift=1.15cm] (p1) {\textbf{Rank-1 Dominant}\\(e.g., orthogonalization)};
   \node[pat, below=0.22cm of p1] (p2) {\textbf{Low-Rank}\\(e.g., adapter merge)};
-  \node[pat, below=0.22cm of p2] (p3) {\textbf{Sparse / Noise}\\(e.g., pruning / quant.)};
+  \node[pat, below=0.22cm of p2] (p3) {\textbf{Sparse / Distributed}\\(e.g., pruning / SFT / R1)};
 
   \draw[arr] (dw.east) -- ++(0.45,0) |- (p1.west);
   \draw[arr] (dw.east) -- ++(0.45,0) |- (p2.west);
@@ -102,10 +102,10 @@
 \begin{flushleft}
 \begin{itemize}\setlength{\itemsep}{4pt}
   \item Model cards claim ``abliterated,'' ``uncensored,'' or ``distilled'' without verifiable weight-level evidence.
-  \item Downstream scores (MMLU, GSM8K) cannot separate surgical rank-1 edits from broad SFT or quantization noise.
+  \item Downstream scores (MMLU, GSM8K) cannot separate surgical rank-1 edits from broad SFT or distillation.
 \end{itemize}
 \vspace{0.25cm}
-{\fontsize{10.5}{13}\selectfont\bfseries\color{Navy}Research Question: \color{Charcoal}Can we inspect structural changes in LLM weights without running model inference?}
+{\fontsize{10.5}{13}\selectfont\bfseries\color{Navy}Research Question: \color{Charcoal}Can we isolate fine-tuning mechanisms in weight space without GPU inference?}
 \end{flushleft}
 \end{frame}
 
@@ -126,7 +126,7 @@
 \vspace{0.2cm}
 \begin{flushleft}
 {\bfseries\color{Navy}1. Host Memory Budgets}\\[3pt]
-{\footnotesize Loading two multi-billion-parameter checkpoints simultaneously exhausts consumer RAM.}
+{\footnotesize Loading two multi-billion-parameter checkpoints simultaneously exhausts consumer RAM ($\sim 8$~GiB).}
 \end{flushleft}
 
 \column{0.31\textwidth}
@@ -161,32 +161,33 @@
 % ======================================================================
 % SLIDE 4: THE WDIFF APPROACH (CENTRAL ARCHITECTURE)
 % ======================================================================
-\begin{frame}{The \texttt{wdiff} Architecture}{Synchronous, memory-mapped, pairwise tensor inspection on CPU}
-\vspace{0.05cm}
+\begin{frame}{The \texttt{wdiff} Architecture}{Synchronous \texttt{mmap} inspection, Lanczos permutation RMT, and cross-domain descriptors}
+\vspace{0.02cm}
 \centering
-\includegraphics[width=0.84\textwidth]{fig1_arch.pdf}
-\vspace{0.12cm}
+\includegraphics[width=0.63\textwidth]{fig1_arch.pdf}
+\vspace{0.08cm}
 \begin{flushleft}
-\begin{itemize}\setlength{\itemsep}{3pt}
-  \item \textbf{Sequential execution:} \texttt{\_run\_paired\_buffer} processes \emph{one matched tensor pair at a time} synchronously (no parallel producer--consumer speedup).
-  \item \textbf{Memory-conscious design:} SafeTensors and GGUF stay memory-mapped; peak footprint scales with single-tensor workspaces rather than total model size.
-  \item \textbf{Zero inference:} Operates strictly on static weights using CPU-only NumPy/SciPy linear algebra.
-\end{itemize}
+{\footnotesize
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item \textbf{Sequential loop:} \texttt{\_run\_paired\_buffer} processes \emph{one matched tensor pair at a time} via \texttt{mmap}.
+  \item \textbf{RMT + Cross-Domain (\texttt{--cross-domain}):} $K=50$ permutation FWER (20-step Lanczos, $4$ threads) with Frobenius alignment, MELO, ResiRuler, and cut distance.
+  \item \textbf{CPU-only workflow:} Runs strictly on static weights with zero GPU or inference requirement.
+\end{itemize}}
 \end{flushleft}
 \end{frame}
 
 % ======================================================================
 % SLIDE 5: WHAT DOES WDIFF DETECT? (VISUAL TAXONOMY + HEATMAPS)
 % ======================================================================
-\begin{frame}{What Does \texttt{wdiff} Detect?}{Six structural delta categories (observed 2-D matrix geometry, not proven training origin)}
+\begin{frame}{What Does \texttt{wdiff} Detect?}{Six RMT-grounded 2-D matrix categories (observed geometry, not proven origin)}
 \vspace{0.05cm}
 \centering
 \includegraphics[width=0.98\textwidth]{fig_taxonomy_heatmaps.pdf}
-\vspace{0.25cm}
+\vspace{0.22cm}
 \begin{flushleft}
 \begin{itemize}\setlength{\itemsep}{4pt}
-  \item \textbf{Observed Geometry vs.\ Origin:} Categories reflect 2-D matrix structure (sparsity, leading rank, spectral spread), \emph{not} proven training mechanisms (LoRA, pruning, or orthogonalization remain hypotheses).
-  \item \textbf{Strict Precedence:} Evaluated sequentially 1 $\to$ 6 on 2-D matrices; 1-D bias/norm vectors are excluded from rank rules (exact thresholds in Backup 1).
+  \item \textbf{Observed Geometry vs.\ Origin:} Categories reflect 2-D matrix structure (sparsity $\ge 35\%$, RMT \textit{signal rank}, stable rank $r_s$), \emph{not} proven training provenance (LoRA, pruning, or orthogonalization remain hypotheses).
+  \item \textbf{Strict Precedence:} Evaluated sequentially 1 $\to$ 6 in \texttt{classify\_weight\_delta}; Rules 1--2 and 1-D vector exclusion short-circuit before SVD (exact thresholds in Backup 1).
 \end{itemize}
 \end{flushleft}
 \end{frame}
@@ -194,53 +195,53 @@
 % ======================================================================
 % SLIDE 6: DOES THE METHOD WORK? (SEPARATED REGIMES)
 % ======================================================================
-\begin{frame}{Does the Method Work? Controlled Verification}{Separating Gaussian null/BBP behavior from heavy-tailed permutation fallback}
+\begin{frame}{Does the Method Work? Controlled Verification}{RoPE parity, Gaussian null/BBP behavior, and Lanczos permutation on heavy tails}
 \vspace{0.05cm}
 \centering
-\includegraphics[width=0.82\textwidth]{fig2_rmt_bbp.pdf}
-\vspace{0.18cm}
+\includegraphics[width=0.80\textwidth]{fig2_rmt_bbp.pdf}
+\vspace{0.15cm}
 \begin{columns}[T]
 \column{0.48\textwidth}
 {\bfseries\color{Navy}Gaussian Null, BBP \& RoPE Parity}\\[2pt]
 {\footnotesize
 $\bullet$ \textbf{RoPE:} Float32 HF vs.\ GGUF drops $\Delta F$ from $1.365$ to $\mathbf{0.0}$ ($\cos=1.0$).\\
-$\bullet$ \textbf{Gaussian null:} \textbf{0/300} detections (95\% CI $[0, 0.0122]$) — empirical observation, \emph{not} universal calibration.\\
+$\bullet$ \textbf{Gaussian null:} \textbf{0/300} detections (95\% CI $[0, 0.0122]$) — empirical check, \emph{not} universal calibration.\\
 $\bullet$ \textbf{BBP onset:} Empirical transition matches $\sigma(mn)^{1/4}=0.135$.}
 
 \column{0.48\textwidth}
-{\bfseries\color{Navy}Heavy-Tailed Laplace \& Permutation Fallback}\\[2pt]
+{\bfseries\color{Navy}Heavy-Tailed Laplace \& Lanczos Permutation}\\[2pt]
 {\footnotesize
-$\bullet$ \textbf{Closed-form failure:} Heuristic MP/TW fails \textbf{40/40} on $64\times 128$ Laplace noise.\\
-$\bullet$ \textbf{Permutation-based fallback ($K=50$):} Reduces Laplace FP to \textbf{3/40} (wide 95\% CI $[0.0157, 0.2039]$; min $p = 1/51 \approx 0.0196$).\\
-$\bullet$ \textbf{Signal recovery:} \textbf{20/20} Rank-4 + Laplace exact recovery.}
+$\bullet$ \textbf{Closed-form defect:} Heuristic MP/TW fails \textbf{40/40} on $64\times 128$ Laplace noise.\\
+$\bullet$ \textbf{Primary permutation ($K=50$, $\alpha=0.05$):} Cuts Laplace FP to \textbf{3/40} (CI $[0.0157, 0.2039]$) with \textbf{20/20} Rank-4 recovery.\\
+$\bullet$ \textbf{CPU Speedup:} 20-step Lanczos ($4$ threads) cuts a $1536\times 8960$ FFN layer from $\sim 282\text{s}$ to $\mathbf{35.6\text{s}}$.}
 \end{columns}
 \end{frame}
 
 % ======================================================================
 % SLIDE 7: CONTROLLED VALIDATION (SMOLLM2-360M)
 % ======================================================================
-\begin{frame}{Controlled Validation on \texttt{SmolLM2-360M-Instruct}}{Limited to one 360M model and 30 controlled synthetic injection cases}
-\vspace{0.2cm}
+\begin{frame}{Controlled Validation on \texttt{SmolLM2-360M-Instruct}}{30 synthetic injection cases and shallow-to-deep layer triage}
+\vspace{0.18cm}
 \centering
 \resizebox{0.98\textwidth}{!}{%
 \begin{tabular}{@{}llcl@{}}
 \toprule
 \textbf{Injected Synthetic Edit (6 Layers $\times$ 5 Edits)} & \textbf{Predicted Category} & \textbf{Result} & \textbf{Rank / Norm Accuracy} \\
 \midrule
-Rank-1 directional orthogonalization & Rank-1-Dominant & 6 / 6 & Exact rank match \\
-Synthetic LoRA ($r=8$) & Low-Rank-Dominant & 6 / 6 & Mean rank error $= 0.0$ \\
-Magnitude pruning ($75\%$ sparsity) & Sparse Delta & 6 / 6 & Rule 2 precedence \\
-Dense Gaussian perturbation & No Spectral Signal & 6 / 6 & Within noise edge \\
+Rank-1 directional orthogonalization & Rank-1-Dominant & 6 / 6 & Signal rank $= 1$ exact \\
+Synthetic LoRA ($r=8$) & Low-Rank-Dominant & 6 / 6 & Signal rank $= 8$ ($r_s=8.0 \le 40$) \\
+Magnitude pruning ($35\%$--$75\%$ zeros) & Sparse Delta & 6 / 6 & Rule 2 precedence ($\ge 35\%$) \\
+Dense Gaussian perturbation & No Spectral Signal & 6 / 6 & Signal rank $= 0$ (within edge) \\
 Unmodified control & Unmodified & 6 / 6 & $\max|\Delta\hat{F}-\Delta F|=3.79\times 10^{-7}$ \\
 \bottomrule
 \end{tabular}%
 }
-\vspace{0.4cm}
+\vspace{0.35cm}
 \begin{flushleft}
-\begin{itemize}\setlength{\itemsep}{4.5pt}
-  \item \textbf{30/30 (100\%)} classification accuracy (95\% CI $[0.8843, 1.0]$) across \texttt{blk.\{1,15,28\}.\{attn\_q,ffn\_down\}}.
-  \item \textbf{Layer Triage:} Ranking 30 \texttt{ffn\_down} layers (3 rank-1 edits + 27 noise) by shallow $\Delta F$ yields \textbf{recall@3 = 1.0}.
-  \item \textbf{Scope:} Controlled synthetic injections on one 360M model — not a general real-world accuracy guarantee.
+\begin{itemize}\setlength{\itemsep}{4pt}
+  \item \textbf{30/30 (100\%)} structural accuracy (95\% CI $[0.8843, 1.0]$) across \texttt{blk.\{1,15,28\}.\{attn\_q,ffn\_down\}}.
+  \item \textbf{Layer Triage:} Ranking 30 \texttt{ffn\_down} layers (3 rank-1 edits + 27 noise) by shallow $\Delta F$ yields \textbf{recall@3/6/12 = 1.0}.
+  \item \textbf{Verified Badges on Real Models:} All 6 badges verified across 5 GGUF models ($9.10$~GB, SHA-256 verified).
 \end{itemize}
 \end{flushleft}
 \end{frame}
@@ -248,87 +249,104 @@ Unmodified control & Unmodified & 6 / 6 & $\max|\Delta\hat{F}-\Delta F|=3.79\tim
 % ======================================================================
 % SLIDE 8: SUBSPACE GEOMETRY & STATIC UNEMBEDDING
 % ======================================================================
-\begin{frame}{Subspace Geometry \& Static Unembedding Projections}{Principal angles capture leading weight-subspace rotation; unembedding shows lexical associations only}
+\begin{frame}{Subspace Geometry \& Static Unembedding}{Principal angles separate SFT at equal $\Delta F$; unembedding shows lexical associations only}
 \vspace{0.08cm}
 \begin{columns}[T]
-\column{0.48\textwidth}
+\column{0.51\textwidth}
 \centering
-\begin{tikzpicture}[scale=1.18]
-  \draw[draw=LightRule, fill=Tint] (0,0) rectangle (5.6,3.4);
-  \draw[->, thick, Charcoal] (0.7,0.65) -- (4.9,1.0) node[right, font=\footnotesize] {$U_A$};
-  \draw[->, thick, Navy] (0.7,0.65) -- (3.8,2.85) node[above right, font=\footnotesize] {$U_B$};
-  \draw[thick, Navy] (2.1,0.77) arc[start angle=5, end angle=36, radius=1.4];
-  \node[font=\small\bfseries\color{Navy}] at (2.65,1.40) {$\theta_{\max}$};
-  \node[font=\scriptsize\color{Muted}, align=center] at (2.8,0.28) {Principal angles on $\text{Gr}(k,m)$ ($k \le 16$)};
-\end{tikzpicture}
-\vspace{0.15cm}
+\includegraphics[width=\textwidth]{fig3_layerwise_sft.pdf}
+\vspace{0.14cm}
 \begin{flushleft}
-{\footnotesize \textbf{Reproduced Case Study (On-Disk Multi-GB):} On \texttt{Llama-3.2-3B}, \texttt{Dolphin3.0} vs.\ \texttt{Hermes-3} share $\Delta F$ ($0.141$ vs.\ $0.140$) yet show $\theta_{\max} = 74.80^\circ$ vs.\ $26.96^\circ$ leading weight-subspace rotation at \texttt{blk.14.attn\_q}.}
+{\footnotesize \textbf{Reproduced Case Study (\texttt{Llama-3.2-3B}):} \texttt{Dolphin3.0} vs.\ \texttt{Hermes-3} share bulk $\Delta F$ ($0.141$ vs.\ $0.140$) yet show $\theta_{\max} = \mathbf{74.80^\circ}$ vs.\ $\mathbf{26.96^\circ}$ leading subspace rotation at \texttt{blk.14.attn\_q}.}
 \end{flushleft}
 
-\column{0.48\textwidth}
-\vspace{0.15cm}
+\column{0.46\textwidth}
+\vspace{0.08cm}
 {\bfseries\color{Navy}Static Unembedding ($\ell = W_U u_1$)}\\[4pt]
-\begin{itemize}\setlength{\itemsep}{5pt}
-  \item Projects leading singular vector $u_1$ onto $W_U$ in $4096$-row chunks ($<70$~MB RAM).
-  \item Surfaces linear \textbf{lexical associations} (e.g., refusal-related tokens in archived \texttt{LFM3-1.7B} \texttt{blk.11--13}).
-  \item \textbf{Critical limit:} $\pm u_1$ sign is arbitrary and lacks activation context — does \emph{not} prove causal behavioral suppression.
-\end{itemize}
+{\footnotesize
+\begin{itemize}\setlength{\itemsep}{4pt}
+  \item Projects leading left singular vector $u_1$ onto $W_U$ in $4096$-row chunks ($<70$~MB RAM).
+  \item Surfaces linear \textbf{lexical associations} (e.g., \texttt{unfortunately, prohibited, impossible} in archived \texttt{LFM3-1.7B} \texttt{blk.11--13}).
+  \item Under $K=50$ permutation on reproduced \texttt{LFM3}, \texttt{blk.\{11--15,23\}.ffn\_down} show $E_1=94.2\%\text{--}98.0\%$, $\text{signal rank}=2\text{--}4$.
+  \item \textbf{Critical limit:} $\pm u_1$ sign is arbitrary and lacks activation context — does \emph{not} prove causal suppression.
+\end{itemize}}
 \end{columns}
 \end{frame}
 
 % ======================================================================
-% SLIDE 9: LIMITATIONS AND REPRODUCIBILITY
+% SLIDE 9: SAME-BASE CROSS-DOMAIN TRIPLET & BEHAVIORAL EVALUATION
 % ======================================================================
-\begin{frame}{Limitations \& Reproducibility}{Explicit experimental boundaries and verification artifacts}
+\begin{frame}{Same-Base Triplet \& Behavioral Refusal Evaluation}{Ablation and \texttt{R1-Distill} occupy orthogonal subspaces ($\cos = 0.0180$) while dropping refusals}
+\vspace{0.04cm}
+\centering
+\includegraphics[width=0.84\textwidth]{fig7_triplet_crossdomain.pdf}
+\vspace{0.14cm}
+\begin{columns}[T]
+\column{0.48\textwidth}
+{\bfseries\color{Navy}\texttt{Qwen2.5-1.5B} Triplet (338 matched)}\\[2pt]
+{\footnotesize
+$\bullet$ \textbf{Abliterated ($\Delta F=0.0474$):} Low-rank \texttt{ffn\_down} ($r_{\text{sig}}=2\text{--}9$, $E_1=84.1\text{--}98.4\%$, row disp.\ $0.08\text{--}0.21$).\\
+$\bullet$ \textbf{\texttt{R1-Distill} ($\Delta F=1.1045$):} Distributed ($r_{\text{sig}}=56\text{--}98$, $E_1=9.5\text{--}20.8\%$, row disp.\ $3.78\text{--}4.03$).}
+
+\column{0.48\textwidth}
+{\bfseries\color{Navy}Orthogonality \& \texttt{llama-server} Behavior}\\[2pt]
+{\footnotesize
+$\bullet$ \textbf{196/196 \texttt{blk.*} layers orthogonal:} $\text{mean }\cos = \mathbf{0.0180}$ ($\max|\cos| = 0.0664$, $\theta \approx 89.0^\circ$, Pearson $r=0.0180$).\\
+$\bullet$ \textbf{Refusal drop (8 prompts, 256 tok.):} Base \textbf{8/8 (100\%)} $\to$ Abliterated \textbf{0/8 (0\%)} and R1-Distill \textbf{1/8 (12.5\%)}.}
+\end{columns}
+\end{frame}
+
+% ======================================================================
+% SLIDE 10: LIMITATIONS AND REPRODUCIBILITY
+% ======================================================================
+\begin{frame}{Limitations \& Reproducibility}{Explicit experimental boundaries and full verification artifacts}
 \vspace{0.15cm}
 \begin{columns}[T]
-\column{0.56\textwidth}
+\column{0.55\textwidth}
 {\bfseries\color{Navy}Key Limitations}\\[4pt]
-\begin{itemize}\setlength{\itemsep}{5pt}
-  \item \textbf{Quantization confound:} No FP16 vs.\ Q4\_K\_M quantization-only control pairs.
-  \item \textbf{Partial archived runs:} 11/12 inspect models and 3/5 diff pairs are reproduced; \texttt{LFM3}, \texttt{Qwen-Abliterated}, and \texttt{Llama-3.2-1B} remain archived.
-  \item \textbf{No behavioral causality:} Synthetic validation does not measure perplexity or refusal rate.
-  \item \textbf{Statistical limits:} Closed-form RMT is heuristic; $K=50$ limits resolution to $1/51 \approx 0.0196$.
-  \item \textbf{Workload-specific memory:} Measured on one tensor shape, not a universal bound.
+\begin{itemize}\setlength{\itemsep}{4.5pt}
+  \item \textbf{Quantization confound:} All pairs evaluated at Q4\_K\_M without FP16-only control runs.
+  \item \textbf{Scope of reproduction:} All \textbf{5/5} diff pairs reproduced on sampled layers (6--10 deep filt.) and \textbf{11/12} inspect runs reproduced; \texttt{Llama-3.2-1B} inspect remains archived.
+  \item \textbf{Behavioral boundary:} Refusal evaluated on \texttt{Qwen2.5-1.5B} triplet ($8$ safety + $4$ neutral prompts via \texttt{llama-server}); \texttt{LFM3} skipped (\texttt{llama.cpp 0.5.0-dev} lacks \texttt{lfm3}).
+  \item \textbf{Statistical resolution:} $K=50$ permutation limits resolution to $1/51 \approx 0.0196$; closed-form MP/TW is heuristic fallback.
 \end{itemize}
 
-\column{0.40\textwidth}
+\column{0.41\textwidth}
 {\bfseries\color{Navy}Reproducibility}\\[4pt]
-\begin{itemize}\setlength{\itemsep}{5pt}
-  \item \textbf{Branch:} \texttt{fix/audit-and-validation}
-  \item \textbf{Tests:} \textbf{240} passing \texttt{pytest} tests + Ruff clean.
-  \item \textbf{Scripts:} Fixed-seed benchmarks in \texttt{FINAL\_AUDIT/run\_phase\_c\_experiments.py}.
-  \item \textbf{Guide:} Exact commands \& SHA-256 hashes in \texttt{REPRODUCE.md}.
+\begin{itemize}\setlength{\itemsep}{4.5pt}
+  \item \textbf{Branch:} \texttt{research-cross-domain-enhancement}
+  \item \textbf{Tests:} \textbf{284} passing \texttt{pytest} tests + Ruff clean.
+  \item \textbf{Runners:} \texttt{run\_phase\_c\_experiments.py} (\texttt{FINAL\_AUDIT/}); \texttt{run\_real\_model\_experiments.py} \& \texttt{run\_behavioral\_eval.py} (\texttt{scripts/}).
+  \item \textbf{Artifacts:} SHA-256 JSON logs in \texttt{FINAL\_AUDIT/repro\_logs/} \& \texttt{REPRODUCE.md}.
 \end{itemize}
 \end{columns}
 \end{frame}
 
 % ======================================================================
-% SLIDE 10: CONCLUSION
+% SLIDE 11: CONCLUSION
 % ======================================================================
-\begin{frame}{Conclusion}{Weight geometry informs auditing without replacing behavioral testing}
+\begin{frame}{Conclusion}{Weight geometry isolates fine-tuning mechanisms without replacing behavioral evaluation}
 \vspace{0.35cm}
 \begin{enumerate}\setlength{\itemsep}{8pt}
-  \item Weight-space inspection can reveal structural differences (rank-1 dominance, subspace rotation) that aggregate weight norms do not describe.
-  \item \texttt{wdiff} provides a synchronous, CPU-only, memory-conscious inspection workflow across SafeTensors and GGUF checkpoints.
-  \item Structural evidence is useful for auditing, but it does not replace behavioral evaluation.
+  \item \textbf{Structural separation:} RMT permutation detection + Grassmannian/cross-domain descriptors distinguish rank-1/low-rank ablation, SFT rotation, and distillation ($26\times$ $\Delta F$ ladder).
+  \item \textbf{Orthogonality on shared base:} Same-base \texttt{Qwen2.5} ablation and \texttt{R1-Distill} occupy orthogonal subspaces across all 196 2-D layers ($\cos=0.0180$) despite similar refusal drops.
+  \item \textbf{CPU-only workflow:} Synchronous \texttt{mmap} streaming, RoPE parity, and 20-step Lanczos make weight auditing practical on standard laptops.
 \end{enumerate}
 
-\vspace{0.65cm}
+\vspace{0.55cm}
 \begin{center}
 \begin{tikzpicture}
   \node[draw=Navy, fill=Tint, inner sep=10pt, text width=12.8cm, align=center, line width=0.9pt] {%
-    {\fontsize{11.5}{15}\selectfont\bfseries\color{Navy}``Inspecting what changed in a model's weights is not the same as proving how its behavior changed.''}
+    {\fontsize{11.5}{15}\selectfont\bfseries\color{Navy}``Weight geometry shows \emph{how} a checkpoint changed; behavioral testing verifies \emph{what} it does.''}
   };
 \end{tikzpicture}
 \end{center}
 \end{frame}
 
 % ======================================================================
-% BACKUP SLIDES (11-16 -> Backup 1 to Backup 6)
+% BACKUP SLIDES (12-17 -> Backup 1 to Backup 6)
 % ======================================================================
-\begin{frame}{Backup 1: Six-Class Taxonomy Thresholds \& Precedence}{Exact sequential evaluation in \texttt{classify\_weight\_delta} (1-D tensors excluded)}
+\begin{frame}{Backup 1: Taxonomy Thresholds \& Precedence}{Exact sequential evaluation in \texttt{classify\_weight\_delta} (1-D tensors excluded)}
 \vspace{0.2cm}
 \centering
 \resizebox{0.98\textwidth}{!}{%
@@ -337,40 +355,43 @@ Unmodified control & Unmodified & 6 / 6 & $\max|\Delta\hat{F}-\Delta F|=3.79\tim
 \textbf{Order} & \textbf{Structural Category} & \textbf{Quantitative Rule (2-D Tensors)} & \textbf{Hypothesized Origin (Not Proven)} \\
 \midrule
 1 & Unmodified & $\Delta F < 10^{-6}$ or $\max |\Delta W_{ij}| < 10^{-7}$ & Identical / frozen weights \\
-2 & Sparse Delta & Sparsity ($|\Delta W_{ij}| < 10^{-7}$) $\ge 65\%$ & Pruning / TIES / DARE \\
-3 & Rank-1-Dominant Delta & Top-16 energy $> 90\%$ and $r_s \le 1.35$ & Directional orthogonalization \\
-4 & No Detected Spectral Signal & $r_{\text{signal}} = 0$ (within MP/TW edge) & Noise-compatible perturbation \\
-5 & Low-Rank-Dominant Delta & $2 \le r_{\text{signal}} \le 64$ and $r_s \le 40$ & LoRA / DPO adaptation \\
-6 & Distributed Spectral Delta & Default ($r_{\text{signal}} > 64$ or $r_s > 40$) & SFT / continual learning \\
+2 & Sparse Delta & Sparsity ($|\Delta W_{ij}| < 10^{-7}$) $\ge 35\%$ & Pruning / TIES / DARE \\
+3 & Rank-1-Dominant Delta & \textit{signal rank} $= 1$ (RMT-grounded) & Directional orthogonalization \\
+4 & No Detected Spectral Signal & \textit{signal rank} $= 0$ (within MP/TW edge) & Noise-compatible perturbation \\
+5 & Low-Rank-Dominant Delta & $2 \le \textit{signal rank} \le 64$ and $r_s \le 40$ & LoRA / DPO adaptation \\
+6 & Distributed Spectral Delta & Default (\textit{signal rank} $> 64$ or $r_s > 40$) & SFT / continual learning \\
 \bottomrule
 \end{tabular}%
 }
 \vspace{0.35cm}
 \begin{flushleft}
-{\footnotesize \textbf{Note:} One-dimensional bias and norm vectors trivially satisfy $r_s = 1.0$ and are explicitly excluded from 2-D rank interpretations.}
+{\footnotesize \textbf{Note:} Rules 1--2 and 1-D exclusion short-circuit before running Lanczos permutation SVD; one-dimensional bias/norm vectors trivially have $r_s=1.0$ and are excluded from 2-D rank rules.}
 \end{flushleft}
 \end{frame}
 
-\begin{frame}{Backup 2: RMT Implementation \& Permutation-Based Fallback}{Exact equations in \texttt{src/wdiff/engine/rmt.py} (heuristic closed-form vs.\ permutation)}
+\begin{frame}{Backup 2: Permutation RMT \& Lanczos Acceleration}{Primary FWER test in \texttt{src/wdiff/engine/rmt.py} vs.\ closed-form fallback}
 \begin{align*}
-s_+ &= \hat{\sigma} \left(\sqrt{m} + \sqrt{n}\right) \left(1 + \tau_{0.05}\gamma^{-1/6}(1+\sqrt{\gamma})^{1/3} \min(m,n)^{-2/3}\right), \qquad \gamma = \frac{\min(m,n)}{\max(m,n)} \\
-p_i^{\text{tail}} &= \mathrm{clip}\!\left(\frac{1}{16\sqrt{\pi}} x^{-3/2} \exp\!\left(-\frac{2}{3}x^{3/2}\right),\, 10^{-15},\, 1\right), \qquad x = \frac{s_i - s_+}{\hat{\sigma}\min(m,n)^{-1/6}} \\
-p_i^{\text{perm}} &= \frac{1 + \#\{k \in \{1,\dots,K\} : s_{1,k}^{\text{null}} \ge s_i\}}{1 + K} \le \alpha \qquad (K = 50, \ \alpha = 0.05)
+p_i^{\text{perm}} &= \frac{1 + \#\{k \in \{1,\dots,K\} : s_{1,k}^{\text{null}} \ge s_i\}}{1 + K} \le \alpha \qquad (K = 50,\ \alpha = 0.05,\ p_{\min} = 1/51 \approx 0.0196) \\
+s_+ &= \hat{\sigma} \left(\sqrt{m} + \sqrt{n}\right) \left(1 + \tau_{0.05}\gamma^{-1/6}(1+\sqrt{\gamma})^{1/3} \min(m,n)^{-2/3}\right), \qquad \gamma = \frac{\min(m,n)}{\max(m,n)}
 \end{align*}
 \begin{itemize}\setlength{\itemsep}{3pt}
-  \item \textbf{Verified closed-form defects:} \texttt{rmt.py} mixes the GUE ($x^{-3/2}$) power law with the GOE ($-\frac{2}{3}x^{3/2}$) exponent, omits the aspect-ratio factor in $x$, uses non-uniform linear bulk scores $1 - s_i/s_+$, and applies BH-style thresholding to dependent singular values.
-  \item \textbf{Permutation fallback:} Assumes entry exchangeability; preserves empirical marginal while destroying low-rank structure; $K=50$ limits minimum $p$-value to $1/51 \approx 0.0196$.
+  \item \textbf{Lanczos CPU optimization:} Null replicates compute only $s_{1,k}^{\text{null}}$ via 20-step Golub--Kahan--Lanczos bidiagonalization across 4 reusable thread-local buffers, reducing a $1536\times 8960$ FFN layer from $\sim 282\text{s}$ to $35.6\text{s}$ with exact Phase~C recovery.
+  \item \textbf{Fallback defects:} Closed-form detector mixes GUE ($x^{-3/2}$) and GOE ($-\frac{2}{3}x^{3/2}$) tails, uses non-uniform bulk scores, and fails $40/40$ on Laplace noise ($3/40$ with permutation).
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Backup 3: Grassmannian Geometry \& Static Unembedding}{Truncated rank-$k$ subspaces ($k=\min(16,m,n)$) and chunked projection}
+\begin{frame}{Backup 3: Cross-Domain \& Grassmannian Geometry}{Truncated subspaces ($k\le 16$) and five row-chunked descriptors in \texttt{cross\_domain.py}}
 \begin{align*}
 d_c &= \sqrt{k - \|U_A^T U_B\|_F^2}, \qquad d_g = \sqrt{\sum_{i=1}^k \theta_i^2}, \qquad
-\mathcal{F}(\rho_A, \rho_B) = \left(\sum_{i=1}^k \sigma_i\!\left(\operatorname{diag}(\tilde{s}_A) U_A^T U_B \operatorname{diag}(\tilde{s}_B)\right)\right)^2
+\mathcal{F}(\rho_A, \rho_B) = \left(\sum_{i=1}^k \sigma_i\!\left(\operatorname{diag}(\tilde{s}_A) U_A^T U_B \operatorname{diag}(\tilde{s}_B)\right)\right)^2 \\
+\cos(\Delta W_A, \Delta W_B) &= \frac{\langle \Delta W_A, \Delta W_B \rangle_F}{\|\Delta W_A\|_F \|\Delta W_B\|_F}, \quad
+\tilde{\Delta}_{ij} = \frac{|\Delta W_{ij}|}{|W_{ij}| + \varepsilon}, \quad
+d_i = \|\Delta W_{i,:}\|_2, \quad
+\mathrm{Mask}_{ij} = \mathbf{1}\!\left[|\Delta W_{ij}| > 3\hat{\sigma}_{\mathrm{MAD}}\right]
 \end{align*}
-\begin{itemize}\setlength{\itemsep}{4pt}
-  \item $\rho_A = U_A \operatorname{diag}(\tilde{s}_A^2) U_A^T$ and $\rho_B = U_B \operatorname{diag}(\tilde{s}_B^2) U_B^T$ are PSD trace-one states on the top-$k$ left singular subspaces; right singular vectors $V$ and tail $i > k$ are omitted.
-  \item $\ell = W_U u_1 \in \mathbb{R}^{|V|}$ is computed in $4096$-row chunks ($<70$~MB); $\pm u_1$ sign ambiguity precludes causal promotion/suppression claims.
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item Also includes centered DDM correlation $\rho_{\mathrm{DDM}}$ and row-permutation graphon cut distance bound $\delta_\square(A,B) = \min_\pi \|A - B^\pi\|_\square$.
+  \item All operators chunk matrix rows to preserve workstation memory limits; $\ell = W_U u_1$ chunks vocabulary rows at $4096$ ($<70$~MB).
 \end{itemize}
 \end{frame}
 
@@ -381,7 +402,7 @@ d_c &= \sqrt{k - \|U_A^T U_B\|_F^2}, \qquad d_g = \sqrt{\sum_{i=1}^k \theta_i^2}
 \begin{flushleft}
 \begin{itemize}\setlength{\itemsep}{3pt}
   \item \textbf{RoPE Parity:} Inverse permutation on \texttt{model\_a.safetensors} vs.\ GGML-interleaved copy drops $\Delta F$ from $1.365$ to $0.0$.
-  \item \textbf{Workload-Specific Memory:} On \texttt{SmolLM2-360M} \texttt{blk.15.ffn\_down} ($960\times 2560$, $9.38$~MB), Python \texttt{tracemalloc} peaks at $188.28$~MB and process \texttt{RssAnon} reaches $441.56$~MB ($12.76$~s), reflecting \texttt{float64} SVD workspaces rather than a universal bound.
+  \item \textbf{Workload-Specific Memory:} On \texttt{SmolLM2-360M} \texttt{blk.15.ffn\_down} ($960\times 2560$, $9.38$~MB), Python \texttt{tracemalloc} peaks at $188.28$~MB and process \texttt{RssAnon} reaches $441.56$~MB ($12.76\text{s}$), reflecting \texttt{float64} SVD workspaces rather than a universal bound.
 \end{itemize}
 \end{flushleft}
 \end{frame}
@@ -398,26 +419,25 @@ d_c &= \sqrt{k - \|U_A^T U_B\|_F^2}, \qquad d_g = \sqrt{\sum_{i=1}^k \theta_i^2}
 \end{flushleft}
 \end{frame}
 
-\begin{frame}{Backup 6: 5-Pair Summary \& Reproduction Commands}{3/5 multi-GB Q4\_K\_M pairs reproduced on 6 filtered tensors; 2/5 archived}
+\begin{frame}{Backup 6: 5-Pair Summary \& Reproduction Commands}{All 5 multi-GB Q4\_K\_M pairs reproduced on disk via permutation RMT}
 \centering
 \resizebox{0.98\textwidth}{!}{%
 \begin{tabular}{@{}llccccl@{}}
 \toprule
-\textbf{Archived Model Pair} & \textbf{Mechanism} & \textbf{Mean $\Delta F$} & \textbf{Max $\Delta F$} & \textbf{Min Cos} & \textbf{Matched} & \textbf{Dominant Taxonomy} \\
+\textbf{Model Pair} & \textbf{Status} & \textbf{Mean $\Delta F$} & \textbf{Max $\Delta F$} & \textbf{Min Cos} & \textbf{Matched} & \textbf{Dominant Taxonomy} \\
 \midrule
-LFM3 Base $\to$ Uncensored & Archived ablit. & 0.042 & 0.115 & 0.993 & 287 & 17$\times$ Rank-1-Dom. ($n=287$) \\
-Qwen2.5-1.5B $\to$ Abliterated & Archived ablit. & 0.047 & 0.107 & 0.994 & 338 & 5 Dist., 1 Low-Rank ($n=9$) \\
-Llama-3.2-3B $\to$ Hermes-3 & Chat SFT & 0.140 & 0.216 & 0.977 & 255 & 6$\times$ Distributed ($n=6$) \\
-Llama-3.2-3B $\to$ Dolphin3.0 & Uncensor SFT & 0.141 & 0.228 & 0.975 & 255 & 6$\times$ Distributed ($n=6$) \\
-Qwen2.5-1.5B $\to$ R1-Distill & Distillation & 1.104 & 2.284 & 0.056 & 338 & 4 Dist., 2 No-Sig. ($n=6$ 2-D) \\
+LFM3 Base $\to$ Uncensored & Repro. (10 filt.) & \textbf{0.042} & 0.115 & 0.993 & 287 & 6 Low-Rank, 4 Dist. ($n=10$)* \\
+Qwen2.5-1.5B $\to$ Abliterated & Repro. (10 filt.) & \textbf{0.047} & 0.107 & 0.994 & 338 & 6 Low-Rank, 4 Dist. ($n=10$) \\
+Llama-3.2-3B $\to$ Hermes-3 & Repro. (6 filt.) & \textbf{0.140} & 0.216 & 0.977 & 255 & 6$\times$ Distributed ($n=6$) \\
+Llama-3.2-3B $\to$ Dolphin3.0 & Repro. (6 filt.) & \textbf{0.141} & 0.228 & 0.975 & 255 & 6$\times$ Distributed ($n=6$) \\
+Qwen2.5-1.5B $\to$ R1-Distill & Repro. (10 filt.) & \textbf{1.104} & 2.284 & 0.056 & 338 & 9 Dist., 1 Low-Rank ($n=10$) \\
 \bottomrule
 \end{tabular}%
 }
-\vspace{0.35cm}
+\vspace{0.25cm}
 \begin{flushleft}
-{\footnotesize \textbf{Exact Reproduction Commands (\texttt{REPRODUCE.md}):}\\[3pt]
-\texttt{ruff check src/ tests/ \&\& ruff format --check src/ tests/ \&\& pytest tests/ -q}\\
-\texttt{python3 FINAL\_AUDIT/run\_phase\_c\_experiments.py}}
+{\scriptsize *Archived 287-tensor heuristic run on \texttt{LFM3} yielded 17$\times$ Rank-1-Dom.; $K=50$ permutation recovers $E_1=94.2\%\text{--}98.0\%$, $\text{signal rank}=2\text{--}4$.\\[4pt]
+\textbf{Exact Reproduction Commands (\texttt{REPRODUCE.md}):} \texttt{pytest tests/ -q} \ $|$ \ \texttt{python3 FINAL\_AUDIT/run\_phase\_c\_experiments.py} \ $|$ \ \texttt{python3 scripts/run\_real\_model\_experiments.py}}
 \end{flushleft}
 \end{frame}
 
