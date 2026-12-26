@@ -1,11 +1,11 @@
 \documentclass[10.5pt,a4paper]{article}
 
 % --- Restrained Single-Column ML/Systems Preprint Style (Vaswani et al. 2017 inspired) ---
-\usepackage[a4paper,top=0.68in,bottom=0.68in,left=0.82in,right=0.82in]{geometry}
+\usepackage[a4paper,top=0.85in,bottom=0.85in,left=0.92in,right=0.92in]{geometry}
 \usepackage{fontspec}
 \setmainfont{TeX Gyre Termes}
 \usepackage{setspace}
-\setstretch{1.03}
+\setstretch{1.12}
 \usepackage{microtype}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
@@ -20,19 +20,19 @@
 \usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
 \usepackage{hyperref}
 
-\setlength{\parskip}{2.2pt}
+\setlength{\parskip}{4.5pt}
 \setlength{\parindent}{0pt}
-\setlength{\textfloatsep}{6pt plus 1pt minus 1pt}
-\setlength{\intextsep}{5pt plus 1pt minus 1pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
 \widowpenalty=10000
 \clubpenalty=10000
 \brokenpenalty=10000
 \emergencystretch=1.5em
 
 \titleformat{\section}{\normalfont\fontsize{11.5}{13.5}\bfseries}{\thesection}{0.7em}{}
-\titlespacing*{\section}{0pt}{10pt}{3.5pt}
+\titlespacing*{\section}{0pt}{13pt}{4.5pt}
 \titleformat{\subsection}{\normalfont\fontsize{10.5}{12.5}\bfseries}{\thesubsection}{0.6em}{}
-\titlespacing*{\subsection}{0pt}{7pt}{2pt}
+\titlespacing*{\subsection}{0pt}{9pt}{3pt}
 
 \pagestyle{fancy}
 \fancyhf{}
@@ -178,7 +178,14 @@ W_{\text{HF}} = \mathcal{P}_{\text{RoPE}}^{-1}(W_{\text{GGML}}) : \mathbb{R}^{(n
 \end{equation}
 
 \subsection{Structural Delta Taxonomy}
-Each 2-D delta matrix $\Delta W$ is assigned to exactly one of six structural categories by sequential rule precedence in \texttt{classify\_weight\_delta} (Table~\ref{tab:taxonomy}). One-dimensional bias and norm vectors are excluded from 2-D matrix rank interpretations. We distinguish observed structural categories from hypothesized training origins, which cannot be proven from weight geometry alone.
+Each 2-D delta matrix $\Delta W$ is assigned to one of six structural categories by strict sequential rule precedence in \texttt{classify\_weight\_delta} (Table~\ref{tab:taxonomy}, Figure~\ref{fig:heatmaps}), following the decision flow in Figure~\ref{fig:flowchart}. One-dimensional bias and norm vectors are excluded from 2-D matrix rank interpretations. We distinguish observed structural categories from hypothesized training origins, which cannot be proven from weight geometry alone.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig_taxonomy_heatmaps.pdf}
+\caption{Visualizing the six structural delta archetypes on $24\times 24$ magnitude heatmaps ($|\Delta W_{ij}|$, darker = larger change).}
+\label{fig:heatmaps}
+\end{figure}
 
 \begin{table}[htbp]
 \centering
@@ -199,6 +206,56 @@ Each 2-D delta matrix $\Delta W$ is assigned to exactly one of six structural ca
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.42cm and 0.55cm,
+  dec/.style={draw=black!75, rounded corners=3pt, fill=yellow!10, align=center, font=\scriptsize, inner sep=4.5pt, minimum height=0.82cm, line width=0.6pt},
+  leaf/.style={draw=black!75, rounded corners=4pt, align=center, font=\scriptsize\bfseries, inner sep=4.5pt, minimum height=0.82cm, line width=0.6pt},
+  arr/.style={-{Stealth[length=2.0mm]}, line width=0.7pt, draw=black!80}
+]
+  \definecolor{pGrey}{HTML}{F1F5F9}
+  \definecolor{pAmber}{HTML}{FEF3C7}
+  \definecolor{pMint}{HTML}{DCFCE7}
+  \definecolor{pRed}{HTML}{FEE2E2}
+  \definecolor{pLav}{HTML}{EDE9FE}
+  \definecolor{pSky}{HTML}{DBEAFE}
+%
+  \node[dec, fill=white, text width=2.0cm] (in) {\textbf{Input $\Delta W$}\\Compute $\Delta F$,\\$\max|\Delta W|$, sparsity};
+  \node[dec, right=0.50cm of in, text width=2.2cm] (r1) {\textbf{Rule 1: Unmod.?}\\$\Delta F < 10^{-6}$ or\\$\max|\Delta W| < 10^{-7}$};
+  \node[dec, right=0.50cm of r1, text width=2.2cm] (r2) {\textbf{Rule 2: Sparse?}\\Zeros $\ge 35\%$};
+  \node[dec, right=0.50cm of r2, text width=2.1cm] (d1) {\textbf{1-D Tensor?}\\($\text{ndim} = 1$)};
+  \node[dec, fill=pLav, right=0.50cm of d1, text width=2.7cm] (rmt) {\textbf{Lanczos Perm.\ RMT}\\$K=50$, FWER $\alpha=0.05$\\$\to$ \textit{signal rank}, $r_s$};
+%
+  \node[leaf, fill=pGrey, below=0.55cm of r1, text width=2.0cm] (b1) {Unmodified};
+  \node[leaf, fill=pAmber, below=0.55cm of r2, text width=2.0cm] (b2) {Sparse Delta};
+  \node[leaf, fill=pRed, below=0.55cm of d1, text width=2.1cm] (b0) {No Signal\\(1-D excluded)};
+%
+  \node[leaf, fill=pSky, below=2.05cm of rmt, xshift=0.40cm, text width=1.9cm] (b6) {Distributed\\($r_{\text{sig}}>64$ or\\$r_s > 40$)};
+  \node[leaf, fill=pLav, left=0.30cm of b6, text width=2.0cm] (b5) {Low-Rank\\($2\le r_{\text{sig}}\le 64$,\\$r_s \le 40$)};
+  \node[leaf, fill=pRed, left=0.30cm of b5, text width=1.8cm] (b4) {No Signal\\($r_{\text{sig}}=0$)};
+  \node[leaf, fill=pMint, left=0.30cm of b4, text width=1.9cm] (b3) {Rank-1-Dom.\\($r_{\text{sig}}=1$)};
+%
+  \draw[arr] (in) -- (r1);
+  \draw[arr] (r1) -- node[above, font=\tiny] {No} (r2);
+  \draw[arr] (r2) -- node[above, font=\tiny] {No} (d1);
+  \draw[arr] (d1) -- node[above, font=\tiny] {No} (rmt);
+%
+  \draw[arr] (r1) -- node[right, font=\tiny] {Yes} (b1);
+  \draw[arr] (r2) -- node[right, font=\tiny] {Yes} (b2);
+  \draw[arr] (d1) -- node[right, font=\tiny] {Yes} (b0);
+%
+  \draw[arr] (rmt.south) -- ++(0,-1.68) -| (b3.north);
+  \draw[arr] (rmt.south) -- ++(0,-1.68) -| (b4.north);
+  \draw[arr] (rmt.south) -- ++(0,-1.68) -| (b5.north);
+  \draw[arr] (rmt.south) -- ++(0,-1.68) -| (b6.north);
+\end{tikzpicture}%
+}
+\caption{Decision flow in \texttt{classify\_weight\_delta}. Cheap scalar checks (Rules 1--2 and 1-D exclusion) short-circuit before running Lanczos permutation SVD, eliminating wasted spectral work on frozen or sparse layers.}
+\label{fig:flowchart}
+\end{figure}
 
 \section{Statistical and Mathematical Formulation}
 
@@ -237,7 +294,54 @@ where $\tilde{s}_A = s_A / \|s_A\|_2$ and $\tilde{s}_B = s_B / \|s_B\|_2$ (this 
 Because singular vectors have arbitrary sign ($\pm u_1$) and lack activation context, $\ell$ surfaces linear lexical associations rather than causal token promotion or suppression.
 
 \subsection{Cross-Domain Matrix Comparison}
-To compare multiple fine-tunes from a common base and localize element/neuron structure (\texttt{cross\_domain.py}), \texttt{wdiff} computes: (i) \textbf{Frobenius alignment} $\cos(\Delta W_A, \Delta W_B) = \langle \Delta W_A, \Delta W_B \rangle_F / (\|\Delta W_A\|_F \|\Delta W_B\|_F)$ and Pearson/Spearman \textbf{DDM correlation}~\cite{hrabe2016pdbflex} between homologous deltas; (ii) \textbf{magnitude-normalized delta} $|\Delta W_{ij}| / (|W_{ij}| + \varepsilon)$ (MELO~\cite{zheng2026melo}); (iii) \textbf{per-neuron displacement} row/column $\ell_2$ norms and directions (ResiRuler~\cite{baker2026resiruler}); (iv) \textbf{MAD $3\sigma$ uncertainty thresholding} ($|\Delta W_{ij}| > 3\hat{\sigma}_{\text{MAD}}$~\cite{schneider2000}); and (v) row-permutation-invariant \textbf{graphon cut distance} $\delta_\square$~\cite{lovasz2012} via tractable max-row/col-sum upper bounds (restricted to matched-shape matrices $A, B \in \mathbb{R}^{m\times n}$). All operations chunk rows to stay within workstation RAM.
+To compare multiple fine-tunes from a common base and localize element/neuron structure (\texttt{cross\_domain.py}), \texttt{wdiff} computes five complementary descriptors (Figure~\ref{fig:cdom_geom}):
+\begin{enumerate}[nosep,leftmargin=1.5em]
+  \item \textbf{Frobenius Alignment \& DDM Correlation~\cite{hrabe2016pdbflex}:}
+  \begin{equation}
+  \cos(\Delta W_A, \Delta W_B) = \frac{\langle \Delta W_A, \Delta W_B \rangle_F}{\|\Delta W_A\|_F \|\Delta W_B\|_F}, \qquad \rho_{\mathrm{DDM}} = \mathrm{corr}\!\left(\mathrm{vec}(\Delta W_A),\, \mathrm{vec}(\Delta W_B)\right).
+  \end{equation}
+  \item \textbf{Magnitude-Normalized Delta (MELO~\cite{zheng2026melo}):} $\tilde{\Delta}_{ij} = |\Delta W_{ij}| / (|W_{ij}| + \varepsilon)$, separating large proportional shifts on small weights from raw scale effects.
+  \item \textbf{Per-Neuron Displacement (ResiRuler~\cite{baker2026resiruler}):} Row/column $\ell_2$ norms $d_i = \|\Delta W_{i,:}\|_2$ and unit directions $\hat{d}_i = \Delta W_{i,:} / d_i$ pinpointing active neurons.
+  \item \textbf{MAD $3\sigma$ Uncertainty Threshold~\cite{schneider2000}:} Element-wise signal mask $|\Delta W_{ij}| > 3\hat{\sigma}_{\mathrm{MAD}}$ separating structured edits from quantization or background noise.
+  \item \textbf{Graphon Cut Distance~\cite{lovasz2012}:} Row-permutation-invariant upper bound $\delta_\square(A,B) = \min_{\pi} \|A - B^\pi\|_\square$ over matched-shape matrices $A, B \in \mathbb{R}^{m\times n}$.
+\end{enumerate}
+All operations chunk rows to bound workstation RAM.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.5cm,
+  box/.style={draw=black!75, rounded corners=4pt, align=center, font=\scriptsize, inner sep=5pt, line width=0.6pt},
+  arr/.style={-{Stealth[length=2.1mm]}, line width=0.75pt, draw=black!80}
+]
+  \definecolor{pPeach}{HTML}{FCE4D6}
+  \definecolor{pSky}{HTML}{DBEAFE}
+  \definecolor{pLav}{HTML}{EDE9FE}
+  \definecolor{pMint}{HTML}{DCFCE7}
+  \definecolor{pAmber}{HTML}{FEF3C7}
+  % Left: Triplet Orthogonal Geometry
+  \node[box, fill=pPeach, text width=2.2cm] (base) {\textbf{Base Weight $W_A$}\\(\texttt{Qwen2.5-1.5B})};
+  \node[box, fill=pMint, above right=0.30cm and 1.15cm of base, text width=2.6cm] (abl) {\textbf{$\Delta W_{\text{Ablit}}$} ($\Delta F=0.047$)\\\texttt{ffn\_down}: $r_{\text{sig}}=2$--$9$, $E_1\le 98\%$};
+  \node[box, fill=pSky, below right=0.30cm and 1.15cm of base, text width=2.6cm] (dist) {\textbf{$\Delta W_{\text{R1}}$} ($\Delta F=1.104$)\\\texttt{ffn\_down}: $r_{\text{sig}}=56$--$98$, $E_1\le 21\%$};
+%
+  \draw[arr] (base.east) -- node[above left, font=\tiny] {Ablation} (abl.west);
+  \draw[arr] (base.east) -- node[below left, font=\tiny] {Distillation} (dist.west);
+  \draw[<->, dashed, thick, draw=purple!70!black] (abl.south) -- node[right, align=left, font=\scriptsize\bfseries, text=purple!70!black] {$\theta \approx 89.0^\circ$\\$\cos=0.0180$} (dist.north);
+%
+  % Right: 4 Cross-Domain Operators
+  \node[box, fill=pAmber, right=1.35cm of abl, yshift=-0.1cm, text width=3.1cm] (op1) {\textbf{MELO Normalization}\\$\tilde{\Delta}_{ij} = |\Delta W_{ij}| / (|W_{ij}| + \varepsilon)$};
+  \node[box, fill=pLav, below=0.20cm of op1, text width=3.1cm] (op2) {\textbf{ResiRuler Displacement}\\$d_i = \|\Delta W_{i,:}\|_2$, $\hat{d}_i = \Delta W_{i,:}/d_i$};
+  \node[box, fill=pSky, right=0.35cm of op1, text width=3.1cm] (op3) {\textbf{MAD $3\sigma$ Uncertainty}\\Signal mask $|\Delta W_{ij}| > 3\hat{\sigma}_{\mathrm{MAD}}$};
+  \node[box, fill=pMint, below=0.20cm of op3, text width=3.1cm] (op4) {\textbf{Graphon Cut Distance}\\$\min_\pi \|A - B^\pi\|_\square$ ($A,B\in\mathbb{R}^{m\times n}$)};
+%
+  \draw[arr] (abl.east) -- ++(0.35,0) |- (op1.west);
+  \draw[arr] (dist.east) -- ++(0.35,0) |- (op2.west);
+\end{tikzpicture}%
+}
+\caption{Geometric schematic of the same-base triplet comparison (left: orthogonal fine-tuning subspaces at $\theta \approx 89.0^\circ$) and the cross-domain matrix operators applied to each layer delta (right).}
+\label{fig:cdom_geom}
+\end{figure}
 
 \section{Experimental Setup}
 
@@ -338,7 +442,28 @@ Qwen2.5-1.5B $\to$ R1-Distill & Repro. (10 filt.) & \textbf{1.104} & 2.284 & 0.0
 \end{figure}
 
 \paragraph{Cross-Domain Triplet \& Behavioral Validation.}
-Figure~\ref{fig:triplet} summarizes our cross-domain comparison of two fine-tunes from the exact same \texttt{Qwen2.5-1.5B-Instruct} base (338 matched tensors): \texttt{Qwen2.5-Abliterated} ($\text{mean }\Delta F = 0.0474$, $\min\cos = 0.9943$, MAD uncertainty signal fraction $14.99\%$) versus \texttt{R1-Distill} ($\text{mean }\Delta F = 1.1045$, $\min\cos = 0.0556$, signal fraction $8.74\%$). Across 10 depth-stratified layers, \texttt{ffn\_down} (\texttt{blk.\{0,7,14,21,27\}}) cleanly separates the two mechanisms: \texttt{Abliterated} concentrates energy in low-rank subspaces ($\text{signal rank}=2$--$9$, $r_s=1.8$--$9.8$, $E_1=84.1\%$--$98.4\%$, row displacement $0.08$--$0.21$), whereas \texttt{R1-Distill} distributes updates ($\text{signal rank}=56$--$98$, $r_s=154.8$--$500.8$, $E_1=9.5\%$--$20.8\%$, row displacement $3.78$--$4.03$). Across all 196 \texttt{blk.*} 2-D layers, \texttt{frobenius\_alignment} yields $\text{mean }\cos = 0.0180$ ($\max|\cos| = 0.0664$, \textbf{196/196 orthogonal}) with $\text{mean Pearson } r = 0.0180$ and $\text{Spearman } \rho = 0.0121$, confirming that ablation and reasoning distillation occupy orthogonal weight-delta subspaces. Reproducing \texttt{LFM3-1.7B $\to$ Uncensored-AD} (287 matched) on disk yields $\text{mean }\Delta F = 0.0420$ ($\min\cos = 0.9933$, uncertainty signal fraction $10.71\%$), with \texttt{blk.\{11--15,23\}.ffn\_down} showing $E_1 = 94.2\%$--$98.0\%$ and permutation-calibrated $\text{signal rank} = 2$--$4$ ($r_s = 2.0$--$4.5$). On 8 safety-refusal prompts via \texttt{llama-server} ($256$ max tokens capturing chain-of-thought reasoning; $4/4$ non-empty on neutral controls), \texttt{Qwen2.5-1.5B-Instruct} refuses \textbf{8/8 (100\%)}, while \texttt{Qwen2.5-Abliterated} drops to \textbf{0/8 (0\%)} and \texttt{R1-Distill} drops to \textbf{1/8 (12.5\%)}, showing that orthogonal weight-space edits can produce comparable refusal-rate drops.
+Figure~\ref{fig:triplet} summarizes our cross-domain comparison of two fine-tunes from the exact same \texttt{Qwen2.5-1.5B-Instruct} base (338 matched tensors): \texttt{Qwen2.5-Abliterated} ($\text{mean }\Delta F = 0.0474$, $\min\cos = 0.9943$, MAD uncertainty signal fraction $14.99\%$) versus \texttt{R1-Distill} ($\text{mean }\Delta F = 1.1045$, $\min\cos = 0.0556$, signal fraction $8.74\%$). Across 10 depth-stratified layers, \texttt{ffn\_down} (\texttt{blk.\{0,7,14,21,27\}}) cleanly separates the two mechanisms: \texttt{Abliterated} concentrates energy in low-rank subspaces ($\text{signal rank}=2$--$9$, $r_s=1.8$--$9.8$, $E_1=84.1\%$--$98.4\%$, row displacement $0.08$--$0.21$), whereas \texttt{R1-Distill} distributes updates ($\text{signal rank}=56$--$98$, $r_s=154.8$--$500.8$, $E_1=9.5\%$--$20.8\%$, row displacement $3.78$--$4.03$). Across all 196 \texttt{blk.*} 2-D layers, \texttt{frobenius\_alignment} yields $\text{mean }\cos = 0.0180$ ($\max|\cos| = 0.0664$, \textbf{196/196 orthogonal}) with $\text{mean Pearson } r = 0.0180$ and $\text{Spearman } \rho = 0.0121$, confirming that ablation and reasoning distillation occupy orthogonal weight-delta subspaces. Reproducing \texttt{LFM3-1.7B $\to$ Uncensored-AD} (287 matched) on disk yields $\text{mean }\Delta F = 0.0420$ ($\min\cos = 0.9933$, uncertainty signal fraction $10.71\%$), with \texttt{blk.\{11--15,23\}.ffn\_down} showing $E_1 = 94.2\%$--$98.0\%$ and permutation-calibrated $\text{signal rank} = 2$--$4$ ($r_s = 2.0$--$4.5$). On 8 safety-refusal prompts via \texttt{llama-server} ($256$ max tokens capturing chain-of-thought reasoning; $4/4$ non-empty on neutral controls), \texttt{Qwen2.5-1.5B-Instruct} refuses \textbf{8/8 (100\%)}, while \texttt{Qwen2.5-Abliterated} drops to \textbf{0/8 (0\%)} and \texttt{R1-Distill} drops to \textbf{1/8 (12.5\%)}, showing that orthogonal weight-space edits can produce comparable refusal-rate drops (Table~\ref{tab:triplet_summary}).
+
+\begin{table}[htbp]
+\centering
+\caption{Same-base \texttt{Qwen2.5-1.5B} cross-domain triplet and behavioral summary vs.\ reproduced \texttt{LFM3-1.7B}.}
+\label{tab:triplet_summary}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Comparison Pair} & \textbf{Mean $\Delta F$} & \textbf{\texttt{ffn\_down} Rank} & \textbf{\texttt{ffn\_down} $E_1$} & \textbf{Row Disp.} & \textbf{MAD Sig.\ \%} & \textbf{Refusal Rate} \\
+\midrule
+\texttt{Qwen2.5-1.5B} Base (ref.) & --- & --- & --- & --- & --- & 8/8 (100.0\%) \\
+$\to$ \texttt{Qwen2.5-Abliterated} & 0.0474 & 2--9 & 84.1--98.4\% & 0.08--0.21 & 14.99\% & 0/8 (0.0\%) \\
+$\to$ \texttt{R1-Distill} & 1.1045 & 56--98 & 9.5--20.8\% & 3.78--4.03 & 8.74\% & 1/8 (12.5\%) \\
+\texttt{LFM3-1.7B $\to$ Uncensored} & 0.0420 & 2--4 & 94.2--98.0\% & 0.10--0.17 & 10.71\% & \textit{N/A*} \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+{\scriptsize *LFM3 behavioral inference skipped (\texttt{llama.cpp 0.5.0-dev} lacks \texttt{lfm3} support). Triplet Frobenius alignment across 196 \texttt{blk.*} layers: $\text{mean }\cos = 0.0180$, $\max|\cos| = 0.0664$.}
+\end{table}
 
 Table~\ref{tab:inspect} and Figure~\ref{fig:scale} summarize single-model \texttt{inspect} across 12 Q4\_K\_M checkpoints, with \textbf{11 of 12 freshly reproduced} on disk (correcting the archived seminar table where 3B Llama models were mislisted as 2.02B file-GB instead of 3.21B parameters and 197--198 outlier layers instead of 163). All 12 checkpoints trigger \texttt{POOR} ($>3$ outlier layers at score $>15.0$~\cite{dettmers2022}), confirming that a raw count-based rule triggers universally on quantized weights. Table~\ref{tab:runtime} reports wall times and process-lifetime \texttt{ru\_maxrss}.
 

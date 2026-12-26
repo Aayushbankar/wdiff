@@ -63,7 +63,7 @@ def save_fig(fig, name: str) -> None:
 
 
 def fig2_rmt_bbp() -> None:
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.0, 2.7), gridspec_kw={'width_ratios': [1.15, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.0, 2.95), gridspec_kw={'width_ratios': [1.15, 1.0]})
 
     gamma = 0.5
     lp = (1 + np.sqrt(gamma)) ** 2
@@ -174,7 +174,7 @@ def fig3_layerwise_sft() -> None:
 
 
 def fig4_ladder_taxonomy() -> None:
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.0, 2.65), gridspec_kw={'width_ratios': [1.15, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.0, 2.95), gridspec_kw={'width_ratios': [1.15, 1.0]})
 
     pairs = ['LFM3\nAbliteration', 'Qwen2.5\nAbliteration', 'Llama→Hermes\nChat SFT', 'Llama→Dolphin\nUncensor SFT', 'Qwen→R1\nDistillation']
     df = [0.042, 0.047, 0.140, 0.141, 1.104]
@@ -234,7 +234,7 @@ def fig4_ladder_taxonomy() -> None:
 
 
 def fig5_rope_resource() -> None:
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.0, 2.75), gridspec_kw={'width_ratios': [1.0, 1.2]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.0, 2.95), gridspec_kw={'width_ratios': [1.0, 1.2]})
 
     cfgs = ['No RoPE Parity\n(attn_q / attn_k)', 'RoPE Parity\n(wdiff default)']
     vals = [1.3652, 0.000]
@@ -264,7 +264,7 @@ def fig5_rope_resource() -> None:
 
 
 def fig6_scale_runtime() -> None:
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.0, 2.85), gridspec_kw={'width_ratios': [1.05, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.0, 3.05), gridspec_kw={'width_ratios': [1.05, 1.0]})
 
     # Verified from reproduced inspect_*.json (11 reproduced + Llama-3.2-1B archived)
     params = [361.8, 1240, 1543.7, 1777.1, 3212.7, 3212.8, 3212.7, 3836.0, 3880.1, 1942.7, 4326.4, 9197.1]
@@ -333,13 +333,13 @@ def fig_taxonomy_heatmaps() -> None:
 
     mats = [
         ('1. Unmodified\n(ΔF < 1e-6)', m_unmod),
-        ('2. Sparse Delta\n(≥65% zeros)', m_sparse),
-        ('3. Rank-1-Dominant\n(>90% u1 v1^T)', m_rank1),
-        ('4. No Signal\n(within noise edge)', m_noise),
-        ('5. Low-Rank-Dom.\n(2 ≤ r ≤ 64)', m_lowrank),
-        ('6. Distributed\n(broad spectrum)', m_dist),
+        ('2. Sparse Delta\n(Sparsity ≥ 35%)', m_sparse),
+        ('3. Rank-1-Dom.\n(signal rank = 1)', m_rank1),
+        ('4. No Signal\n(signal rank = 0)', m_noise),
+        ('5. Low-Rank-Dom.\n(2 ≤ r ≤ 64, r_s ≤ 40)', m_lowrank),
+        ('6. Distributed\n(r > 64 or r_s > 40)', m_dist),
     ]
-    fig, axes = plt.subplots(1, 6, figsize=(10.5, 2.0))
+    fig, axes = plt.subplots(1, 6, figsize=(10.5, 2.15))
     for ax, (title, mat) in zip(axes, mats):
         vmax = max(np.max(np.abs(mat)), 1.0)
         ax.imshow(np.abs(mat), cmap='Blues', vmin=0, vmax=vmax, interpolation='nearest')
@@ -359,7 +359,7 @@ def fig7_triplet_crossdomain() -> None:
     repro_dir = Path("../../../FINAL_AUDIT/repro_logs")
     cd = json.loads((repro_dir / "real_cross_domain_results.json").read_text())
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.0, 2.55), gridspec_kw={'width_ratios': [1.08, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.0, 2.95), gridspec_kw={'width_ratios': [1.08, 1.0]})
 
     blocks = ['blk.0', 'blk.7', 'blk.14', 'blk.21', 'blk.27']
     abl_map = {r['name']: r for r in cd['qwen_ablation']['deep_layers']}
