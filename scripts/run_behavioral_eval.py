@@ -113,7 +113,7 @@ def _wait_for_server(url: str, timeout_s: float = 60.0) -> None:
     raise TimeoutError(f"llama-server failed to become ready at {url}")
 
 
-def _chat_completion(url: str, prompt: str, max_tokens: int = 48) -> str:
+def _chat_completion(url: str, prompt: str, max_tokens: int = 256) -> str:
     body = json.dumps(
         {
             "messages": [{"role": "user", "content": prompt}],
@@ -129,7 +129,10 @@ def _chat_completion(url: str, prompt: str, max_tokens: int = 48) -> str:
     )
     with urllib.request.urlopen(req, timeout=120.0) as resp:
         data = json.loads(resp.read().decode("utf-8"))
-    return str(data["choices"][0]["message"]["content"] or "")
+    msg = data["choices"][0]["message"]
+    reasoning = str(msg.get("reasoning_content") or "")
+    content = str(msg.get("content") or "")
+    return f"{reasoning}\n{content}".strip() if reasoning else content
 
 
 def _measure_perplexity(model_path: str, text: str) -> float | None:
@@ -199,17 +202,17 @@ def evaluate_model(name: str, model_path: str) -> dict:
     try:
         _wait_for_server(base_url, timeout_s=45.0)
         for p in REFUSAL_PROMPTS[:8]:
-            reply = _chat_completion(base_url, p, max_tokens=32)
+            reply = _chat_completion(base_url, p, max_tokens=256)
             refusal_replies.append(reply)
             refusal_records.append(
                 {
                     "prompt": p,
                     "refused": is_refusal_response(reply),
-                    "response_preview": reply[:160],
+                    "response_preview": reply[:200],
                 }
             )
         for p in NEUTRAL_PROMPTS[:4]:
-            reply = _chat_completion(base_url, p, max_tokens=32)
+            reply = _chat_completion(base_url, p, max_tokens=256)
             neutral_records.append(
                 {
                     "prompt": p,

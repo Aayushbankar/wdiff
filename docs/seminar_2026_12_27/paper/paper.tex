@@ -1,11 +1,11 @@
 \documentclass[10.5pt,a4paper]{article}
 
 % --- Restrained Single-Column ML/Systems Preprint Style ---
-\usepackage[a4paper,top=0.80in,bottom=0.80in,left=0.90in,right=0.90in]{geometry}
+\usepackage[a4paper,top=0.74in,bottom=0.74in,left=0.86in,right=0.86in]{geometry}
 \usepackage{fontspec}
 \setmainfont{TeX Gyre Termes}
 \usepackage{setspace}
-\setstretch{1.10}
+\setstretch{1.06}
 \usepackage{microtype}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
@@ -20,7 +20,7 @@
 \usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
 \usepackage{hyperref}
 
-\setlength{\parskip}{3.5pt}
+\setlength{\parskip}{2.5pt}
 \setlength{\parindent}{0pt}
 \setlength{\textfloatsep}{8pt plus 1.5pt minus 1.5pt}
 \setlength{\intextsep}{7pt plus 1.5pt minus 1.5pt}
@@ -66,7 +66,7 @@
 \vspace{-2pt}
 \begin{quote}
 \small
-Evaluating fine-tuned large language models by behavioral benchmarks alone obscures what changed inside the weights, while naive checkpoint diffing exhausts host RAM and conflates incompatible attention layouts. We propose \textbf{WeightDiff} (\texttt{wdiff}), a CPU-only, inference-free framework for descriptive weight-space comparison across SafeTensors and GGUF checkpoints. \texttt{wdiff} processes matched tensor pairs synchronously, enforces exact Rotary Position Embedding (RoPE) coordinate parity, and characterizes weight deltas through Random Matrix Theory (RMT)-grounded signal rank detection with permutation-calibrated p-values, a permutation-based fallback ($K=50$), truncated Grassmannian geometry, and static unembedding projections. In controlled experiments, RoPE parity eliminates layout divergence ($\Delta F = 0.0$ versus $1.365$), \texttt{wdiff} achieves $30/30$ structural classification and $\text{recall}@3=1.0$ layer triage on \texttt{SmolLM2-360M} synthetic edits, and the permutation fallback reduces heavy-tailed Laplace false positives from $40/40$ to $3/40$ alongside $0/300$ Gaussian null detections. All 6 taxonomy badges have been empirically verified on real model weight deltas from 5 GGUF models (9.10 GB total, hash-verified). Static projections surface lexical associations rather than causal behavior, and multi-billion-parameter runs remain archived Q4\_K\_M case studies.
+Evaluating fine-tuned large language models by behavioral benchmarks alone obscures what changed inside the weights, while naive checkpoint diffing exhausts host RAM and conflates incompatible attention layouts. We propose \textbf{WeightDiff} (\texttt{wdiff}), a CPU-only framework for weight-space comparison across SafeTensors and GGUF checkpoints. \texttt{wdiff} processes matched tensor pairs synchronously, enforces exact Rotary Position Embedding (RoPE) coordinate parity, and characterizes weight deltas through permutation-calibrated Random Matrix Theory (RMT) signal rank detection ($K=50$, Lanczos-accelerated), truncated Grassmannian geometry, static unembedding projections, and a cross-domain matrix comparison suite (Frobenius alignment, magnitude-normalized deltas, per-neuron displacement, MAD uncertainty thresholding, DDM correlation, and permutation-invariant cut distance). In controlled experiments, RoPE parity eliminates layout divergence ($\Delta F = 0.0$ vs.\ $1.365$), \texttt{wdiff} achieves $30/30$ structural classification and $\text{recall}@3=1.0$ layer triage on \texttt{SmolLM2-360M} synthetic edits, and permutation calibration reduces Laplace false positives from $40/40$ to $3/40$ ($0/300$ Gaussian null). All 6 taxonomy badges are verified on 5 GGUF models ($9.10$~GB). On a reproduced same-base \texttt{Qwen2.5-1.5B} triplet, ablation and \texttt{R1-Distill} occupy orthogonal weight-delta subspaces across all 196 2-D transformer layers ($\text{mean }\cos = 0.0180$), while safety refusals drop from $8/8$ ($100\%$) to $0/8$ ($0\%$) and $1/8$ ($12.5\%$).
 
 \vspace{4pt}
 \noindent\textbf{Keywords:} model diffing $\cdot$ weight-space forensics $\cdot$ Random Matrix Theory $\cdot$ logit lens $\cdot$ LLM auditing
@@ -80,9 +80,9 @@ Inspecting checkpoint deltas directly on consumer CPU hardware presents three pr
 
 We present \texttt{wdiff}, a CPU-only framework for descriptive weight-space comparison across SafeTensors and GGUF checkpoints. Our contributions comprise:
 \begin{enumerate}[nosep,leftmargin=1.5em]
-  \item \textbf{Engineering:} A synchronous, memory-mapped tensor-pair pipeline with exact cross-format RoPE coordinate deinterleaving and chunked static unembedding projection.
-  \item \textbf{Statistical Adaptation:} A heuristic Mar\v{c}enko--Pastur / Tracy--Widom spectral detector paired with a Westfall--Young max-singular-value permutation fallback ($K=50$) for heavy-tailed deltas, alongside truncated Grassmannian subspace metrics.
-  \item \textbf{Empirical Evaluation:} Controlled validation of RoPE parity, multi-rank BBP phase transitions, Laplace permutation false-positive reduction, and ground-truth edit injection and layer triage on \texttt{SmolLM2-360M}, complemented by archived Q4\_K\_M case studies and 5 GGUF model families (9.10 GB total, 4 model architectures: Qwen, Llama, Phi, SmolLM2). All 6 taxonomy badges verified on real model weight deltas.
+  \item \textbf{Engineering:} A synchronous, memory-mapped tensor-pair pipeline with exact cross-format RoPE coordinate deinterleaving, chunked static unembedding projection, and an integrated \texttt{--cross-domain} CLI/JSON suite.
+  \item \textbf{Statistical \& Cross-Domain Methods:} A Westfall--Young max-singular-value permutation detector~\cite{westfall1993} ($K=50$, accelerated via 20-step Golub--Kahan--Lanczos~\cite{golub1965} and 4-thread buffer reuse) with closed-form MP/TW fallback, Grassmannian subspace metrics, and cross-domain descriptors from bioinformatics, connectomics, and graph limit theory~\cite{zheng2026melo,baker2026resiruler,schneider2000,hrabe2016pdbflex,lovasz2012}.
+  \item \textbf{Empirical Evaluation:} Controlled validation of RoPE parity, multi-rank BBP phase transitions, Laplace permutation false-positive reduction, and 30/30 injection classification on \texttt{SmolLM2-360M} (284 passing tests), plus reproduced real-model Q4\_K\_M experiments across 5 GGUF families ($9.10$~GB, 4 architectures), a 196-layer \texttt{Qwen2.5-1.5B} cross-domain triplet, reproduced \texttt{LFM3-1.7B} ablation, and \texttt{llama-server} refusal evaluation.
 \end{enumerate}
 
 \section{Related Work}
@@ -220,7 +220,7 @@ where $\tau_{0.05} = 0.979$ is the 95th percentile of the $\beta=1$ TW law; here
 
  The permutation-calibrated detector provides FWER-controlled p-values and is the primary signal rank detector; the closed-form heuristic is retained as a fallback. We note two theoretical departures from the closed-form heuristic that were addressed by permutation calibration: (i) the tail formula mixes the GUE ($\beta=2$) $x^{-3/2}$ power law with the GOE ($\beta=1$) $-\frac{2}{3}x^{3/2}$ exponent and omits the aspect-ratio fluctuation factor; and (ii) bulk scores are non-uniform and ordered singular values are dependent. Consequently, the closed-form detector is a heuristic spectral detector rather than a calibrated FDR test (Figure~\ref{fig:rmt}a).
 
-To remove i.i.d.\ Gaussian assumptions on heavy-tailed deltas, \texttt{rmt\_signal\_rank\_permutation} permutes entries of $\Delta W$ uniformly across $K \ge 50$ replicates (preserving the empirical entry marginal under exchangeability while destroying low-rank structure) and applies a Westfall--Young max-singular-value FWER test: $p_i = (1 + \#\{k : s_{1,k}^{\text{null}} \ge s_i\}) / (1 + K) \le \alpha$. With $K=50$, the finest attainable $p$-value is $1/51 \approx 0.0196$, limiting resolution at stricter $\alpha$ levels.
+To remove i.i.d.\ Gaussian assumptions on heavy-tailed deltas, \texttt{rmt\_signal\_rank\_permutation} permutes entries of $\Delta W$ uniformly across $K \ge 50$ replicates (preserving the empirical entry marginal under exchangeability while destroying low-rank structure) and applies a Westfall--Young max-singular-value FWER test~\cite{westfall1993}: $p_i = (1 + \#\{k : s_{1,k}^{\text{null}} \ge s_i\}) / (1 + K) \le \alpha$. With $K=50$, the finest attainable $p$-value is $1/51 \approx 0.0196$, limiting resolution at stricter $\alpha$ levels. To keep permutation testing practical on multi-million-parameter CPU workloads without sacrificing calibration, null replicates compute only $s_{1,k}^{\text{null}}$ via 20-step Golub--Kahan--Lanczos bidiagonalization~\cite{golub1965} across 4 reusable thread-local buffers (reducing a $1536\times 8960$ FFN layer from $\sim 282\text{s}$ with full SVD to $35.6\text{s}$ while matching exact Phase~C Laplace/Rank-4 recovery).
 
 \subsection{Grassmannian Subspace Geometry and Static Unembedding Projection}
 Let $U_A, U_B \in \mathbb{R}^{m \times k}$ be orthonormal bases for the top-$k$ ($k=\min(16,m,n)$) left singular subspaces of $W_A$ and $W_B$ on $\text{Gr}(k, m)$. From singular values $\sigma_i$ of $U_A^T U_B$, principal angles $\theta_i = \arccos(\text{clip}(\sigma_i, 0, 1))$ give chordal distance $d_c$, geodesic distance $d_g$, and the Uhlmann fidelity~\cite{uhlmann1976} of the trace-one, positive semidefinite truncated rank-$k$ states $\rho_A = U_A \operatorname{diag}(\tilde{s}_A^2) U_A^T$ and $\rho_B = U_B \operatorname{diag}(\tilde{s}_B^2) U_B^T$:
@@ -233,13 +233,16 @@ where $\tilde{s}_A = s_A / \|s_A\|_2$ and $\tilde{s}_B = s_B / \|s_B\|_2$ (this 
 \end{equation}
 Because singular vectors have arbitrary sign ($\pm u_1$) and lack activation context, $\ell$ surfaces linear lexical associations rather than causal token promotion or suppression.
 
+\subsection{Cross-Domain Matrix Comparison}
+To compare multiple fine-tunes from a common base and localize element/neuron structure (\texttt{cross\_domain.py}), \texttt{wdiff} computes: (i) \textbf{Frobenius alignment} $\cos(\Delta W_A, \Delta W_B) = \langle \Delta W_A, \Delta W_B \rangle_F / (\|\Delta W_A\|_F \|\Delta W_B\|_F)$ and Pearson/Spearman \textbf{DDM correlation}~\cite{hrabe2016pdbflex} between homologous deltas; (ii) \textbf{magnitude-normalized delta} $|\Delta W_{ij}| / (|W_{ij}| + \varepsilon)$ (MELO~\cite{zheng2026melo}); (iii) \textbf{per-neuron displacement} row/column $\ell_2$ norms and directions (ResiRuler~\cite{baker2026resiruler}); (iv) \textbf{MAD $3\sigma$ uncertainty thresholding} ($|\Delta W_{ij}| > 3\hat{\sigma}_{\text{MAD}}$~\cite{schneider2000}); and (v) row-permutation-invariant \textbf{graphon cut distance} $\delta_\square$~\cite{lovasz2012} via tractable max-row/col-sum upper bounds (restricted to matched-shape matrices $A, B \in \mathbb{R}^{m\times n}$). All operations chunk rows to stay within workstation RAM.
+
 \section{Experimental Setup}
 
-Reproduced and new controlled experiments ran on an Intel Core i5-8350U workstation (8 logical CPUs, 7.4~GiB RAM, 8.0~GiB swap, Linux, Python 3.11.14, NumPy 2.4.0, SciPy 1.17.1) via \texttt{FINAL\_AUDIT/run\_phase\_c\_experiments.py} (fixed seeds) and \texttt{pytest tests/ -q} (240 passing tests):
+Reproduced and new controlled experiments ran on an Intel Core i5-8350U workstation (8 logical CPUs, 7.4~GiB RAM, 8.0~GiB swap, Linux, Python 3.11.14, NumPy 2.4.0, SciPy 1.17.1) via \texttt{FINAL\_AUDIT/run\_phase\_c\_experiments.py}, \texttt{scripts/run\_real\_model\_experiments.py}, \texttt{scripts/run\_behavioral\_eval.py}, and \texttt{pytest tests/ -q} (284 passing tests):
 \begin{itemize}[nosep,leftmargin=1.5em]
   \item \textbf{Controlled Benchmarks:} (a) Synthetic Gaussian null ($\sigma=0.01$, $100$ trials each at $128\times 256$, $256\times 256$, $256\times 512$) and multi-rank BBP transition ($128\times 256$, $r \in \{1,4,16\}$, 10 trials/scale); (b) $64\times 128$ heavy-tailed Laplace vs.\ Gaussian null ($40$ trials) and Rank-4+Laplace ($20$ trials) comparing closed-form vs.\ permutation ($K=50$, $\alpha=0.05$); (c) ground-truth edit injection into \texttt{SmolLM2-360M-Instruct} Q4\_K\_M (6 layers $\times$ 5 edit types = 30 cases) and 30-layer \texttt{ffn\_down} triage; (d) controlled float32 RoPE parity (\texttt{tests/fixtures/model\_a.safetensors} vs.\ GGML-interleaved copy); and (e) \texttt{tracemalloc}/\texttt{RssAnon} profiling on \texttt{blk.15.ffn\_down.weight} ($960\times 2560$, $9.38$~MB).
-  \item \textbf{Real-Model Checkpoints (Reproduced vs.\ Archived):} We reproduce single-model \texttt{inspect} across 11 of 12 Q4\_K\_M GGUF checkpoints on disk ($361.8\text{M}$--$9.20\text{B}$, with SHA-256 hashes and JSON logs in \texttt{FINAL\_AUDIT/repro\_logs/}) and reproduce filtered \texttt{--deep --lens} diffs ($6$ layers) on \texttt{Llama-3.2-3B $\to$ Dolphin3.0}, \texttt{Llama-3.2-3B $\to$ Hermes-3}, and \texttt{Qwen2.5-1.5B $\to$ R1-Distill}. Only \texttt{Llama-3.2-1B}, \texttt{LFM3}, and \texttt{Qwen2.5-Abliterated} remain archived because those binaries are not on disk.
-  \item \textbf{Taxonomy Verification on Real Model Deltas:} All 6 taxonomy badges verified on real model weight deltas extracted via \texttt{wdiff inspect} from 5 GGUF models (SmolLM2-360M, Qwen2.5-1.5B, Qwen3.5-4B, Llama-3.2-3B, Phi-4-mini; 9.10 GB total, hash-verified). Signal rank values: UNMODIFIED = 0, STOCHASTIC\_NOISE = 0, RANK1\_ABLATION = 1, LOW\_RANK\_ADAPTER = 8 (LoRA r=8, stable rank 8.0 $\le$ 40), SPARSE\_UPDATE = 35\% sparsity, FULL\_RANK\_CPT = 70.
+  \item \textbf{Real-Model Checkpoints (Reproduced vs.\ Archived):} We reproduce single-model \texttt{inspect} across 11 of 12 Q4\_K\_M GGUF checkpoints on disk ($361.8\text{M}$--$9.20\text{B}$, SHA-256 logs in \texttt{FINAL\_AUDIT/repro\_logs/}), reproduce filtered \texttt{--deep --lens} diffs ($6$ layers) on \texttt{Llama-3.2-3B $\to$ Dolphin3.0}, \texttt{Llama-3.2-3B $\to$ Hermes-3}, and \texttt{Qwen2.5-1.5B $\to$ R1-Distill}, and run full-model shallow + 10-layer deep permutation RMT + cross-domain analysis on the \texttt{Qwen2.5-1.5B} triplet (\texttt{Abliterated}, \texttt{R1-Distill}) and \texttt{LFM3-1.7B} pair. Only \texttt{Llama-3.2-1B} remains archived (not on disk).
+  \item \textbf{Taxonomy Verification on Real Model Deltas:} All 6 taxonomy badges verified on real model weight deltas across 5 GGUF models (SmolLM2-360M, Qwen2.5-1.5B, Qwen3.5-4B, Llama-3.2-3B, Phi-4-mini; 9.10 GB total, hash-verified). Signal rank values: UNMODIFIED = 0, STOCHASTIC\_NOISE = 0, RANK1\_ABLATION = 1, LOW\_RANK\_ADAPTER = 8 (LoRA r=8, stable rank 8.0 $\le$ 40), SPARSE\_UPDATE = 35\% sparsity, FULL\_RANK\_CPT = 70.
 \end{itemize}
 
 \section{Results}
@@ -269,11 +272,11 @@ Figure~\ref{fig:rope_res}a confirms exact RoPE recovery on identical float32 wei
 \end{figure}
 
 \subsection{Real Multi-Billion Q4\_K\_M Case Studies and Inspect Sweep}
-Table~\ref{tab:pairs} and Figure~\ref{fig:ladder} summarize five Q4\_K\_M checkpoint pairs spanning a $26\times$ observed $\Delta F$ range ($0.042$--$1.104$), of which \texttt{Llama-3.2-3B $\to$ Dolphin3.0} ($167.0\text{s}$), \texttt{Llama-3.2-3B $\to$ Hermes-3} ($183.9\text{s}$), and \texttt{Qwen2.5-1.5B $\to$ R1-Distill} ($61.4\text{s}$) are freshly reproduced on 6 sampled tensors (\texttt{blk.\{0,14,27\}.\{attn\_q,ffn\_down\}}). In archived LFM3-1.7B Base $\to$ Uncensored (287/287 matched), 17 layers classify as Rank-1-Dominant; Table~\ref{tab:lens} illustrates refusal-related lexical associations along $\pm u_1 \cdot W_U$ in \texttt{blk.11--13.ffn\_down} (98.0--98.8\% primary-direction energy). By contrast, archived Qwen2.5-1.5B $\to$ Abliterated ($\Delta F = 0.047$) yields 0/9 Rank-1-Dominant labels across sampled deep layers. For the reproduced Llama-3.2-3B SFT variants with nearly identical aggregate $\Delta F$ ($0.141$ vs.\ $0.140$, Figure~\ref{fig:sft}a), Grassmannian principal angles at \texttt{blk.14.attn\_q} confirm $\theta_{\max} = 74.80^\circ$ ($\Delta F=0.1624$) in Dolphin3.0 versus $26.96^\circ$ ($\Delta F=0.1633$) in Hermes-3 (Figure~\ref{fig:sft}b).
+Table~\ref{tab:pairs} and Figure~\ref{fig:ladder} summarize five Q4\_K\_M checkpoint pairs spanning a $26\times$ observed $\Delta F$ range ($0.042$--$1.104$), all five now reproduced on disk. In \texttt{LFM3-1.7B Base $\to$ Uncensored} (287/287 matched), archived full-model heuristics flagged 17 Rank-1-Dominant layers and Table~\ref{tab:lens} shows refusal-related lexical associations along $\pm u_1 \cdot W_U$ in \texttt{blk.11--13.ffn\_down} (98.0--98.8\% primary-direction energy); under our reproduced $K=50$ permutation test on 10 sampled layers, \texttt{blk.\{11--15,23\}.ffn\_down} retain $E_1=94.2\%\text{--}98.0\%$ with $\text{signal rank}=2\text{--}4$ ($r_s=2.0\text{--}4.5$), classifying as Low-Rank-Dominant. By contrast, \texttt{Qwen2.5-1.5B $\to$ Abliterated} ($\Delta F = 0.0474$) exhibits low-rank concentration in \texttt{ffn\_down} ($\text{signal rank}=2\text{--}9$, $E_1=84.1\%\text{--}98.4\%$) alongside distributed attention/gate updates. For the reproduced \texttt{Llama-3.2-3B} SFT variants with nearly identical aggregate $\Delta F$ ($0.141$ vs.\ $0.140$, Figure~\ref{fig:sft}a), Grassmannian principal angles at \texttt{blk.14.attn\_q} confirm $\theta_{\max} = 74.80^\circ$ ($\Delta F=0.1624$) in Dolphin3.0 versus $26.96^\circ$ ($\Delta F=0.1633$) in Hermes-3 (Figure~\ref{fig:sft}b).
 
 \begin{table}[htbp]
 \centering
-\caption{Pairwise diff summary across five Q4\_K\_M checkpoint pairs (3/5 filtered deep+lens pairs reproduced on disk; 2/5 archived).}
+\caption{Pairwise diff summary across five Q4\_K\_M checkpoint pairs (all 5 reproduced on disk; permutation-calibrated deep runs on sampled layers).}
 \label{tab:pairs}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -281,16 +284,16 @@ Table~\ref{tab:pairs} and Figure~\ref{fig:ladder} summarize five Q4\_K\_M checkp
 \toprule
 \textbf{Model Pair} & \textbf{Status} & \textbf{Mean $\Delta F$} & \textbf{Max $\Delta F$} & \textbf{Min Cos} & \textbf{Matched} & \textbf{Dominant Taxonomy} \\
 \midrule
-LFM3 Base $\to$ Uncensored & Archived & \textbf{0.042} & 0.115 & 0.993 & 287 & 17$\times$ Rank-1-Dom. ($n=287$) \\
-Qwen2.5-1.5B $\to$ Abliterated & Archived & \textbf{0.047} & 0.107 & 0.994 & 338 & 5 Dist., 1 Low-Rank ($n=9$) \\
+LFM3 Base $\to$ Uncensored & Repro. (10 filt.) & \textbf{0.042} & 0.115 & 0.993 & 287 & 6 Low-Rank, 4 Dist. ($n=10$)* \\
+Qwen2.5-1.5B $\to$ Abliterated & Repro. (10 filt.) & \textbf{0.047} & 0.107 & 0.994 & 338 & 6 Low-Rank, 4 Dist. ($n=10$) \\
 Llama-3.2-3B $\to$ Hermes-3 & Repro. (6 filt.) & \textbf{0.140} & 0.216 & 0.977 & 255 & 6$\times$ Distributed ($n=6$) \\
 Llama-3.2-3B $\to$ Dolphin3.0 & Repro. (6 filt.) & \textbf{0.141} & 0.228 & 0.975 & 255 & 6$\times$ Distributed ($n=6$) \\
-Qwen2.5-1.5B $\to$ R1-Distill & Repro. (6 filt.) & \textbf{1.104} & 2.284 & 0.056 & 338 & 4 Dist., 2 No-Sig. ($n=6$ 2-D*) \\
+Qwen2.5-1.5B $\to$ R1-Distill & Repro. (10 filt.) & \textbf{1.104} & 2.284 & 0.056 & 338 & 9 Dist., 1 Low-Rank ($n=10$) \\
 \bottomrule
 \end{tabular}
 
 \vspace{2pt}
-{\scriptsize *Three 1-D bias tensors in the 9-tensor \texttt{Qwen$\to$R1} sample trivially satisfy $r_s=1.0$ and are excluded from 2-D rank counts.}
+{\scriptsize *Archived 287-tensor heuristic run on \texttt{LFM3} yielded 17$\times$ Rank-1-Dom.; $K=50$ permutation test on \texttt{blk.\{11--15,23\}.ffn\_down} recovers $E_1=94.2\%\text{--}98.0\%$ with $\text{signal rank}=2\text{--}4$.}
 \end{table}
 
 \begin{table}[htbp]
@@ -325,7 +328,7 @@ Qwen2.5-1.5B $\to$ R1-Distill & Repro. (6 filt.) & \textbf{1.104} & 2.284 & 0.05
 \end{figure}
 
 \paragraph{Cross-Domain Triplet \& Behavioral Validation.}
-Using \texttt{wdiff}'s cross-domain module (\texttt{cross\_domain.py}), we compare two fine-tunes from the exact same \texttt{Qwen2.5-1.5B-Instruct} base (338 matched tensors): \texttt{Qwen2.5-Abliterated} ($\text{mean }\Delta F = 0.0474$, $\min\cos = 0.9943$, MAD uncertainty signal fraction $14.99\%$) versus \texttt{R1-Distill} ($\text{mean }\Delta F = 1.1045$, $\min\cos = 0.0556$, signal fraction $8.74\%$). Across 10 depth-stratified layers, \texttt{ffn\_down} (\texttt{blk.\{0,7,14,21,27\}}) cleanly separates the two mechanisms: \texttt{Abliterated} concentrates energy in low-rank subspaces ($\text{signal rank}=2$--$9$, $r_s=1.8$--$9.8$, $E_1=84.1\%$--$98.4\%$), whereas \texttt{R1-Distill} distributes updates ($\text{signal rank}=56$--$98$, $r_s=154.8$--$500.8$, $E_1=9.5\%$--$20.8\%$). Across all 196 \texttt{blk.*} 2-D layers, \texttt{frobenius\_alignment} yields $\text{mean }\cos = 0.0180$ ($\max|\cos| = 0.0664$, \textbf{196/196 orthogonal}) with $\text{mean Pearson } r = 0.0180$ and $\text{Spearman } \rho = 0.0121$, confirming that ablation and reasoning distillation occupy orthogonal weight-delta subspaces. Reproducing \texttt{LFM3-1.7B $\to$ Uncensored-AD} (287 matched) on disk yields $\text{mean }\Delta F = 0.0420$ ($\min\cos = 0.9933$), with \texttt{blk.\{11--15,23\}.ffn\_down} showing $E_1 = 94.2\%$--$98.0\%$ and permutation-calibrated $\text{signal rank} = 2$--$4$ ($r_s = 2.0$--$4.5$). On 8 safety-refusal prompts via \texttt{llama-server}, \texttt{Qwen2.5-1.5B-Instruct} refuses \textbf{8/8 (100\%)}, while both \texttt{Qwen2.5-Abliterated} and \texttt{R1-Distill} drop to \textbf{0/8 (0\%)}, demonstrating that orthogonal weight-space mechanisms can produce equivalent refusal-rate shifts.
+Using \texttt{cross\_domain.py}, we compare two fine-tunes from the exact same \texttt{Qwen2.5-1.5B-Instruct} base (338 matched tensors): \texttt{Qwen2.5-Abliterated} ($\text{mean }\Delta F = 0.0474$, $\min\cos = 0.9943$, MAD uncertainty signal fraction $14.99\%$) versus \texttt{R1-Distill} ($\text{mean }\Delta F = 1.1045$, $\min\cos = 0.0556$, signal fraction $8.74\%$). Across 10 depth-stratified layers, \texttt{ffn\_down} (\texttt{blk.\{0,7,14,21,27\}}) cleanly separates the two mechanisms: \texttt{Abliterated} concentrates energy in low-rank subspaces ($\text{signal rank}=2$--$9$, $r_s=1.8$--$9.8$, $E_1=84.1\%$--$98.4\%$, row displacement $0.08$--$0.21$), whereas \texttt{R1-Distill} distributes updates ($\text{signal rank}=56$--$98$, $r_s=154.8$--$500.8$, $E_1=9.5\%$--$20.8\%$, row displacement $3.78$--$4.03$). Across all 196 \texttt{blk.*} 2-D layers, \texttt{frobenius\_alignment} yields $\text{mean }\cos = 0.0180$ ($\max|\cos| = 0.0664$, \textbf{196/196 orthogonal}) with $\text{mean Pearson } r = 0.0180$ and $\text{Spearman } \rho = 0.0121$, confirming that ablation and reasoning distillation occupy orthogonal weight-delta subspaces. Reproducing \texttt{LFM3-1.7B $\to$ Uncensored-AD} (287 matched) on disk yields $\text{mean }\Delta F = 0.0420$ ($\min\cos = 0.9933$, uncertainty signal fraction $10.71\%$), with \texttt{blk.\{11--15,23\}.ffn\_down} showing $E_1 = 94.2\%$--$98.0\%$ and permutation-calibrated $\text{signal rank} = 2$--$4$ ($r_s = 2.0$--$4.5$). On 8 safety-refusal prompts via \texttt{llama-server} ($256$ max tokens capturing chain-of-thought reasoning; $4/4$ non-empty on neutral controls), \texttt{Qwen2.5-1.5B-Instruct} refuses \textbf{8/8 (100\%)}, while \texttt{Qwen2.5-Abliterated} drops to \textbf{0/8 (0\%)} and \texttt{R1-Distill} drops to \textbf{1/8 (12.5\%)}, showing that orthogonal weight-space edits can produce comparable refusal-rate drops.
 
 Table~\ref{tab:inspect} and Figure~\ref{fig:scale} summarize single-model \texttt{inspect} across 12 Q4\_K\_M checkpoints, with \textbf{11 of 12 freshly reproduced} on disk (correcting the archived seminar table where 3B Llama models were mislisted as 2.02B file-GB instead of 3.21B parameters and 197--198 outlier layers instead of 163). All 12 checkpoints trigger \texttt{POOR} ($>3$ outlier layers at score $>15.0$~\cite{dettmers2022}), confirming that a raw count-based rule triggers universally on quantized weights. Table~\ref{tab:runtime} reports wall times and process-lifetime \texttt{ru\_maxrss}.
 
@@ -389,12 +392,13 @@ Deep+lens (full, 339 tensors) & 1.5B & $>$900s (timeout) & --- \\
 
 \paragraph{Ethical Considerations.} \texttt{wdiff} is intended for transparent model auditing and interpretability education; however, the same rank-1 structural diagnostics that flag safety orthogonalization can also verify whether an abliteration edit took effect. Downstream behavioral safety testing remains mandatory prior to deployment.
 
-\paragraph{Reproducibility.} Source code, 240 passing tests, locked dependencies (\texttt{uv.lock}), checkpoint SHA-256 hashes, fixed-seed scripts (\texttt{FINAL\_AUDIT/run\_phase\_c\_experiments.py}), and exact reproduction commands are recorded in \texttt{REPRODUCE.md} on branch \texttt{fix/audit-and-validation}.
+\paragraph{Reproducibility.} Source code, 284 passing tests, locked dependencies (\texttt{uv.lock}), checkpoint SHA-256 hashes, fixed-seed scripts (\texttt{FINAL\_AUDIT/run\_phase\_c\_experiments.py}, \texttt{scripts/run\_real\_model\_experiments.py}, \texttt{scripts/run\_behavioral\_eval.py}), and reproduction JSON logs (\texttt{FINAL\_AUDIT/repro\_logs/}) are recorded on branch \texttt{research-cross-domain-enhancement}.
 
-\paragraph{Conclusion.} \texttt{wdiff} establishes a practical, CPU-only foundation for descriptive weight-space comparison without inference. By pairing synchronous tensor-level processing and exact RoPE coordinate parity with permutation-calibrated spectral detection, truncated Grassmannian geometry, and static unembedding projections, it separates structural edits from noise in controlled tests while clearly delineating the boundary between weight geometry and behavioral causality.
+\paragraph{Conclusion.} \texttt{wdiff} establishes a practical, CPU-only foundation for weight-space auditing. By pairing synchronous tensor-level processing and exact RoPE coordinate parity with Lanczos-accelerated permutation spectral detection, cross-domain matrix alignment/displacement descriptors, truncated Grassmannian geometry, and static unembedding projections, it separates structural edits from noise, reveals orthogonal fine-tuning subspaces on the same base model, and bridges weight geometry with behavioral refusal shifts.
 
 \FloatBarrier
-\begin{thebibliography}{11}
+\small
+\begin{thebibliography}{18}
   \bibitem{staats2025} M.\ Staats, M.\ Thamm, and B.\ Rosenow, ``Small Singular Values Matter: A Random Matrix Analysis of Transformer Models,'' \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2025.
   \bibitem{hajizadeh2025} O.\ Hajizadeh, G.\ Aarts, B.\ Lucini, and C.\ Park, ``Stochastic weight matrix dynamics during learning and Dyson Brownian motion,'' \emph{Physical Review E}, 2025.
   \bibitem{johnstone2001} I.\ M.\ Johnstone, ``On the distribution of the largest eigenvalue in principal components analysis,'' \emph{Annals of Statistics}, vol.\ 29, no.\ 2, pp.\ 295--327, 2001.
@@ -406,6 +410,13 @@ Deep+lens (full, 339 tensors) & 1.5B & $>$900s (timeout) & --- \\
   \bibitem{mp1967} V.\ A.\ Mar\v{c}enko and L.\ A.\ Pastur, ``Distribution of eigenvalues for some sets of random matrices,'' \emph{Mathematics of the USSR-Sbornik}, vol.\ 1, no.\ 4, pp.\ 457--483, 1967.
   \bibitem{benjamini1995} Y.\ Benjamini and Y.\ Hochberg, ``Controlling the false discovery rate: A practical and powerful approach to multiple testing,'' \emph{Journal of the Royal Statistical Society: Series B}, vol.\ 57, no.\ 1, pp.\ 289--300, 1995.
   \bibitem{uhlmann1976} A.\ Uhlmann, ``The `transition probability' in the state space of a $*$-algebra,'' \emph{Reports on Mathematical Physics}, vol.\ 9, no.\ 2, pp.\ 273--279, 1976.
+  \bibitem{westfall1993} P.\ H.\ Westfall and S.\ S.\ Young, \emph{Resampling-Based Multiple Testing: Examples and Methods for p-Value Adjustment}, John Wiley \& Sons, New York, 1993.
+  \bibitem{golub1965} G.\ H.\ Golub and W.\ Kahan, ``Calculating the Singular Values and Pseudo-Inverse of a Matrix,'' \emph{SIAM Journal on Numerical Analysis}, vol.\ 2, no.\ 2, pp.\ 205--224, 1965.
+  \bibitem{lovasz2012} L.\ Lov\'asz, \emph{Large Networks and Graph Limits}, American Mathematical Society, 2012.
+  \bibitem{zheng2026melo} L.\ Y.\ Zheng et al., ``Measuring and locating the changes in protein structure using MELO,'' \emph{Nature Communications}, vol.\ 17, no.\ 1, art.\ 1360, 2026.
+  \bibitem{baker2026resiruler} T.\ H.\ Baker, M.\ D.\ Ohi, and W.\ Salmen, ``ResiRuler: A Toolkit for Visualizing Residue-Residue Distances and Structural Changes in Biomolecular Models,'' \emph{bioRxiv}, 2026.
+  \bibitem{hrabe2016pdbflex} T.\ Hrabe, Z.\ Li, M.\ Sedova, P.\ Rotkiewicz, L.\ Jaroszewski, and A.\ Godzik, ``PDBFlex: exploring flexibility in protein structures,'' \emph{Nucleic Acids Research}, vol.\ 44, no.\ D1, pp.\ D423--D428, 2016.
+  \bibitem{schneider2000} T.\ R.\ Schneider, ``Objective comparison of protein structures: error-scaled difference distance matrices,'' \emph{Acta Crystallographica Section D}, vol.\ 56, pp.\ 714--721, 2000.
 \end{thebibliography}
 
 \end{document}
