@@ -13,7 +13,7 @@ pip install weight-diff
 wdiff modelA.safetensors modelB.gguf --deep --lens --report diff_report.html
 ```
 
-> **Version & Revision Metadata:** Package `weight-diff` version **`0.4.0`** (`pyproject.toml`, `src/wdiff/__init__.py`) on audit revision branch **`v.04.02`** (branched from `main` / tag `v0.4.0` at commit `35e875e5`). Note: local `uv.lock` / installed `.venv` dist-info metadata retains `0.3.0`, whereas importing `wdiff.__version__` reports `"0.4.0"`.
+> **Version & Revision Metadata:** Package `weight-diff` version **`0.4.4`** (`pyproject.toml`, `src/wdiff/__init__.py`) on `main` (updated from `v0.4.0` commit `35e875e5`).
 
 **`wdiff`** is a CPU-only, memory-bounded CLI and visual inspection framework for Large Language Model checkpoints (`.safetensors`, sharded indices, and `.gguf` quantizations).
 
@@ -31,7 +31,7 @@ Standard task benchmarks score model outputs without explaining *what structural
 
 ## 🖥️ Visual Tour
 
-> *Note:* The UI screenshots in `docs/images/` were captured during the `v0.3.0` release; `v0.4.0` / branch `v.04.02` updates report terminology to the six structural heuristic labels listed below.
+> *Note:* The UI screenshots in `docs/images/` were captured during the `v0.3.0` release; `v0.4.4` (`main`) updates report terminology to the six structural heuristic labels listed below.
 
 ### 1. Terminal Interface (Rich TUI)
 Terminal output on `LFM3-1.7B` vs `LFM3-1.7B-Uncensored-AD`, featuring a transformer topology flow, relative delta heatbars, structural taxonomy badges, and static unembedding lexical projections:
@@ -68,7 +68,7 @@ uvx --from weight-diff wdiff modelA.safetensors modelB.safetensors
 uv tool install weight-diff
 ```
 
-### Install from Source (`v.04.02`)
+### Install from Source (`main` / `v0.4.4`)
 ```bash
 git clone https://github.com/Aayushbankar/wdiff.git
 cd wdiff
@@ -233,7 +233,7 @@ Evaluated across local `Q4_K_M` checkpoints on CPU (`sign_flip`, $K=50$, $\alpha
 | Lens Top-K | `--lens-top-k INT` | Number of positive/negative lexical tokens per layer | `5` |
 | Cross-Domain | `--cross-domain` | Enable `row_col_l1_discrepancy`, MELO normalization, per-neuron displacement, MAD heuristic, and Frobenius alignment | `False` |
 | RoPE Parity | `--no-rope-parity` | Disable automatic RoPE deinterleaving for cross-format diffs | `False` |
-| Version | `-v`, `--version` | Display version (`wdiff 0.4.0`) and exit | — |
+| Version | `-v`, `--version` | Display version (`wdiff 0.4.4`) and exit | — |
 
 ---
 
@@ -262,8 +262,8 @@ generate_html_report(result, "audit_report.html")
 ## 📚 Technical Documentation & Audit Records
 
 - [**Final Seminar Research Paper (PDF)**](FINAL_REVISION/PAPER/WeightDiff_Final_Paper.pdf) *(and [`docs/seminar_2026_12_27/paper/paper.tex`](docs/seminar_2026_12_27/paper/paper.tex))*: Full A4 paper covering single-step `sign_flip` randomization RMT, full-Frobenius $E_1$, Grassmannian geometry, cross-format RoPE parity, and Q4\_K\_M case studies.
-- [**Reproduction Guide**](REPRODUCE.md): Exact commands, model SHA-256 hashes, and environment specifications (`v.04.02` revision branch, package `0.4.0`).
-- [**Implementation Audit**](FINAL_REVISION/AUDIT/IMPLEMENTATION_AUDIT.md) & [**Changelog**](FINAL_REVISION/AUDIT/CHANGELOG.md): Complete record of code, math, statistical, experimental, and documentation corrections from `35e875e5` to `v.04.02`.
+- [**Reproduction Guide**](REPRODUCE.md): Exact commands, model SHA-256 hashes, and environment specifications (`weight-diff 0.4.4` on `main`).
+- [**Implementation Audit**](FINAL_REVISION/AUDIT/IMPLEMENTATION_AUDIT.md) & [**Changelog**](FINAL_REVISION/AUDIT/CHANGELOG.md): Complete record of code, math, statistical, experimental, and documentation corrections from `35e875e5` to `v0.4.4`.
 - [**Test Report**](FINAL_REVISION/TESTS/test_report.txt): Full `ruff` and `pytest` output (`290 passed`).
 - [**Technical Architecture & Streaming Buffers**](docs/ARCHITECTURE.md): Memory maps, chunked accumulation, and reader protocol design.
 - [**Tensor Naming & Canonicalization**](docs/learning/01_TENSOR_NAMING_CANONICALIZATION.md): Canonical mapping across LLaMA, Qwen2, Gemma, Gemma2, and Phi-3.

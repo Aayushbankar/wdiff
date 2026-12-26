@@ -1,6 +1,6 @@
 # Conference Presentation Speaker Notes — WeightDiff (`wdiff`)
 **Target Duration:** 12–13 minutes (11 visual-anchor slides) + Q&A Defense  
-**Version:** `weight-diff 0.4.0` (`main`, MIT License)  
+**Version:** `weight-diff 0.4.4` (`main`, MIT License)  
 **Design Rule:** Slides act strictly as sparse visual anchors (1 headline + 1 chart/infographic + scannable metric cards). Deliver the narrative directly to the audience—never read from the screen.
 
 ---

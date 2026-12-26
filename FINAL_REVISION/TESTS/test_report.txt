@@ -1,12 +1,3 @@
-=== COMMAND 1: .venv/bin/ruff format --check src/ tests/ ===
-55 files already formatted
-[EXIT_CODE: 0]
-
-=== COMMAND 2: .venv/bin/ruff check src/ tests/ ===
-All checks passed!
-[EXIT_CODE: 0]
-
-=== COMMAND 3: .venv/bin/pytest tests/ -v --tb=short ===
 ============================= test session starts ==============================
 platform linux -- Python 3.11.16, pytest-9.2.0, pluggy-1.7.0 -- /mnt/work/projects/wdiff/.venv/bin/python
 cachedir: .pytest_cache
@@ -329,5 +320,4 @@ tests/engine/test_optimal_transport.py::TestOTMergeVsTIES::test_ot_merge_better_
     return np.log(a)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-================== 290 passed, 9 warnings in 89.17s (0:01:29) ==================
-[EXIT_CODE: 0]
+======================= 290 passed, 9 warnings in 33.34s =======================

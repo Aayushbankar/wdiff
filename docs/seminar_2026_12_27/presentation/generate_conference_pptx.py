@@ -138,7 +138,7 @@ def build_deck() -> Presentation:
     s1 = prs.slides.add_slide(blank)
     set_white_bg(s1)
     add_rect(s1, 0.65, 0.85, 12.03, 0.04, BLUE)
-    add_textbox(s1, 0.65, 1.25, 12.03, 0.30, "RESEARCH PAPER PRESENTATION   ·   weight-diff 0.4.0 (main)",
+    add_textbox(s1, 0.65, 1.25, 12.03, 0.30, "RESEARCH PAPER PRESENTATION   ·   weight-diff 0.4.4 (main)",
                 size=11.5, color=BLUE, bold=True)
     add_textbox(s1, 0.65, 1.75, 12.03, 0.95, "git diff for Large Language Models",
                 size=40, color=INK, bold=True, font=FONT_SERIF)
@@ -319,7 +319,7 @@ def build_deck() -> Presentation:
         add_eqcard(s12, px, 1.65, 3.83, 3.25, t, f"{m}\n\n{d}", accent=TEAL, bg=MINT_BG)
     add_eqcard(s12, 0.65, 5.20, 12.03, 1.65, "NEXT STEPS & REPRODUCIBILITY",
                "Roadmap: Matched-base FP16/BF16 pairs  ·  Threshold sensitivity analysis  ·  Un-truncated behavioral evals\n"
-               "Code & Logs: github.com/Aayushbankar/wdiff  |  main (weight-diff 0.4.0)  |  REPRODUCE.md",
+               "Code & Logs: github.com/Aayushbankar/wdiff  |  main (weight-diff 0.4.4)  |  REPRODUCE.md",
                accent=BLUE)
     set_notes(s12, "Slide 12: Align first, flip signs not seats, audit honestly. Roadmap + 290 tests.")
 

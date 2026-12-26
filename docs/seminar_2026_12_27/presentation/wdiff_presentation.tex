@@ -83,7 +83,7 @@
 
 \newcounter{appnum}
 \setbeamertemplate{footline}{%
-  \hspace{0.65cm}{\fontsize{6.7}{9}\selectfont\color{Muted}WeightDiff (\texttt{weight-diff 0.4.0} / branch \texttt{v.04.02}) \ $|$ \ Technical Specification \& Statistical Audit}%
+  \hspace{0.65cm}{\fontsize{6.7}{9}\selectfont\color{Muted}WeightDiff (\texttt{weight-diff 0.4.4} / \texttt{main}) \ $|$ \ Technical Specification \& Statistical Audit}%
   \hfill{\fontsize{6.7}{9}\selectfont\color{Muted}%
   \ifnum\insertframenumber>13%
     \setcounter{appnum}{\insertframenumber}\addtocounter{appnum}{-13}%
@@ -136,7 +136,7 @@
 \modidx=0
 \begin{frame}[plain]
 \vspace{0.40cm}
-{\colorbox{Ink}{\color{white}\fontsize{7.2}{9}\selectfont\bfseries\ TECHNICAL DEFENSE \& IMPLEMENTATION AUDIT \ $\cdot$ \ BRANCH \texttt{v.04.02}\ }}
+{\colorbox{Ink}{\color{white}\fontsize{7.2}{9}\selectfont\bfseries\ TECHNICAL DEFENSE \& IMPLEMENTATION AUDIT \ $\cdot$ \ \texttt{weight-diff 0.4.4}\ }}
 \vspace{0.35cm}
 
 {\fontsize{23}{27}\selectfont\bfseries\color{Ink}WeightDiff (\texttt{weight-diff}): Mathematical,\\Statistical \& Systems Specification\par}
@@ -150,7 +150,7 @@
 \column{0.52\textwidth}
 \begin{specbox}[Steel]{Codebase \& Verification Baseline}
 \begin{itemize}\setlength{\itemsep}{2.5pt}
-  \item \textbf{Package:} \code{weight-diff 0.4.0} (\code{pyproject.toml}, \code{src/wdiff/__init__.py}); pure Python $\ge 3.10$ (NumPy, SciPy, SafeTensors, \code{gguf}, Rich) — \textbf{zero Rust components}.
+  \item \textbf{Package:} \code{weight-diff 0.4.4} (\code{pyproject.toml}, \code{src/wdiff/__init__.py}); pure Python $\ge 3.10$ (NumPy, SciPy, SafeTensors, \code{gguf}, Rich) — \textbf{zero Rust components}.
   \item \textbf{Test \& Lint Gate:} \textbf{290 passed, 0 failed, 0 skipped} (\code{pytest}, $89.17\text{s}$), \code{ruff check} \& \code{ruff format} clean.
   \item \textbf{Positioning:} Integrated CPU-oriented checkpoint structural analysis workflow; does \emph{not} claim invention of SVD, RMT, or Frobenius norms.
 \end{itemize}

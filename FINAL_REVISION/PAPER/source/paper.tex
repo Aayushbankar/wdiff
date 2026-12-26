@@ -141,7 +141,7 @@ Auditing multi-billion-parameter checkpoints on consumer CPUs faces three practi
   \item \textbf{Uncalibrated Spectral \& Entry Thresholding:} Truncated top-$k$ energy ratios distort broad-spectrum updates, and naive permutation or closed-form Random Matrix Theory (RMT) tests break under heavy-tailed or heteroscedastic weight noise.
 \end{itemize}
 
-Rather than claiming novel mathematical primitives, we contribute an integrated, memory-conscious, CPU-oriented checkpoint-auditing workflow (\texttt{weight-diff} \texttt{0.4.0}):
+Rather than claiming novel mathematical primitives, we contribute an integrated, memory-conscious, CPU-oriented checkpoint-auditing workflow (\texttt{weight-diff} \texttt{0.4.4}):
 \begin{enumerate}[nosep,leftmargin=1.5em]
   \item \textbf{Synchronous Streaming \& Cross-Format Alignment:} Memory-mapped paired tensor differencing (\code{_run_paired_buffer}), exact cross-format RoPE deinterleaving ($\mathcal{P}_{\mathrm{RoPE}}^{-1}$), chunked static unembedding projection ($W_U u_1$), and \texttt{--cross-domain} CLI/JSON descriptors.
   \item \textbf{Mathematically Consistent Spectral \& Randomization Diagnostics:} Full-Frobenius $E_1 = \sigma_1^2 / \|\Delta W\|_F^2$ alongside retained-$k$ share, distinction between stable rank $r_s$ and full-spectrum variance-weighted Shannon effective rank $r_{\mathrm{eff}}$, a 24-step Golub--Kahan--Lanczos~\cite{golub1965} single-step max-singular-value randomization test defaulting to Rademacher \texttt{sign\_flip}~\cite{winkler2014,bandeira2016} (with \texttt{entry\_permutation} and closed-form MP/TW heuristic fallback), Grassmannian geometry~\cite{uhlmann1976}, and induced max row/column $L_1$ discrepancy (\code{row_col_l1_discrepancy}).
@@ -233,7 +233,7 @@ Figure~\ref{fig:arch} outlines the synchronous processing pipeline of \texttt{wd
   \draw[arr] (tax) -- (out);
 \end{tikzpicture}%
 }
-\caption{Synchronous architecture of \texttt{wdiff} (\texttt{0.4.0}). Although \code{PipelinedRingBuffer} provides a depth-2 queue abstraction, \code{_run_paired_buffer} executes synchronously with one matched tensor pair in flight.}
+\caption{Synchronous architecture of \texttt{wdiff} (\texttt{0.4.4}). Although \code{PipelinedRingBuffer} provides a depth-2 queue abstraction, \code{_run_paired_buffer} executes synchronously with one matched tensor pair in flight.}
 \label{fig:arch}
 \end{figure}
 
@@ -700,7 +700,7 @@ Deep+lens (full 1.5B checkpoint) & 339 tensors & $>$900s (timeout) & --- \\
 
 \paragraph{Ethical Considerations.} \texttt{wdiff} is designed for transparent model auditing and interpretability research; however, rank-1 structural diagnostics can also verify whether safety-abliteration edits were applied. Downstream behavioral safety evaluation remains essential before deployment.
 
-\paragraph{Reproducibility.} Source code (\texttt{weight-diff 0.4.0}), $290$ passing tests, locked dependencies, and reproducible experiment scripts reside on \texttt{main} under \code{scripts/} and \code{REPRODUCE.md}.
+\paragraph{Reproducibility.} Source code (\texttt{weight-diff 0.4.4}), $290$ passing tests, locked dependencies, and reproducible experiment scripts reside on \texttt{main} under \code{scripts/} and \code{REPRODUCE.md}.
 
 \begin{takeawaybox}{Conclusion}
 \texttt{wdiff} provides a practical, memory-conscious, CPU-oriented workflow for structural checkpoint auditing. By uniting synchronous paired tensor streaming and exact RoPE coordinate parity with full-Frobenius spectral descriptors, 24-step Lanczos \texttt{sign\_flip} randomization RMT, Grassmannian geometry, static unembedding projections, and cross-domain matrix descriptors, \texttt{wdiff} resolves heteroscedastic noise failures, prevents layout divergence, and cleanly distinguishes localized shared-base edits from broad cross-checkpoint shifts while transparently documenting heuristic and quantization boundaries.

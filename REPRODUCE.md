@@ -1,9 +1,7 @@
 # Reproducing `wdiff` Audit, Tests, and Experiments
 
 ## Version & Environment Metadata
-- **Package Name & Source Version:** `weight-diff` `0.4.0` (`pyproject.toml`, `src/wdiff/__init__.py`)
-- **Audit Revision Branch:** `v.04.02` (branched from `main` / tag `v0.4.0` at commit `35e875e555baca1dfca8582166ad1eeed1e8ad15`)
-  - *Note on local `.venv` metadata:* `.venv` runs editable source (`wdiff.__version__ == "0.4.0"`), while `uv.lock` / installed dist-info metadata (`importlib.metadata`) still records `0.3.0` from the earlier lockfile.
+- **Package Name & Source Version:** `weight-diff` `0.4.4` (`pyproject.toml`, `src/wdiff/__init__.py`) on `main` (updated from `v0.4.0` commit `35e875e555baca1dfca8582166ad1eeed1e8ad15`)
 - **Hardware Used in Verification:** Intel Core i5-8350U (8 logical CPUs), 7.4 GiB RAM, 8.0 GiB swap, Linux
 - **Verified `.venv` Runtime:** Python `3.11.16`, `numpy 2.4.6`, `scipy 1.17.1`, `safetensors 0.8.0`, `gguf 0.19.0`, `rich 15.0.0`, `pytest 9.2.0`, `ruff 0.17.4`
 
