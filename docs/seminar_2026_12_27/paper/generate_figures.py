@@ -195,21 +195,21 @@ def fig4_ladder_taxonomy() -> None:
     ax1.set_yticklabels(pairs, fontsize=7.8)
     ax1.invert_yaxis()
     ax1.set_xlabel(r'Mean Relative Frobenius Delta $\Delta F$ (log scale)')
-    ax1.set_title('(a) Observed Weight-Delta Magnitude (Archived)')
+    ax1.set_title(r'(a) Observed Weight-Delta Magnitude ($26\times$ Ladder)')
     ax1.grid(True, axis='x', alpha=0.55)
 
     t_pairs = [
-        'LFM3 Ablit.\n(n=287 all)',
-        'Qwen Ablit.\n(n=9 sampled)',
-        'Qwen→R1\n(n=6 2D)',
-        'Dolphin SFT\n(n=6 2D)',
-        'Hermes SFT\n(n=6 2D)',
+        'LFM3 Ablit.\n(n=10 filt.)',
+        'Qwen Ablit.\n(n=10 filt.)',
+        'Qwen→R1\n(n=10 filt.)',
+        'Dolphin SFT\n(n=6 filt.)',
+        'Hermes SFT\n(n=6 filt.)',
     ]
     badges = ['Rank-1-Dom.', 'Low-Rank-Dom.', 'Distributed', 'No Signal', 'Unmodified']
     data = np.array([
-        [17, 107, 3, 26, 134],
-        [0, 1, 5, 0, 3],
-        [0, 0, 4, 2, 0],
+        [0, 6, 4, 0, 0],
+        [0, 6, 4, 0, 0],
+        [0, 1, 9, 0, 0],
         [0, 0, 6, 0, 0],
         [0, 0, 6, 0, 0],
     ], dtype=float)
@@ -226,7 +226,7 @@ def fig4_ladder_taxonomy() -> None:
     ax2.set_xlim(0, 100)
     ax2.invert_yaxis()
     ax2.set_xlabel('Percentage of Evaluated Layers (%)')
-    ax2.set_title('(b) Structural Delta Taxonomy (Archived)')
+    ax2.set_title('(b) Permutation-Calibrated Taxonomy ($K=50$)')
     ax2.legend(loc='upper center', bbox_to_anchor=(0.48, -0.22), ncol=3, frameon=False, fontsize=7.1)
 
     fig.tight_layout(w_pad=2.0)
@@ -354,11 +354,71 @@ def fig_taxonomy_heatmaps() -> None:
     save_fig(fig, 'fig_taxonomy_heatmaps')
 
 
+def fig7_triplet_crossdomain() -> None:
+    """AIAYN-style visualization of Qwen2.5-1.5B Triplet & 196-layer alignment."""
+    repro_dir = Path("../../../FINAL_AUDIT/repro_logs")
+    cd = json.loads((repro_dir / "real_cross_domain_results.json").read_text())
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.0, 2.55), gridspec_kw={'width_ratios': [1.08, 1.0]})
+
+    blocks = ['blk.0', 'blk.7', 'blk.14', 'blk.21', 'blk.27']
+    abl_map = {r['name']: r for r in cd['qwen_ablation']['deep_layers']}
+    dis_map = {r['name']: r for r in cd['qwen_distillation']['deep_layers']}
+
+    abl_e1 = [abl_map[f'{b}.ffn_down.weight']['primary_direction_energy'] * 100 for b in blocks]
+    dis_e1 = [dis_map[f'{b}.ffn_down.weight']['primary_direction_energy'] * 100 for b in blocks]
+    abl_rk = [abl_map[f'{b}.ffn_down.weight']['signal_rank'] for b in blocks]
+    dis_rk = [dis_map[f'{b}.ffn_down.weight']['signal_rank'] for b in blocks]
+
+    x = np.arange(len(blocks))
+    w = 0.36
+    b1 = ax1.bar(x - w / 2, abl_e1, w, color=C_MINT_FILL, edgecolor=C_TEAL, lw=0.85,
+                 label='Abliterated (rank 2–9)')
+    b2 = ax1.bar(x + w / 2, dis_e1, w, color=C_SKY_FILL, edgecolor=C_BLUE, lw=0.85,
+                 label='R1-Distill (rank 56–98)')
+    for bar, rk in zip(b1, abl_rk):
+        ax1.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 2.0, f'r={rk}',
+                 ha='center', va='bottom', fontsize=7.0, color=C_TEAL)
+    for bar, rk in zip(b2, dis_rk):
+        ax1.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 2.0, f'r={rk}',
+                 ha='center', va='bottom', fontsize=7.0, color=C_BLUE)
+
+    ax1.set_xticks(x)
+    ax1.set_xticklabels([f'{b}\nffn_down' for b in blocks], fontsize=7.6)
+    ax1.set_ylim(0, 124)
+    ax1.set_ylabel(r'Top-1 Energy $E_1$ (%)')
+    ax1.set_title('(a) Same-Base Triplet Separation (Qwen2.5-1.5B)')
+    ax1.legend(loc='upper center', ncol=2, frameon=False, fontsize=7.3)
+    ax1.grid(True, axis='y', alpha=0.55)
+
+    cos_vals = [x['frobenius_cosine'] for x in cd['qwen_triplet_alignment']['layers']]
+    ax2.axvspan(-0.3, 0.3, color=C_MINT_FILL, alpha=0.22, label='Orthogonal band (|cos| < 0.3)')
+    ax2.hist(cos_vals, bins=18, color=C_LAV_FILL, edgecolor=C_PURPLE, lw=0.75, zorder=3)
+    ax2.axvline(0.0, color=C_GREY, ls='--', lw=0.9)
+    ax2.axvline(np.mean(cos_vals), color=C_RED, ls='-', lw=1.1,
+                label=f'Mean cos = {np.mean(cos_vals):.4f}')
+    ax2.text(0.03, 0.94,
+             '196/196 blk.* layers orthogonal\nmax |cos| = 0.0664\nRefusal: 8/8 → 0/8 (Abl.), 1/8 (R1)',
+             transform=ax2.transAxes, fontsize=7.1, va='top',
+             bbox=dict(boxstyle='round,pad=0.30', facecolor='white', edgecolor='#CBD5E1', lw=0.7))
+    ax2.set_xlim(-0.12, 0.12)
+    ax2.set_ylim(0, 98)
+    ax2.set_xlabel(r'Frobenius Alignment $\cos(\Delta W_{\mathrm{Ablit}}, \Delta W_{\mathrm{R1}})$')
+    ax2.set_ylabel('Layer Count')
+    ax2.set_title('(b) 196-Layer Triplet Alignment & Refusal Shift')
+    ax2.legend(loc='upper right', frameon=False, fontsize=7.0)
+    ax2.grid(True, alpha=0.55)
+
+    fig.tight_layout(w_pad=2.0)
+    save_fig(fig, 'fig7_triplet_crossdomain')
+
+
 if __name__ == '__main__':
     fig2_rmt_bbp()
     fig3_layerwise_sft()
     fig4_ladder_taxonomy()
     fig5_rope_resource()
     fig6_scale_runtime()
+    fig7_triplet_crossdomain()
     fig_taxonomy_heatmaps()
     print("All AIAYN-style figures generated.")

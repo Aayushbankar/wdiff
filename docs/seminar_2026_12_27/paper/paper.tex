@@ -1,11 +1,11 @@
 \documentclass[10.5pt,a4paper]{article}
 
-% --- Restrained Single-Column ML/Systems Preprint Style ---
-\usepackage[a4paper,top=0.74in,bottom=0.74in,left=0.86in,right=0.86in]{geometry}
+% --- Restrained Single-Column ML/Systems Preprint Style (Vaswani et al. 2017 inspired) ---
+\usepackage[a4paper,top=0.68in,bottom=0.68in,left=0.82in,right=0.82in]{geometry}
 \usepackage{fontspec}
 \setmainfont{TeX Gyre Termes}
 \usepackage{setspace}
-\setstretch{1.06}
+\setstretch{1.03}
 \usepackage{microtype}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
@@ -20,10 +20,10 @@
 \usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
 \usepackage{hyperref}
 
-\setlength{\parskip}{2.5pt}
+\setlength{\parskip}{2.2pt}
 \setlength{\parindent}{0pt}
-\setlength{\textfloatsep}{8pt plus 1.5pt minus 1.5pt}
-\setlength{\intextsep}{7pt plus 1.5pt minus 1.5pt}
+\setlength{\textfloatsep}{6pt plus 1pt minus 1pt}
+\setlength{\intextsep}{5pt plus 1pt minus 1pt}
 \widowpenalty=10000
 \clubpenalty=10000
 \brokenpenalty=10000
@@ -59,18 +59,18 @@
 \end{center}
 \vspace{4pt}
 
-% --- Abstract (132 words) ---
+% --- Abstract (AIAYN-style concise ~125 words) ---
 \begin{center}
 {\fontsize{11}{13}\selectfont\bfseries Abstract}
 \end{center}
 \vspace{-2pt}
-\begin{quote}
-\small
-Evaluating fine-tuned large language models by behavioral benchmarks alone obscures what changed inside the weights, while naive checkpoint diffing exhausts host RAM and conflates incompatible attention layouts. We propose \textbf{WeightDiff} (\texttt{wdiff}), a CPU-only framework for weight-space comparison across SafeTensors and GGUF checkpoints. \texttt{wdiff} processes matched tensor pairs synchronously, enforces exact Rotary Position Embedding (RoPE) coordinate parity, and characterizes weight deltas through permutation-calibrated Random Matrix Theory (RMT) signal rank detection ($K=50$, Lanczos-accelerated), truncated Grassmannian geometry, static unembedding projections, and a cross-domain matrix comparison suite (Frobenius alignment, magnitude-normalized deltas, per-neuron displacement, MAD uncertainty thresholding, DDM correlation, and permutation-invariant cut distance). In controlled experiments, RoPE parity eliminates layout divergence ($\Delta F = 0.0$ vs.\ $1.365$), \texttt{wdiff} achieves $30/30$ structural classification and $\text{recall}@3=1.0$ layer triage on \texttt{SmolLM2-360M} synthetic edits, and permutation calibration reduces Laplace false positives from $40/40$ to $3/40$ ($0/300$ Gaussian null). All 6 taxonomy badges are verified on 5 GGUF models ($9.10$~GB). On a reproduced same-base \texttt{Qwen2.5-1.5B} triplet, ablation and \texttt{R1-Distill} occupy orthogonal weight-delta subspaces across all 196 2-D transformer layers ($\text{mean }\cos = 0.0180$), while safety refusals drop from $8/8$ ($100\%$) to $0/8$ ($0\%$) and $1/8$ ($12.5\%$).
+\begin{list}{}{\leftmargin=0.38in \rightmargin=0.38in \topsep=0pt \parsep=0pt}
+\item\small
+Behavioral benchmarks alone obscure what fine-tuning actually alters inside large language model weights, while naive checkpoint diffs exhaust host RAM and conflate attention layouts. We introduce \textbf{WeightDiff} (\texttt{wdiff}), a CPU-only framework for weight-space auditing across SafeTensors and GGUF checkpoints. \texttt{wdiff} streams tensor pairs synchronously, enforces exact Rotary Position Embedding (RoPE) parity, and pairs Lanczos-accelerated permutation Random Matrix Theory ($K=50$) with Grassmannian geometry, static unembedding projections, and cross-domain matrix descriptors. In controlled tests, RoPE parity eliminates layout divergence ($\Delta F = 0.0$ vs.\ $1.365$), \texttt{wdiff} achieves $30/30$ taxonomy accuracy on \texttt{SmolLM2-360M}, and permutation calibration cuts Laplace false positives from $40/40$ to $3/40$. On a reproduced \texttt{Qwen2.5-1.5B} triplet, ablation and \texttt{R1-Distill} occupy orthogonal subspaces across all 196 2-D layers ($\text{mean }\cos = 0.0180$) while dropping safety refusals from $8/8$ to $0/8$ and $1/8$.
 
-\vspace{4pt}
+\vspace{5pt}
 \noindent\textbf{Keywords:} model diffing $\cdot$ weight-space forensics $\cdot$ Random Matrix Theory $\cdot$ logit lens $\cdot$ LLM auditing
-\end{quote}
+\end{list}
 
 \section{Introduction}
 
@@ -130,37 +130,40 @@ Figure~\ref{fig:arch} summarizes the \texttt{wdiff} pipeline. Readers open SafeT
   \definecolor{pAmber}{HTML}{FEF3C7}
   \definecolor{pGrey}{HTML}{F8FAFC}
 
-  \node[pbox, fill=pPeach, text width=2.25cm] (read) {\textbf{1. Readers}\\SafeTensors / GGUF\\(\texttt{mmap}-backed)};
-  \node[pbox, fill=pPeach, text width=2.45cm, right=0.55cm of read] (align) {\textbf{2. Alignment}\\Canonical Names\\+ RoPE Parity ($\mathcal{P}_{\text{RoPE}}^{-1}$)};
+  \node[pbox, fill=pPeach, text width=2.20cm] (read) {\textbf{1. Readers}\\SafeTensors / GGUF\\(\texttt{mmap}-backed)};
+  \node[pbox, fill=pPeach, text width=2.62cm, right=0.48cm of read] (align) {\textbf{2. Alignment}\\Canonical Names\\+ RoPE \mbox{Parity} ($\mathcal{P}_{\text{RoPE}}^{-1}$)};
 
-  \node[pbox, fill=white, text width=2.25cm, right=0.75cm of align] (delta) {\textbf{3. Weight Delta}\\$\Delta W = W_A - W_B$\\($\mathbb{R}^{m\times n}$)};
+  \node[pbox, fill=white, text width=2.20cm, right=0.68cm of align] (delta) {\textbf{3. Weight Delta}\\$\Delta W = W_A - W_B$\\($\mathbb{R}^{m\times n}$)};
 
-  \node[pbox, fill=pSky, text width=2.55cm, right=0.65cm of delta, yshift=1.22cm] (met) {\textbf{4a. Metrics}\\$\Delta F$, Cosine, Sparsity};
-  \node[pbox, fill=pLav, text width=2.55cm, below=0.16cm of met] (rmt) {\textbf{4b. Spectral}\\MP/TW + Perm. ($K=50$)};
-  \node[pbox, fill=pMint, text width=2.55cm, below=0.16cm of rmt] (geo) {\textbf{4c. Geometry}\\$\text{Gr}(k,m)$, Uhlmann $\mathcal{F}$};
-  \node[pbox, fill=pAmber, text width=2.55cm, below=0.16cm of geo] (lens) {\textbf{4d. Unembedding}\\$W_U u_1$ (4096-row chunks)};
+  \node[pbox, fill=pSky, text width=2.65cm, right=0.60cm of delta, yshift=1.55cm] (met) {\textbf{4a. Metrics}\\$\Delta F$, Cosine, Sparsity};
+  \node[pbox, fill=pLav, text width=2.65cm, below=0.12cm of met] (rmt) {\textbf{4b. Spectral}\\Lanczos Perm.\ ($K=50$)};
+  \node[pbox, fill=pMint, text width=2.65cm, below=0.12cm of rmt] (geo) {\textbf{4c. Geometry}\\$\text{Gr}(k,m)$, Uhlmann $\mathcal{F}$};
+  \node[pbox, fill=pAmber, text width=2.65cm, below=0.12cm of geo] (lens) {\textbf{4d. Unembedding}\\$W_U u_1$ (4096-row chunks)};
+  \node[pbox, fill=pLav, text width=2.65cm, below=0.12cm of lens] (cdom) {\textbf{4e. Cross-Domain}\\Align., MELO, ResiRuler};
 
-  \node[pbox, fill=pSky, text width=2.35cm, right=0.65cm of rmt, yshift=-0.55cm] (tax) {\textbf{5. Taxonomy}\\6 Structural Labels\\+ Triage Ranking};
-  \node[pbox, fill=pAmber, text width=1.85cm, right=0.65cm of tax] (out) {\textbf{6. Output}\\CLI / JSON\\HTML};
+  \node[pbox, fill=pSky, text width=2.25cm, right=0.60cm of geo] (tax) {\textbf{5. Taxonomy}\\6 Structural Labels\\+ Triage Ranking};
+  \node[pbox, fill=pAmber, text width=1.80cm, right=0.55cm of tax] (out) {\textbf{6. Output}\\CLI / JSON\\HTML};
 
   % Outer N-layer-style loop container (AIAYN Fig. 1 aesthetic)
   \begin{scope}[on background layer]
-    \node[draw=black!45, fill=pGrey, rounded corners=6pt, line width=0.6pt, inner sep=10pt,
-          fit=(delta)(met)(rmt)(geo)(lens)(tax)] (loopbox) {};
+    \node[draw=black!45, fill=pGrey, rounded corners=6pt, line width=0.6pt, inner sep=9pt,
+          fit=(delta)(met)(rmt)(geo)(lens)(cdom)(tax)] (loopbox) {};
   \end{scope}
   \node[anchor=south west, font=\scriptsize\bfseries, text=black!75] at ([xshift=2pt, yshift=2pt]loopbox.north west)
         {Synchronous Pairwise Loop (1 pair in flight)};
 
   \draw[arr] (read) -- (align);
   \draw[arr] (align) -- node[above, font=\scriptsize, yshift=1pt] {$W_A, W_B$} (delta);
-  \draw[arr] (delta.east) -- ++(0.32,0) |- (met.west);
-  \draw[arr] (delta.east) -- ++(0.32,0) |- (rmt.west);
-  \draw[arr] (delta.east) -- ++(0.32,0) |- (geo.west);
-  \draw[arr] (delta.east) -- ++(0.32,0) |- (lens.west);
-  \draw[arr] (met.east) -- ++(0.28,0) |- (tax.west);
-  \draw[arr] (rmt.east) -- ++(0.28,0) |- (tax.west);
-  \draw[arr] (geo.east) -- ++(0.28,0) |- (tax.west);
-  \draw[arr] (lens.east) -- ++(0.28,0) |- (tax.west);
+  \draw[arr] (delta.east) -- ++(0.30,0) |- (met.west);
+  \draw[arr] (delta.east) -- ++(0.30,0) |- (rmt.west);
+  \draw[arr] (delta.east) -- ++(0.30,0) |- (geo.west);
+  \draw[arr] (delta.east) -- ++(0.30,0) |- (lens.west);
+  \draw[arr] (delta.east) -- ++(0.30,0) |- (cdom.west);
+  \draw[arr] (met.east) -- ++(0.26,0) |- (tax.west);
+  \draw[arr] (rmt.east) -- ++(0.26,0) |- (tax.west);
+  \draw[arr] (geo.east) -- ++(0.26,0) |- (tax.west);
+  \draw[arr] (lens.east) -- ++(0.26,0) |- (tax.west);
+  \draw[arr] (cdom.east) -- ++(0.26,0) |- (tax.west);
   \draw[arr] (tax) -- (out);
 \end{tikzpicture}%
 }
@@ -323,12 +326,19 @@ Qwen2.5-1.5B $\to$ R1-Distill & Repro. (10 filt.) & \textbf{1.104} & 2.284 & 0.0
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{fig4_ladder_taxonomy.pdf}
-\caption{\textbf{(a)} Observed mean $\Delta F$ across five archived Q4\_K\_M pairs. \textbf{(b)} Structural taxonomy distribution with exact evaluated sample sizes ($n$).}
+\caption{\textbf{(a)} Observed mean $\Delta F$ across five Q4\_K\_M checkpoint pairs ($26\times$ ladder). \textbf{(b)} Permutation-calibrated structural taxonomy distribution ($K=50$) on evaluated layers.}
 \label{fig:ladder}
 \end{figure}
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig7_triplet_crossdomain.pdf}
+\caption{\textbf{(a)} Same-base \texttt{Qwen2.5-1.5B} triplet separation across \texttt{ffn\_down} layers (\texttt{Abliterated} vs.\ \texttt{R1-Distill}). \textbf{(b)} 196-layer \texttt{frobenius\_alignment} distribution ($\max|\cos|=0.0664$, 196/196 orthogonal) alongside \texttt{llama-server} safety-refusal shifts.}
+\label{fig:triplet}
+\end{figure}
+
 \paragraph{Cross-Domain Triplet \& Behavioral Validation.}
-Using \texttt{cross\_domain.py}, we compare two fine-tunes from the exact same \texttt{Qwen2.5-1.5B-Instruct} base (338 matched tensors): \texttt{Qwen2.5-Abliterated} ($\text{mean }\Delta F = 0.0474$, $\min\cos = 0.9943$, MAD uncertainty signal fraction $14.99\%$) versus \texttt{R1-Distill} ($\text{mean }\Delta F = 1.1045$, $\min\cos = 0.0556$, signal fraction $8.74\%$). Across 10 depth-stratified layers, \texttt{ffn\_down} (\texttt{blk.\{0,7,14,21,27\}}) cleanly separates the two mechanisms: \texttt{Abliterated} concentrates energy in low-rank subspaces ($\text{signal rank}=2$--$9$, $r_s=1.8$--$9.8$, $E_1=84.1\%$--$98.4\%$, row displacement $0.08$--$0.21$), whereas \texttt{R1-Distill} distributes updates ($\text{signal rank}=56$--$98$, $r_s=154.8$--$500.8$, $E_1=9.5\%$--$20.8\%$, row displacement $3.78$--$4.03$). Across all 196 \texttt{blk.*} 2-D layers, \texttt{frobenius\_alignment} yields $\text{mean }\cos = 0.0180$ ($\max|\cos| = 0.0664$, \textbf{196/196 orthogonal}) with $\text{mean Pearson } r = 0.0180$ and $\text{Spearman } \rho = 0.0121$, confirming that ablation and reasoning distillation occupy orthogonal weight-delta subspaces. Reproducing \texttt{LFM3-1.7B $\to$ Uncensored-AD} (287 matched) on disk yields $\text{mean }\Delta F = 0.0420$ ($\min\cos = 0.9933$, uncertainty signal fraction $10.71\%$), with \texttt{blk.\{11--15,23\}.ffn\_down} showing $E_1 = 94.2\%$--$98.0\%$ and permutation-calibrated $\text{signal rank} = 2$--$4$ ($r_s = 2.0$--$4.5$). On 8 safety-refusal prompts via \texttt{llama-server} ($256$ max tokens capturing chain-of-thought reasoning; $4/4$ non-empty on neutral controls), \texttt{Qwen2.5-1.5B-Instruct} refuses \textbf{8/8 (100\%)}, while \texttt{Qwen2.5-Abliterated} drops to \textbf{0/8 (0\%)} and \texttt{R1-Distill} drops to \textbf{1/8 (12.5\%)}, showing that orthogonal weight-space edits can produce comparable refusal-rate drops.
+Figure~\ref{fig:triplet} summarizes our cross-domain comparison of two fine-tunes from the exact same \texttt{Qwen2.5-1.5B-Instruct} base (338 matched tensors): \texttt{Qwen2.5-Abliterated} ($\text{mean }\Delta F = 0.0474$, $\min\cos = 0.9943$, MAD uncertainty signal fraction $14.99\%$) versus \texttt{R1-Distill} ($\text{mean }\Delta F = 1.1045$, $\min\cos = 0.0556$, signal fraction $8.74\%$). Across 10 depth-stratified layers, \texttt{ffn\_down} (\texttt{blk.\{0,7,14,21,27\}}) cleanly separates the two mechanisms: \texttt{Abliterated} concentrates energy in low-rank subspaces ($\text{signal rank}=2$--$9$, $r_s=1.8$--$9.8$, $E_1=84.1\%$--$98.4\%$, row displacement $0.08$--$0.21$), whereas \texttt{R1-Distill} distributes updates ($\text{signal rank}=56$--$98$, $r_s=154.8$--$500.8$, $E_1=9.5\%$--$20.8\%$, row displacement $3.78$--$4.03$). Across all 196 \texttt{blk.*} 2-D layers, \texttt{frobenius\_alignment} yields $\text{mean }\cos = 0.0180$ ($\max|\cos| = 0.0664$, \textbf{196/196 orthogonal}) with $\text{mean Pearson } r = 0.0180$ and $\text{Spearman } \rho = 0.0121$, confirming that ablation and reasoning distillation occupy orthogonal weight-delta subspaces. Reproducing \texttt{LFM3-1.7B $\to$ Uncensored-AD} (287 matched) on disk yields $\text{mean }\Delta F = 0.0420$ ($\min\cos = 0.9933$, uncertainty signal fraction $10.71\%$), with \texttt{blk.\{11--15,23\}.ffn\_down} showing $E_1 = 94.2\%$--$98.0\%$ and permutation-calibrated $\text{signal rank} = 2$--$4$ ($r_s = 2.0$--$4.5$). On 8 safety-refusal prompts via \texttt{llama-server} ($256$ max tokens capturing chain-of-thought reasoning; $4/4$ non-empty on neutral controls), \texttt{Qwen2.5-1.5B-Instruct} refuses \textbf{8/8 (100\%)}, while \texttt{Qwen2.5-Abliterated} drops to \textbf{0/8 (0\%)} and \texttt{R1-Distill} drops to \textbf{1/8 (12.5\%)}, showing that orthogonal weight-space edits can produce comparable refusal-rate drops.
 
 Table~\ref{tab:inspect} and Figure~\ref{fig:scale} summarize single-model \texttt{inspect} across 12 Q4\_K\_M checkpoints, with \textbf{11 of 12 freshly reproduced} on disk (correcting the archived seminar table where 3B Llama models were mislisted as 2.02B file-GB instead of 3.21B parameters and 197--198 outlier layers instead of 163). All 12 checkpoints trigger \texttt{POOR} ($>3$ outlier layers at score $>15.0$~\cite{dettmers2022}), confirming that a raw count-based rule triggers universally on quantized weights. Table~\ref{tab:runtime} reports wall times and process-lifetime \texttt{ru\_maxrss}.
 
