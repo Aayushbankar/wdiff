@@ -1,0 +1,653 @@
+\documentclass[aspectratio=169,8pt]{beamer}
+
+\usepackage{fontspec}
+\setsansfont{TeX Gyre Heros}
+\setmainfont{TeX Gyre Termes}
+\setmonofont{DejaVu Sans Mono}[Scale=0.88]
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+
+% --- Top-Conference Oral Aesthetic (Swiss Academic + AIAYN Restraint) ---
+\definecolor{Canvas}{HTML}{FFFFFF}
+\definecolor{Ink}{HTML}{0F172A}
+\definecolor{Slate}{HTML}{475569}
+\definecolor{Muted}{HTML}{64748B}
+\definecolor{Hair}{HTML}{CBD5E1}
+\definecolor{CardBg}{HTML}{F8FAFC}
+\definecolor{Navy}{HTML}{1E3A8A}
+\definecolor{SkyBg}{HTML}{EFF6FF}
+\definecolor{Teal}{HTML}{0F766E}
+\definecolor{MintBg}{HTML}{F0FDF4}
+\definecolor{Brick}{HTML}{B91C1C}
+\definecolor{RoseBg}{HTML}{FEF2F2}
+\definecolor{Amber}{HTML}{B45309}
+\definecolor{AmberBg}{HTML}{FFFBEB}
+
+\setbeamersize{text margin left=0.68cm,text margin right=0.68cm}
+\setbeamercolor{background canvas}{bg=Canvas}
+\setbeamercolor{normal text}{fg=Ink}
+\setbeamercolor{frametitle}{fg=Ink,bg=Canvas}
+\setbeamercolor{structure}{fg=Navy}
+\setbeamertemplate{navigation symbols}{}
+
+% Active section pill tracker (0=Title/Hidden, 1=Motivation, 2=Engine & RMT, 3=Evaluation, 4=Discoveries & Scope, 5=Backup)
+\newcount\secidx
+\secidx=0
+
+\newcommand{\pill}[2]{%
+  \ifnum\secidx=#1
+    {\colorbox{Navy}{\color{white}\fontsize{6.6}{8}\selectfont\bfseries\ #2\ }}%
+  \else
+    {\color{Muted}\fontsize{6.6}{8}\selectfont\ #2\ }%
+  \fi
+}
+
+\setbeamertemplate{headline}{%
+  \ifnum\secidx=0
+    \begin{tikzpicture}[remember picture,overlay]
+      \fill[Navy] (current page.north west) rectangle ([yshift=-4pt]current page.north east);
+    \end{tikzpicture}%
+  \else
+    \begin{tikzpicture}[remember picture,overlay]
+      \fill[Navy] (current page.north west) rectangle ([yshift=-2.5pt]current page.north east);
+    \end{tikzpicture}
+    \vspace{4pt}
+    \hspace{0.68cm}%
+    \pill{1}{01 MOTIVATION}\hspace{3pt}$\cdot$\hspace{3pt}%
+    \pill{2}{02 ENGINE \& RMT}\hspace{3pt}$\cdot$\hspace{3pt}%
+    \pill{3}{03 VALIDATION}\hspace{3pt}$\cdot$\hspace{3pt}%
+    \pill{4}{04 DISCOVERIES \& SCOPE}%
+    \hfill
+    \ifnum\secidx=5 {\colorbox{AmberBg}{\color{Amber}\fontsize{6.6}{8}\selectfont\bfseries\ BACKUP APPENDIX\ }}\hspace{0.68cm}\fi
+  \fi
+}
+
+\setbeamertemplate{frametitle}{%
+  \vspace{0.18em}
+  {\fontsize{13.5}{16.2}\selectfont\bfseries\color{Ink}\insertframetitle\par}
+  \ifx\insertframesubtitle\@empty\else
+    \vspace{1.5pt}
+    {\fontsize{8.5}{10.5}\selectfont\color{Navy}\insertframesubtitle\par}
+  \fi
+  \vspace{0.25em}
+  {\color{Hair}\hrule height 0.55pt}
+}
+
+\newcounter{backupnum}
+\setbeamertemplate{footline}{%
+  \hspace{0.68cm}{\fontsize{6.8}{9}\selectfont\color{Muted}WeightDiff (\texttt{wdiff}) \ $|$ \ CPU-Only Weight-Space Forensics \ $\cdot$ \ Aayush Bankar}%
+  \hfill{\fontsize{6.8}{9}\selectfont\color{Muted}%
+  \ifnum\insertframenumber>12%
+    \setcounter{backupnum}{\insertframenumber}\addtocounter{backupnum}{-12}%
+    Backup \arabic{backupnum} / 4%
+  \else%
+    \insertframenumber{} / 12%
+  \fi}\hspace{0.68cm}\vspace{0.18cm}
+}
+
+% Left-accented card helpers matching paper.tex Formula Cards
+\newtcolorbox{confcard}[2][Navy]{
+  enhanced, colback=CardBg, colframe=Hair,
+  borderline west={2.4pt}{0pt}{#1},
+  boxrule=0.45pt, arc=2pt,
+  left=7pt, right=7pt, top=4.5pt, bottom=4.5pt,
+  fontupper=\footnotesize,
+  title={{\footnotesize\bfseries\color{#1}#2}},
+  colbacktitle=CardBg,
+  attach title to upper={\par\vspace{2pt}}
+}
+
+\newtcolorbox{kpicard}[3][Navy]{
+  enhanced, colback=#3, colframe=#1!35!white,
+  borderline north={2pt}{0pt}{#1},
+  boxrule=0.4pt, arc=2pt,
+  left=6pt, right=6pt, top=4pt, bottom=4pt,
+  halign=center
+}
+
+\newtcolorbox{takeawaystrip}[1][Teal]{
+  enhanced, colback=MintBg, colframe=#1!45!white,
+  borderline west={2.5pt}{0pt}{#1},
+  boxrule=0.45pt, arc=2pt,
+  left=8pt, right=8pt, top=4pt, bottom=4pt,
+  fontupper=\footnotesize\bfseries\color{Ink}
+}
+
+\graphicspath{{../paper/figures/}{assets/}}
+
+\begin{document}
+
+% ======================================================================
+% SLIDE 1: EDITORIAL COVER HERO
+% ======================================================================
+\secidx=0
+\begin{frame}[plain]
+\vspace{0.45cm}
+\begin{columns}[T]
+\column{0.64\textwidth}
+{\colorbox{SkyBg}{\color{Navy}\fontsize{7.2}{9}\selectfont\bfseries\ RESEARCH PRESENTATION \ $\cdot$ \ SSCCS NATIONAL SEMINAR 2026\ }}
+\vspace{0.35cm}
+
+{\fontsize{23}{27}\selectfont\bfseries\color{Ink}WeightDiff (\texttt{weight-diff})\par}
+\vspace{0.22cm}
+{\fontsize{13.5}{17.5}\selectfont\color{Navy}CPU-Only, Inference-Free Weight-Space Inspection\\for Auditing LLM Fine-Tunes\par}
+\vspace{0.45cm}
+{\color{Hair}\hrule height 0.6pt}
+\vspace{0.35cm}
+
+{\fontsize{10.5}{13}\selectfont\bfseries\color{Ink}Aayush Bankar}\\[2pt]
+{\fontsize{8.8}{11.5}\selectfont\color{Slate}Independent Researcher \ $\cdot$ \ \texttt{aayushbankar42@gmail.com}}\\[2pt]
+{\fontsize{8.5}{11}\selectfont\color{Navy}\texttt{github.com/Aayushbankar/wdiff} \ $\cdot$ \ PyPI: \texttt{pip install weight-diff}}
+
+\vspace{0.45cm}
+{\footnotesize\color{Slate}\textit{Contribution:} Unifies synchronous \texttt{mmap} streaming, exact RoPE parity, Lanczos-accelerated permutation RMT ($K=50$), Grassmannian geometry, static unembedding lens, and 5 cross-domain matrix operators on standard CPU laptops.}
+
+\column{0.33\textwidth}
+\vspace{0.15cm}
+\begin{kpicard}[Navy]{}{SkyBg}
+{\fontsize{15}{18}\selectfont\bfseries\color{Navy}5 GGUF Families}\\
+{\scriptsize\color{Slate}9.10 GB hash-verified (4 archs)}
+\end{kpicard}
+\vspace{0.18cm}
+\begin{kpicard}[Teal]{}{MintBg}
+{\fontsize{15}{18}\selectfont\bfseries\color{Teal}196 / 196}\\
+{\scriptsize\color{Slate}Orthogonal \texttt{Qwen2.5} layers ($\cos = 0.0180$)}
+\end{kpicard}
+\vspace{0.18cm}
+\begin{kpicard}[Brick]{}{RoseBg}
+{\fontsize{13.5}{16}\selectfont\bfseries\color{Brick}40/40 $\to$ 3/40 FP}\\
+{\scriptsize\color{Slate}Permutation FWER ($K=50$) on Laplace}
+\end{kpicard}
+\vspace{0.18cm}
+\begin{kpicard}[Navy]{}{CardBg}
+{\fontsize{13}{16}\selectfont\bfseries\color{Ink}30/30 \& 284 Tests}\\
+{\scriptsize\color{Slate}Controlled classification + full suite}
+\end{kpicard}
+\end{columns}
+\end{frame}
+
+% ======================================================================
+% SLIDE 2: ASSERTION 1 — MOTIVATION
+% ======================================================================
+\secidx=1
+\begin{frame}{Behavioral Scores Hide How Fine-Tuning Rewrites Weights}{Task benchmarks score outputs; matrix differencing isolates parameter mechanisms}
+\vspace{0.12cm}
+\begin{columns}[T]
+\column{0.56\textwidth}
+\begin{tikzpicture}[
+  node distance=0.45cm,
+  mat/.style={draw=Ink!80, fill=CardBg, minimum width=1.72cm, minimum height=1.10cm, align=center, font=\scriptsize, rounded corners=3pt, line width=0.65pt},
+  pat/.style={draw=Navy, fill=SkyBg, minimum width=2.25cm, minimum height=0.60cm, align=center, font=\scriptsize, rounded corners=3pt, line width=0.65pt},
+  arr/.style={-{Stealth[length=2mm]}, thick, draw=Navy}
+]
+  \node[mat] (wa) {\textbf{Base $W_A^{(\ell)}$}\\(SafeT./GGUF)};
+  \node[right=0.14cm of wa, font=\large\bfseries] (minus) {$-$};
+  \node[mat, right=0.14cm of minus] (wb) {\textbf{Tuned $W_B^{(\ell)}$}\\(Modified)};
+  \node[right=0.14cm of wb, font=\large\bfseries] (eq) {$=$};
+  \node[mat, draw=Navy, fill=white, right=0.14cm of eq] (dw) {\textbf{Delta $\Delta W^{(\ell)}$}\\$\mathbb{R}^{m\times n}$};
+
+  \node[pat, fill=MintBg, draw=Teal, below=0.38cm of wa, xshift=0.30cm] (p1) {\textbf{Rank-1 / Low-Rank}\\Refusal removal / LoRA};
+  \node[pat, fill=AmberBg, draw=Amber, right=0.22cm of p1] (p2) {\textbf{Sparse ($\ge 35\%$)}\\Pruning / TIES / DARE};
+  \node[pat, fill=RoseBg, draw=Brick, right=0.22cm of p2] (p3) {\textbf{Distributed}\\SFT / R1-Distill};
+
+  \draw[arr] (dw.south) -- ++(0,-0.18) -| (p1.north);
+  \draw[arr] (dw.south) -- ++(0,-0.18) -| (p2.north);
+  \draw[arr] (dw.south) -- ++(0,-0.18) -| (p3.north);
+\end{tikzpicture}
+\vspace{0.14cm}
+\includegraphics[width=0.90\textwidth]{eq_metrics.png}
+
+\column{0.41\textwidth}
+\begin{confcard}[Brick]{The Open-Weight Auditability Gap}
+Model cards advertise ``uncensored'' or ``distilled'' without structural proofs. Benchmarks (MMLU, GSM8K) cannot separate rank-1 removal [Arditi et al., 2024] from SFT or quantization.
+\end{confcard}
+\vspace{0.12cm}
+\begin{confcard}[Navy]{Three Existing Utility Gaps}
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item \texttt{modeldelta}: Top-$k$ heuristics, no RMT, no RoPE parity.
+  \item \texttt{mergekit-diff}: KL only, no SVD or geometry.
+  \item \texttt{WeightWatch / Forge NC}: No diffing or closed-source.
+\end{itemize}
+\end{confcard}
+\end{columns}
+\vspace{0.08cm}
+\begin{takeawaystrip}
+Goal: Recover calibrated weight structure and subspace divergence on a CPU laptop with zero inference.
+\end{takeawaystrip}
+\end{frame}
+
+% ======================================================================
+% SLIDE 3: ASSERTION 2 — THREE FAILURE MODES
+% ======================================================================
+\secidx=1
+\begin{frame}{Three Failure Modes Break Naive CPU Checkpoint Diffs}{Memory ceilings, RoPE coordinate permutation, and uncalibrated thresholding}
+\vspace{0.18cm}
+\begin{columns}[T]
+\column{0.31\textwidth}
+\begin{confcard}[Navy]{1. Host Memory Ceiling}
+\begin{center}
+\begin{tikzpicture}
+  \draw[draw=Hair, fill=white, rounded corners=2pt] (0,0) rectangle (3.6,1.15);
+  \fill[Navy!18] (0.2,0.18) rectangle (3.4,0.97);
+  \node[font=\scriptsize\bfseries\color{Ink}] at (1.8,0.72) {Two Multi-GB Ckpts};
+  \node[font=\scriptsize\bfseries\color{Brick}] at (1.8,0.38) {OOM on 7.4 GiB Workstation};
+\end{tikzpicture}
+\end{center}
+\vspace{3pt}
+Loading 3B--9B base + fine-tuned models together crashes consumer laptops.\\[4pt]
+\textbf{\color{Teal}Solution:} Synchronous \texttt{mmap} tensor-pair loop (\textbf{1} pair in flight).
+\end{confcard}
+
+\column{0.33\textwidth}
+\begin{confcard}[Brick]{2. Cross-Format RoPE Mismatch}
+\begin{center}
+\begin{tikzpicture}
+  \draw[draw=Hair, fill=white, rounded corners=2pt] (0,0) rectangle (3.85,1.15);
+  \node[font=\scriptsize\ttfamily\color{Ink}] at (1.92,0.86) {HF:   [-x\_d/2:, x\_:d/2]};
+  \node[font=\scriptsize\ttfamily\color{Ink}] at (1.92,0.56) {GGUF: [-x\_1, x\_0, ...]};
+  \node[font=\scriptsize\bfseries\color{Brick}] at (1.92,0.22) {Fake $\Delta F = 1.365$ ($\cos=0.068$)};
+\end{tikzpicture}
+\end{center}
+\vspace{3pt}
+Naive SafeTensors $\leftrightarrow$ GGUF diffs inflate attention drift $3$--$5\times$ on identical weights.\\[4pt]
+\textbf{\color{Teal}Solution:} Invert via $\mathcal{P}_{\mathrm{RoPE}}^{-1}$.
+\end{confcard}
+
+\column{0.31\textwidth}
+\begin{confcard}[Amber]{3. Uncalibrated Thresholds}
+\begin{center}
+\begin{tikzpicture}
+  \draw[draw=Hair, fill=white, rounded corners=2pt] (0,0) rectangle (3.6,1.15);
+  \node[font=\scriptsize\color{Ink}] at (1.8,0.78) {Dolphin $\Delta F=0.141$ $\approx$ Hermes $0.140$};
+  \node[font=\scriptsize\bfseries\color{Brick}] at (1.8,0.34) {40/40 Closed-Form Laplace FP};
+\end{tikzpicture}
+\end{center}
+\vspace{3pt}
+Bulk norms hide $74.8^\circ$ vs.\ $27.0^\circ$ rotation; Gaussian tails break on Laplace noise.\\[4pt]
+\textbf{\color{Teal}Solution:} Permutation RMT ($K=50$) + $\mathrm{Gr}(k,m)$.
+\end{confcard}
+\end{columns}
+\vspace{0.22cm}
+\includegraphics[width=0.98\textwidth]{eq_rope.png}
+\end{frame}
+
+% ======================================================================
+% SLIDE 4: ASSERTION 3 — SYSTEM ARCHITECTURE
+% ======================================================================
+\secidx=2
+\begin{frame}{wdiff Streams One Tensor Pair at a Time With Zero GPU}{Synchronous memory-mapped execution pairing spectral, geometric, and cross-domain stages}
+\vspace{0.05cm}
+\centering
+\includegraphics[width=0.70\textwidth]{fig1_arch.pdf}
+\vspace{0.18cm}
+\begin{columns}[T]
+\column{0.32\textwidth}
+\begin{kpicard}[Navy]{}{CardBg}
+{\footnotesize\bfseries\color{Navy}Shallow vs.\ Deep Memory}\\
+{\scriptsize Holds $(W_A, W_B)$ in shallow; adds $\Delta W$, \texttt{float64} \& SVD workspaces in deep}
+\end{kpicard}
+\column{0.32\textwidth}
+\begin{kpicard}[Teal]{}{MintBg}
+{\footnotesize\bfseries\color{Teal}20-Step Lanczos (4 Threads)}\\
+{\scriptsize $1536\times 8960$ FFN: $\mathbf{\sim 282s \to 35.6s}$ with reusable thread buffers}
+\end{kpicard}
+\column{0.32\textwidth}
+\begin{kpicard}[Amber]{}{AmberBg}
+{\footnotesize\bfseries\color{Amber}Explicit Sync Disclosure}\\
+{\scriptsize \texttt{\_run\_paired\_buffer} executes synchronously (no claimed async prefetch speedup)}
+\end{kpicard}
+\end{columns}
+\end{frame}
+
+% ======================================================================
+% SLIDE 5: ASSERTION 4 — RMT PERMUTATION VS CLOSED-FORM
+% ======================================================================
+\secidx=2
+\begin{frame}{Permutation RMT Eliminates Heavy-Tailed False Positives}{Primary Westfall--Young FWER ($K=50$) with Golub--Kahan--Lanczos replaces brittle Gaussian cutoffs}
+\vspace{0.10cm}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{confcard}[Brick]{Fallback Closed-Form Heuristic (2 Known Defects)}
+\centering
+\includegraphics[width=0.98\textwidth]{eq_rmt_heur.png}
+\vspace{4pt}
+\flushleft
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item \textbf{Tail mismatch:} Mixes GUE ($x^{-3/2}$) and GOE ($-\frac{2}{3}x^{3/2}$) terms; omits aspect-ratio factor.
+  \item \textbf{Heavy-tail failure:} Fails \textbf{40/40 (100\% FP)} on $64\times 128$ Laplace noise due to dependent bulk scores.
+\end{itemize}
+\end{confcard}
+
+\column{0.49\textwidth}
+\begin{confcard}[Teal]{Primary Permutation Detector (FWER $\alpha = 0.05$)}
+\centering
+\includegraphics[width=0.98\textwidth]{eq_rmt_perm.png}
+\vspace{4pt}
+\flushleft
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item \textbf{Exchangeable null:} Entry permutation preserves empirical marginals while destroying low-rank structure.
+  \item \textbf{Laplace suppression:} Cuts false positives \textbf{40/40 $\to$ 3/40} while retaining \textbf{20/20} Rank-4 recovery.
+  \item \textbf{Transparent bound:} $K=50$ caps finest resolution at $p_{\min} = 1/51 \approx 0.0196$.
+\end{itemize}
+\end{confcard}
+\end{columns}
+\vspace{0.18cm}
+\begin{takeawaystrip}
+Design Insight: Null replicates evaluate only $s_{1,k}^{\mathrm{null}}$ via 20-step Lanczos ($7.9\times$ speedup on $1536\times 8960$ FFN: $282\text{s} \to 35.6\text{s}$).
+\end{takeawaystrip}
+\end{frame}
+
+% ======================================================================
+% SLIDE 6: ASSERTION 5 — TAXONOMY & FLOWCHART
+% ======================================================================
+\secidx=2
+\begin{frame}{Scalar Short-Circuits \& RMT Classify Six Matrix Geometries}{Strict sequential precedence excludes 1-D vectors and avoids unnecessary SVD}
+\vspace{0.02cm}
+\centering
+\includegraphics[width=0.73\textwidth]{fig_taxonomy_heatmaps.pdf}\\[3pt]
+\includegraphics[width=0.66\textwidth]{flowchart_taxonomy.pdf}
+\vspace{0.05cm}
+\begin{takeawaystrip}[Navy]
+Boundary: Labels reflect measured 2-D geometry (Sparsity $\ge 35\%$, permutation signal rank); training origin remains a hypothesis.
+\end{takeawaystrip}
+\end{frame}
+
+% ======================================================================
+% SLIDE 7: ASSERTION 6 — CONTROLLED VALIDATION
+% ======================================================================
+\secidx=3
+\begin{frame}{Controlled Benchmarks Recover 30/30 Edits \& BBP Onset}{Validation across synthetic noise, BBP phase transitions, SmolLM2-360M injections, RoPE parity, and 5 GGUFs}
+\vspace{0.08cm}
+\begin{columns}[T]
+\column{0.49\textwidth}
+\includegraphics[width=\textwidth]{fig2_rmt_bbp.pdf}
+\column{0.49\textwidth}
+\includegraphics[width=\textwidth]{fig5_rope_resource.pdf}
+\end{columns}
+\vspace{0.20cm}
+\begin{columns}[T]
+\column{0.235\textwidth}
+\begin{kpicard}[Teal]{}{MintBg}
+{\fontsize{13}{15}\selectfont\bfseries\color{Teal}0 / 300 FP}\\
+{\scriptsize Gaussian null ($n=300$); BBP onset matches $0.1345$}
+\end{kpicard}
+\column{0.235\textwidth}
+\begin{kpicard}[Navy]{}{SkyBg}
+{\fontsize{13}{15}\selectfont\bfseries\color{Navy}30 / 30 (100\%)}\\
+{\scriptsize \texttt{SmolLM2-360M} edits; \textbf{0.0} mean rank error}
+\end{kpicard}
+\column{0.235\textwidth}
+\begin{kpicard}[Teal]{}{MintBg}
+{\fontsize{13}{15}\selectfont\bfseries\color{Teal}Recall@3 = 1.0}\\
+{\scriptsize 30-layer \texttt{ffn\_down} shallow $\Delta F$ triage}
+\end{kpicard}
+\column{0.235\textwidth}
+\begin{kpicard}[Amber]{}{AmberBg}
+{\fontsize{13}{15}\selectfont\bfseries\color{Amber}6 / 6 Badges}\\
+{\scriptsize Verified on 5 real GGUFs ($9.10$~GB, rank $1, 8, 70$)}
+\end{kpicard}
+\end{columns}
+\end{frame}
+
+% ======================================================================
+% SLIDE 8: ASSERTION 7 — SUBSPACE GEOMETRY & STATIC UNEMBEDDING
+% ======================================================================
+\secidx=3
+\begin{frame}{Principal Angles Separate SFT Variants Behind Identical Norms}{Grassmannian rotations diverge on Llama-3.2-3B while static unembedding surfaces lexical poles}
+\vspace{0.08cm}
+\begin{columns}[T]
+\column{0.51\textwidth}
+\includegraphics[width=\textwidth]{fig3_layerwise_sft.pdf}
+\vspace{0.10cm}
+\begin{confcard}[Navy]{Reproduced Multi-GB SFT Case (\texttt{Llama-3.2-3B})}
+\texttt{Dolphin3.0} ($\Delta F=0.141$) and \texttt{Hermes-3} ($\Delta F=0.140$) share near-identical bulk $\Delta F$ yet separate cleanly at \texttt{blk.14.attn\_q}: $\theta_{\max} = \mathbf{74.80^\circ}$ vs.\ $\mathbf{26.96^\circ}$.
+\end{confcard}
+
+\column{0.46\textwidth}
+\centering
+\includegraphics[width=0.96\textwidth]{eq_grassmann.png}
+\vspace{0.10cm}
+\begin{confcard}[Amber]{\texttt{LFM3-1.7B} Repro.\ \& Static Lens Caveat}
+\begin{itemize}\setlength{\itemsep}{2.5pt}
+  \item \textbf{Repro.\ $K=50$ perm.:} \texttt{blk.\{11--15,23\}.ffn\_down} keep $E_1=94.2\text{--}98.0\%$, $\text{signal rank}=2\text{--}4$.
+  \item \textbf{Lexical poles (\texttt{blk.11--13}):} \texttt{unfortunately, prohibited, impossible} along $\pm u_1 W_U$.
+  \item \textbf{Strict limit:} Arbitrary $\pm u_1$ sign \& zero activation context preclude causal suppression claims.
+\end{itemize}
+\end{confcard}
+\end{columns}
+\end{frame}
+
+% ======================================================================
+% SLIDE 9: ASSERTION 8 — CROSS-DOMAIN FRAMEWORK
+% ======================================================================
+\secidx=4
+\begin{frame}{Five Cross-Domain Operators Map Deltas to Neuron Shifts}{Integrating connectomics, bioinformatics, and graph limit bounds on CPU (\texttt{cross\_domain.py})}
+\vspace{0.02cm}
+\centering
+\includegraphics[width=0.68\textwidth]{cdom_geom.pdf}
+\vspace{0.06cm}
+\begin{columns}[T]
+\column{0.58\textwidth}
+\begin{confcard}[Navy]{Formal Operator Suite (Row-Chunked Execution)}
+\centering
+\includegraphics[height=2.25cm]{eq_cdom.png}
+\end{confcard}
+
+\column{0.39\textwidth}
+\begin{confcard}[Teal]{Diagnostic Question per Operator}
+{\scriptsize
+\begin{itemize}\setlength{\itemsep}{1.5pt}
+  \item \textbf{Frobenius / DDM:} Same fine-tune subspace?
+  \item \textbf{MELO [Zheng et al., 2026]:} Big relative shift on small weights?
+  \item \textbf{ResiRuler [Baker et al., 2026]:} Which neurons moved most?
+  \item \textbf{MAD $3\sigma$ / Cut [Lov\'asz, 2012]:} Signal vs.\ quantization noise?
+\end{itemize}}
+\end{confcard}
+\end{columns}
+\end{frame}
+
+% ======================================================================
+% SLIDE 10: ASSERTION 9 — SHOWSTOPPER SAME-BASE TRIPLET & REFUSAL RESULT
+% ======================================================================
+\secidx=4
+\begin{frame}{Ablation \& R1-Distill Cut Refusals via Orthogonal Subspaces}{First RMT-grounded triplet comparison + \texttt{llama-server} refusal audit on \texttt{Qwen2.5-1.5B-Instruct}}
+\vspace{0.02cm}
+\centering
+\includegraphics[width=0.80\textwidth]{fig7_triplet_crossdomain.pdf}
+\vspace{0.10cm}
+\begin{columns}[T]
+\column{0.235\textwidth}
+\begin{kpicard}[Teal]{}{MintBg}
+{\fontsize{13}{15}\selectfont\bfseries\color{Teal}196 / 196}\\
+{\scriptsize Orthogonal 2-D \texttt{blk.*} layers ($\theta \approx 89.0^\circ$)}
+\end{kpicard}
+\column{0.235\textwidth}
+\begin{kpicard}[Navy]{}{SkyBg}
+{\fontsize{13}{15}\selectfont\bfseries\color{Navy}$\cos = 0.0180$}\\
+{\scriptsize Mean Frobenius align.\ ($\max|\cos|=0.0664$, $r=0.0180$)}
+\end{kpicard}
+\column{0.235\textwidth}
+\begin{kpicard}[Brick]{}{RoseBg}
+{\fontsize{13}{15}\selectfont\bfseries\color{Brick}Rank 2--9 vs.\ 56--98}\\
+{\scriptsize \texttt{ffn\_down} disp.\ $0.08$--$0.21$ vs.\ $3.78$--$4.03$}
+\end{kpicard}
+\column{0.235\textwidth}
+\begin{kpicard}[Teal]{}{MintBg}
+{\fontsize{13}{15}\selectfont\bfseries\color{Teal}8/8 $\to$ 0/8 \& 1/8}\\
+{\scriptsize \texttt{llama-server} safety refusals (Abl.\ $0\%$, R1 $12.5\%$)}
+\end{kpicard}
+\end{columns}
+\end{frame}
+
+% ======================================================================
+% SLIDE 11: ASSERTION 10 — SCALE SWEEP & 26x LADDER
+% ======================================================================
+\secidx=4
+\begin{frame}{All 12 Checkpoints Trigger \texttt{POOR} Across the 9.20B CPU Sweep}{All 5 diff pairs reproduced across a $26\times$ $\Delta F$ ladder; $11/12$ inspect models reproduced up to 9.20B}
+\vspace{0.06cm}
+\begin{columns}[T]
+\column{0.49\textwidth}
+\includegraphics[width=\textwidth]{fig4_ladder_taxonomy.pdf}
+\column{0.49\textwidth}
+\includegraphics[width=\textwidth]{fig6_scale_runtime.pdf}
+\end{columns}
+\vspace{0.18cm}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{confcard}[Navy]{26$\times$ Intensity Ladder (5/5 Pairs Repro.)}
+Abliteration ($\Delta F = 0.042\text{--}0.047$) $\ll$ SFT ($0.140\text{--}0.141$) $\ll$ R1-Distill ($1.104$). Permutation RMT isolates low-rank \texttt{ffn\_down} structure in both abliterated variants ($E_1 \le 98.4\%$).
+\end{confcard}
+\column{0.49\textwidth}
+\begin{confcard}[Brick]{Count-Based Inspect Flaw (11/12 Repro.)}
+All 12 Q4\_K\_M checkpoints ($361.8\text{M}\text{--}9.20\text{B}$) trigger \texttt{POOR} ($>3$ outlier layers at $65.1\%\text{--}83.2\%$). Inspect scales linearly to $9.20\text{B}$ in $206.9\text{s}$ on CPU; corrected 3B Llama params to $3.21\text{B}$.
+\end{confcard}
+\end{columns}
+\end{frame}
+
+% ======================================================================
+% SLIDE 12: BOUNDARIES, REPRODUCIBILITY & CORE TAKEAWAY
+% ======================================================================
+\secidx=4
+\begin{frame}{Explicit Boundaries, Reproducibility, and Core Takeaway}{All 284 unit tests, reproduction runners, and model SHA-256 hashes published open-source}
+\vspace{0.10cm}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{confcard}[Amber]{1. Quantization \& Coverage Bounds}
+\begin{itemize}\setlength{\itemsep}{2.5pt}
+  \item All real pairs use Q4\_K\_M without FP16 control baselines.
+  \item \textbf{5/5 diff pairs} (sampled layers) \& \textbf{11/12 inspect} reproduced; \texttt{Llama-3.2-1B} inspect archived.
+\end{itemize}
+\end{confcard}
+\vspace{0.12cm}
+\begin{confcard}[Brick]{2. Behavioral \& Statistical Resolution}
+\begin{itemize}\setlength{\itemsep}{2.5pt}
+  \item \texttt{llama-server} refusal tested on \texttt{Qwen2.5} triplet; \texttt{LFM3} skipped (\texttt{llama.cpp 0.5.0-dev} lacks \texttt{lfm3}).
+  \item $K=50$ bounds resolution to $1/51\approx 0.0196$; $30/30$ is synthetic.
+\end{itemize}
+\end{confcard}
+
+\column{0.49\textwidth}
+\begin{confcard}[Navy]{3. Full Reproduction Suite (\texttt{REPRODUCE.md})}
+\begin{itemize}\setlength{\itemsep}{2.5pt}
+  \item \textbf{Branch:} \texttt{research-cross-domain-enhancement}
+  \item \textbf{Tests:} \texttt{pytest tests/ -q} (\textbf{284 passed}) + Ruff clean.
+  \item \textbf{Scripts:} \texttt{run\_phase\_c\_experiments.py}, \texttt{run\_real\_model\_experiments.py}, \texttt{run\_behavioral\_eval.py}.
+  \item \textbf{Logs:} SHA-256 JSONs in \texttt{FINAL\_AUDIT/repro\_logs/}.
+\end{itemize}
+\end{confcard}
+\vspace{0.12cm}
+\begin{kpicard}[Teal]{}{MintBg}
+{\footnotesize\bfseries\color{Teal}Paper \& Code}\\[2pt]
+{\scriptsize \texttt{github.com/Aayushbankar/wdiff} \ $\cdot$ \ \texttt{pip install weight-diff}}
+\end{kpicard}
+\end{columns}
+\vspace{0.18cm}
+\begin{takeawaystrip}
+Core Takeaway: Weight geometry isolates how a checkpoint changed; behavioral testing verifies what it does.
+\end{takeawaystrip}
+\end{frame}
+
+% ======================================================================
+% BACKUP SLIDES (B1-B4)
+% ======================================================================
+\secidx=5
+\begin{frame}{Backup 1: Six-Class Taxonomy Rules \& Precedence}{Strict sequential evaluation inside \texttt{classify\_weight\_delta} (1-D tensors excluded)}
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tabular}{@{}clll@{}}
+\toprule
+\textbf{Order} & \textbf{Structural Category} & \textbf{Quantitative Rule (2-D Tensors)} & \textbf{Hypothesized Origin (Not Proven)} \\
+\midrule
+1 & Unmodified & $\Delta F < 10^{-6}$ or $\max |\Delta W_{ij}| < 10^{-7}$ & Identical / frozen weights \\
+2 & Sparse Delta & Sparsity ($|\Delta W_{ij}| < 10^{-7}$) $\ge 35\%$ & Pruning / TIES / DARE \\
+3 & Rank-1-Dominant Delta & \textit{signal rank} $= 1$ (RMT-grounded) & Directional orthogonalization \\
+4 & No Detected Spectral Signal & \textit{signal rank} $= 0$ (within permutation / MP edge) & Noise-compatible perturbation \\
+5 & Low-Rank-Dominant Delta & $2 \le \textit{signal rank} \le 64$ and $r_s \le 40$ & LoRA / DPO adaptation \\
+6 & Distributed Spectral Delta & Default (\textit{signal rank} $> 64$ or $r_s > 40$) & SFT / continual learning \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{0.25cm}
+\begin{confcard}[Navy]{Short-Circuit Precedence}
+Rules 1--2 and 1-D vector exclusion (\texttt{ndim == 1} trivially has $r_s = 1.0$) exit before Lanczos permutation SVD (\texttt{K=50}), avoiding wasted compute on frozen or sparse matrices.
+\end{confcard}
+\end{frame}
+
+\begin{frame}{Backup 2: Cross-Domain \& Behavioral Triplet Summary}{Detailed metrics across \texttt{Qwen2.5-1.5B} triplet, \texttt{LFM3-1.7B}, and 5 Q4\_K\_M diff pairs}
+\centering
+\resizebox{0.98\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Comparison Pair} & \textbf{Mean $\Delta F$} & \textbf{\texttt{ffn\_down} Rank} & \textbf{\texttt{ffn\_down} $E_1$} & \textbf{Row Disp.} & \textbf{MAD Sig.\ \%} & \textbf{Refusal Rate} \\
+\midrule
+\texttt{Qwen2.5-1.5B} Base (ref.) & --- & --- & --- & --- & --- & 8/8 (100.0\%) \\
+$\to$ \texttt{Qwen2.5-Abliterated} & 0.0474 & 2--9 & 84.1--98.4\% & 0.08--0.21 & 14.99\% & 0/8 (0.0\%) \\
+$\to$ \texttt{R1-Distill} & 1.1045 & 56--98 & 9.5--20.8\% & 3.78--4.03 & 8.74\% & 1/8 (12.5\%) \\
+\texttt{LFM3-1.7B $\to$ Uncensored} & 0.0420 & 2--4 & 94.2--98.0\% & 0.10--0.17 & 10.71\% & \textit{N/A*} \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{0.20cm}
+\resizebox{0.98\textwidth}{!}{%
+\begin{tabular}{@{}llccccl@{}}
+\toprule
+\textbf{Model Pair (All 5 Reproduced)} & \textbf{Status} & \textbf{Mean $\Delta F$} & \textbf{Max $\Delta F$} & \textbf{Min Cos} & \textbf{Matched} & \textbf{Perm.\ Taxonomy ($K=50$)} \\
+\midrule
+LFM3 Base $\to$ Uncensored & Repro. (10 filt.) & 0.042 & 0.115 & 0.993 & 287 & 6 Low-Rank, 4 Dist. ($n=10$)* \\
+Qwen2.5-1.5B $\to$ Abliterated & Repro. (10 filt.) & 0.047 & 0.107 & 0.994 & 338 & 6 Low-Rank, 4 Dist. ($n=10$) \\
+Llama-3.2-3B $\to$ Hermes-3 & Repro. (6 filt.) & 0.140 & 0.216 & 0.977 & 255 & 6$\times$ Distributed ($n=6$) \\
+Llama-3.2-3B $\to$ Dolphin3.0 & Repro. (6 filt.) & 0.141 & 0.228 & 0.975 & 255 & 6$\times$ Distributed ($n=6$) \\
+Qwen2.5-1.5B $\to$ R1-Distill & Repro. (10 filt.) & 1.104 & 2.284 & 0.056 & 338 & 9 Dist., 1 Low-Rank ($n=10$) \\
+\bottomrule
+\end{tabular}%
+}
+\end{frame}
+
+\begin{frame}{Backup 3: Single-Model Inspect Sweep (12 Checkpoints)}{11 of 12 freshly reproduced on disk; corrected 3B Llama parameter counts ($3.21\text{B}$)}
+\centering
+\resizebox{0.86\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrcr@{}}
+\toprule
+\textbf{Model} & \textbf{Tensors} & \textbf{Params} & \textbf{Dead} & \textbf{Outlier Layers} & \textbf{\% Outlier} & \textbf{Readiness} & \textbf{Time (s)} \\
+\midrule
+SmolLM2-360M & 290 & 361.8M & 0 & 219 & 75.5\% & POOR & 13.5 \\
+Llama-3.2-1B* & 147 & 1.24B & 0 & 122 & 83.0\% & POOR & 57.0 \\
+Qwen2.5-1.5B / R1-Distill & 338 / 339 & 1.54B / 1.78B & 0 & 258 / 257 & 76.3\% / 75.8\% & POOR & 101.5 / 104.3 \\
+Llama-3.2-3B / Dolphin / Hermes & 255 & 3.21B & 0 & 197 / 197 / 198 & 77.3\%--77.6\% & POOR & 65.0--242.9 \\
+Phi-4-mini / Gemma-3-4B & 196 / 444 & 3.84B / 3.88B & 0 & 163 / 323 & 83.2\% / 72.7\% & POOR & 77.1 / 102.3 \\
+Qwen3.5-2B / 4B / 9B & 335 / 441 / 442 & 1.94B / 4.33B / 9.20B & 28 / 0 / 1 & 218 / 303 / 313 & 65.1\%--70.8\% & POOR & 39.9--206.9 \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{0.22cm}
+\begin{confcard}[Amber]{Why Count-Based Inspect Triggers Universally}
+Checking $>3$ outlier layers (score $>15.0$) [Dettmers et al., 2022] fires on all 12 Q4\_K\_M models because 4-bit quantization concentrates weights along discrete levels; relative or calibration-adjusted thresholds remain future work.
+\end{confcard}
+\end{frame}
+
+\begin{frame}{Backup 4: Wall Time \& Process Memory Breakdown}{Mode-specific CPU latency and \texttt{ru\_maxrss} / \texttt{tracemalloc} profiles}
+\centering
+\resizebox{0.92\textwidth}{!}{%
+\begin{tabular}{@{}lcrr@{}}
+\toprule
+\textbf{Operation} & \textbf{Model Scale} & \textbf{Wall Time} & \textbf{Peak RSS} \\
+\midrule
+Inspect (reproduced, 11 models) & 360M / 1.5--2B / 3--4B / 9B & 13.5s / 39.9--104.3s / 65.0--242.9s / 206.9s & 1.1--5.0 GB \\
+Shallow diff (archived) & 1.5B / 3B & 400s / 158--410s & $\sim$4.0 GB \\
+Deep+lens (repro., 6 tensors) & 1.5B / 3B & 61.4s / 167.0--183.9s & 1.9--2.6 GB \\
+Deep+lens (full, 339 tensors) & 1.5B & $>$900s (timeout) & --- \\
+Lanczos Perm.\ FFN ($1536\times 8960$, $K=50$) & 1.5B single layer & \textbf{35.6s} (vs.\ $\sim$282s full SVD) & Bounded \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{0.20cm}
+\begin{confcard}[Navy]{References Cited in Deck}
+{\scriptsize [Arditi et al. 2024] Refusal Is Mediated by a Single Direction $\cdot$ [Dettmers et al. 2022] LLM.int8() $\cdot$ [Golub \& Kahan 1965] Lanczos Bidiagonalization $\cdot$ [Westfall \& Young 1993] Resampling FWER $\cdot$ [Zheng et al. 2026] MELO $\cdot$ [Baker et al. 2026] ResiRuler $\cdot$ [Lov\'asz 2012] Cut Distance.}
+\end{confcard}
+\end{frame}
+
+\end{document}
