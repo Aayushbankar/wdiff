@@ -69,7 +69,7 @@ class TestCLI:
         assert code == 0
         out, _ = capsys.readouterr()
         assert "wdiff" in out
-        assert "0.3.0" in out
+        assert "0.4.0" in out
 
     def test_cli_lora_json(self, capsys):
         lora_st = str(FIXTURES_DIR / "demo_lora.safetensors")

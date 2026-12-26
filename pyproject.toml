@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "weight-diff"
-version = "0.3.0"
+version = "0.4.0"
 description = "git diff, but for neural network weights. Ultra-fast, memory-bounded LLM differential analyzer."
 readme = "README.md"
 license = "MIT"
@@ -83,6 +83,12 @@ exclude = [
     "skills-lock.json",
     "uv.lock",
     "docs/images",
+    "docs/seminar_2026_12_27",
+    "FINAL_AUDIT",
+    "models",
+    "graphify-out",
+    ".hermes",
+    ".env",
     "*.bak*",
 ]
 

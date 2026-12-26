@@ -12,7 +12,7 @@ import wdiff
 class TestPackaging:
     def test_version_attribute(self):
         assert hasattr(wdiff, "__version__")
-        assert wdiff.__version__ == "0.3.0"
+        assert wdiff.__version__ == "0.4.0"
 
     def test_cli_entrypoint_executable(self):
         """Verify wdiff executable runs via subprocess."""

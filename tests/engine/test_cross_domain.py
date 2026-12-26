@@ -28,6 +28,7 @@ from wdiff.engine.cross_domain import (
 # 1. Cut Distance Tests
 # ============================================================================
 
+
 def test_cut_distance_identical_matrices():
     """Cut distance between identical matrices should be 0."""
     A = np.random.randn(32, 32).astype(np.float32)
@@ -92,6 +93,7 @@ def test_cut_distance_1d_input():
 # 2. Magnitude-Normalized Delta Tests
 # ============================================================================
 
+
 def test_magnitude_normalized_delta_identical():
     """Normalized delta between identical matrices should be near zero."""
     W = np.random.randn(16, 16).astype(np.float32)
@@ -130,6 +132,7 @@ def test_magnitude_normalized_delta_shape_mismatch():
 # 3. Per-Neuron Displacement Tests
 # ============================================================================
 
+
 def test_per_neuron_displacement_zeros():
     """Zero delta should produce zero displacements."""
     delta = np.zeros((16, 16), dtype=np.float32)
@@ -159,7 +162,7 @@ def test_per_neuron_displacement_top_k():
     """Top-k neurons should be correctly identified."""
     delta = np.zeros((10, 10), dtype=np.float32)
     delta[3, :] = 10.0  # Row 3 has large displacement
-    delta[7, :] = 5.0   # Row 7 has medium displacement
+    delta[7, :] = 5.0  # Row 7 has medium displacement
     result = per_neuron_displacement(delta, axis=0, top_k=2)
     assert result.top_k_neurons[0] == 3
     assert result.top_k_neurons[1] == 7
@@ -175,6 +178,7 @@ def test_per_neuron_displacement_invalid_axis():
 # ============================================================================
 # 4. Frobenius Alignment Tests
 # ============================================================================
+
 
 def test_frobenius_alignment_identical():
     """Identical deltas should have cosine_similarity = 1.0."""
@@ -224,6 +228,7 @@ def test_frobenius_alignment_shape_mismatch():
 # 5. Uncertainty Thresholding Tests
 # ============================================================================
 
+
 def test_uncertainty_threshold_pure_noise():
     """Pure Gaussian noise should have signal_fraction near k_sigma tail prob."""
     np.random.seed(42)
@@ -266,6 +271,7 @@ def test_uncertainty_threshold_provided_noise_std():
 # 6. Delta Matrix Correlation Tests
 # ============================================================================
 
+
 def test_delta_matrix_correlation_identical():
     """Identical deltas should have correlation = 1.0."""
     delta = np.random.randn(16, 16).astype(np.float32)
@@ -295,7 +301,7 @@ def test_delta_matrix_correlation_spearman():
     delta_a = np.random.randn(20, 20).astype(np.float32)
     # Use square which is monotonic for positive values
     delta_a_pos = np.abs(delta_a)
-    delta_b_sq = delta_a_pos ** 2  # Strictly monotonic for positive values
+    delta_b_sq = delta_a_pos**2  # Strictly monotonic for positive values
     result_spearman = delta_matrix_correlation(delta_a_pos, delta_b_sq, method="spearman")
     # Spearman should be 1.0 for monotonic transform
     assert abs(result_spearman - 1.0) < 1e-6
@@ -312,6 +318,7 @@ def test_delta_matrix_correlation_invalid_method():
 # ============================================================================
 # 7. Integrated Cross-Domain Analysis Tests
 # ============================================================================
+
 
 def test_analyze_cross_domain_basic():
     """Basic cross-domain analysis should complete without error."""
@@ -348,6 +355,7 @@ def test_analyze_cross_domain_with_permutations():
 # ============================================================================
 # 8. Edge Cases
 # ============================================================================
+
 
 def test_cross_domain_1d_input():
     """1D input should be reshaped to 2D and processed."""

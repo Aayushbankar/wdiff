@@ -53,16 +53,16 @@ class CutDistanceResult:
     cut_distance: float
     """The cut distance value (lower = more similar up to permutation)."""
     best_permutation: np.ndarray | None
-        #: The permutation that achieves the cut distance (None if not computed).
+    #: The permutation that achieves the cut distance (None if not computed).
     p_value: float | None
-        #: Permutation-calibrated p-value for the cut distance (None if
-        #  n_permutations == 0).
+    #: Permutation-calibrated p-value for the cut distance (None if
+    #  n_permutations == 0).
     null_mean: float
-        #: Mean cut distance under the permutation null distribution.
+    #: Mean cut distance under the permutation null distribution.
     null_std: float
-        #: Standard deviation of cut distance under the null distribution.
+    #: Standard deviation of cut distance under the null distribution.
     n_permutations: int
-        #: Number of permutations used for calibration.
+    #: Number of permutations used for calibration.
 
 
 @dataclass(frozen=True, slots=True)
@@ -75,19 +75,19 @@ class PerNeuronDisplacement:
     """
 
     neuron_indices: np.ndarray
-        #: Indices of neurons (0-indexed).
+    #: Indices of neurons (0-indexed).
     displacement_magnitude: np.ndarray
-        #: L2 norm of each neuron's weight delta row/column.
+    #: L2 norm of each neuron's weight delta row/column.
     displacement_direction: np.ndarray
-        #: Unit direction vector of each neuron's displacement.
+    #: Unit direction vector of each neuron's displacement.
     top_k_neurons: np.ndarray
-        #: Indices of top-k neurons by displacement magnitude.
+    #: Indices of top-k neurons by displacement magnitude.
     total_displacement: float
-        #: Sum of all neuron displacement magnitudes (= Frobenius norm).
+    #: Sum of all neuron displacement magnitudes (= Frobenius norm).
     mean_displacement: float
-        #: Mean displacement magnitude across all neurons.
+    #: Mean displacement magnitude across all neurons.
     std_displacement: float
-        #: Standard deviation of displacement magnitudes.
+    #: Standard deviation of displacement magnitudes.
 
 
 @dataclass(frozen=True, slots=True)
@@ -100,16 +100,16 @@ class MagnitudeNormalizedDelta:
     """
 
     normalized_delta: np.ndarray
-        #: Element-wise normalized delta: |ΔW_ij| / (|W_ij| + ε).
+    #: Element-wise normalized delta: |ΔW_ij| / (|W_ij| + ε).
     mean_normalized_delta: float
-        #: Mean normalized delta across all elements.
+    #: Mean normalized delta across all elements.
     max_normalized_delta: float
-        #: Maximum normalized delta across all elements.
+    #: Maximum normalized delta across all elements.
     sparsity_normalized: float
-        #: Fraction of elements where normalized delta > threshold (default
-        #  0.1, i.e. 10% relative change).
+    #: Fraction of elements where normalized delta > threshold (default
+    #  0.1, i.e. 10% relative change).
     high_change_elements: int
-        #: Number of elements where normalized delta exceeds threshold.
+    #: Number of elements where normalized delta exceeds threshold.
 
 
 @dataclass(frozen=True, slots=True)
@@ -122,16 +122,16 @@ class FrobeniusAlignmentResult:
     """
 
     frobenius_inner_product: float
-        #: ⟨ΔW_A, ΔW_B⟩_F = sum(ΔW_A_ij * ΔW_B_ij).
+    #: ⟨ΔW_A, ΔW_B⟩_F = sum(ΔW_A_ij * ΔW_B_ij).
     cosine_similarity: float
-        #: Normalized alignment: ⟨ΔW_A, ΔW_B⟩_F / (||ΔW_A||_F * ||ΔW_B||_F).
+    #: Normalized alignment: ⟨ΔW_A, ΔW_B⟩_F / (||ΔW_A||_F * ||ΔW_B||_F).
     frobenius_norm_a: float
-        #: ||ΔW_A||_F.
+    #: ||ΔW_A||_F.
     frobenius_norm_b: float
-        #: ||ΔW_B||_F.
+    #: ||ΔW_B||_F.
     alignment_quality: str
-        #: "aligned" (>0.7), "weakly_aligned" (0.3-0.7), "orthogonal" (<0.3),
-        #  or "anti_aligned" (<-0.7).
+    #: "aligned" (>0.7), "weakly_aligned" (0.3-0.7), "orthogonal" (<0.3),
+    #  or "anti_aligned" (<-0.7).
 
 
 @dataclass(frozen=True, slots=True)
@@ -145,19 +145,19 @@ class UncertaintyThresholdResult:
     """
 
     uncertainty_threshold: float
-        #: Threshold = noise_std * k_sigma (default k_sigma = 3.0).
+    #: Threshold = noise_std * k_sigma (default k_sigma = 3.0).
     signal_mask: np.ndarray
-        #: Boolean mask: True where |ΔW_ij| > uncertainty_threshold.
+    #: Boolean mask: True where |ΔW_ij| > uncertainty_threshold.
     signal_count: int
-        #: Number of elements classified as signal.
+    #: Number of elements classified as signal.
     noise_count: int
-        #: Number of elements classified as noise.
+    #: Number of elements classified as noise.
     signal_fraction: float
-        #: signal_count / total_elements.
+    #: signal_count / total_elements.
     noise_std: float
-        #: Estimated noise standard deviation (MAD-based).
+    #: Estimated noise standard deviation (MAD-based).
     k_sigma: float
-        #: Number of standard deviations used for the threshold.
+    #: Number of standard deviations used for the threshold.
 
 
 def _validate_shapes(a: np.ndarray, b: np.ndarray) -> None:
@@ -186,6 +186,7 @@ def _chunk_rows(n_rows: int, n_cols: int, max_elements: int = 4_000_000) -> int:
 # ============================================================================
 # 1. Graphon Cut Distance (from Mathematics / Spectral Graph Theory)
 # ============================================================================
+
 
 def cut_distance(
     A: np.ndarray,
@@ -279,6 +280,7 @@ def cut_distance(
 # 2. Magnitude-Normalized Delta Scores (from Bioinformatics / MELO)
 # ============================================================================
 
+
 def magnitude_normalized_delta(
     delta_W: np.ndarray,
     reference_W: np.ndarray,
@@ -334,6 +336,7 @@ def magnitude_normalized_delta(
 # ============================================================================
 # 3. Per-Neuron Displacement Vectors (from Bioinformatics / ResiRuler)
 # ============================================================================
+
 
 def per_neuron_displacement(
     delta_W: np.ndarray,
@@ -398,6 +401,7 @@ def per_neuron_displacement(
 # ============================================================================
 # 4. Frobenius Inner Product Alignment (from Neuroscience)
 # ============================================================================
+
 
 def frobenius_alignment(
     delta_W_a: np.ndarray,
@@ -482,6 +486,7 @@ def frobenius_alignment(
 # 5. Uncertainty Thresholding (from Bioinformatics / Protein DDMs)
 # ============================================================================
 
+
 def uncertainty_threshold(
     delta_W: np.ndarray,
     noise_std: float | None = None,
@@ -553,6 +558,7 @@ def uncertainty_threshold(
 # 6. Delta Matrix Correlation (from Bioinformatics / PDB Flex)
 # ============================================================================
 
+
 def delta_matrix_correlation(
     delta_W_a: np.ndarray,
     delta_W_b: np.ndarray,
@@ -618,6 +624,7 @@ def delta_matrix_correlation(
 # 7. Integrated Cross-Domain Analysis Bundle
 # ============================================================================
 
+
 @dataclass(frozen=True, slots=True)
 class CrossDomainAnalysis:
     """Complete cross-domain analysis of a weight delta matrix.
@@ -662,7 +669,9 @@ def analyze_cross_domain(
 
     # Cut distance (self-comparison for null distribution if n_permutations > 0)
     cut_dist = cut_distance(
-        delta_W, delta_W, n_permutations=n_permutations,
+        delta_W,
+        delta_W,
+        n_permutations=n_permutations,
         random_state=random_state,
     )
 

@@ -406,9 +406,6 @@ def dyson_brownian_motion_checkpoints(
     }
 
 
-
-
-
 if __name__ == "__main__":
     # Quick validation
     print("Testing RMT module...")
