@@ -332,14 +332,14 @@ def fig_taxonomy_heatmaps() -> None:
     m_dist = rng.normal(size=(n, n))
 
     mats = [
-        ('1. Unmodified\n(ΔF < 1e-6)', m_unmod),
-        ('2. Sparse Delta\n(Sparsity ≥ 35%)', m_sparse),
-        ('3. Rank-1-Dom.\n(signal rank = 1)', m_rank1),
-        ('4. No Signal\n(signal rank = 0)', m_noise),
-        ('5. Low-Rank-Dom.\n(2 ≤ r ≤ 64, r_s ≤ 40)', m_lowrank),
-        ('6. Distributed\n(r > 64 or r_s > 40)', m_dist),
+        ('1. Unmodified\n' + r'$(\Delta F < 10^{-6})$', m_unmod),
+        ('2. Sparse Delta\n' + r'$(\mathrm{Zeros} \geq 35\%)$', m_sparse),
+        ('3. Rank-1-Dom.\n' + r'$(r_{\mathrm{sig}} = 1)$', m_rank1),
+        ('4. No Signal\n' + r'$(r_{\mathrm{sig}} = 0)$', m_noise),
+        ('5. Low-Rank-Dom.\n' + r'$(2 \leq r_{\mathrm{sig}} \leq 64,\ r_s \leq 40)$', m_lowrank),
+        ('6. Distributed\n' + r'$(r_{\mathrm{sig}} > 64\ \mathrm{or}\ r_s > 40)$', m_dist),
     ]
-    fig, axes = plt.subplots(1, 6, figsize=(10.5, 2.15))
+    fig, axes = plt.subplots(1, 6, figsize=(10.5, 2.22))
     for ax, (title, mat) in zip(axes, mats):
         vmax = max(np.max(np.abs(mat)), 1.0)
         ax.imshow(np.abs(mat), cmap='Blues', vmin=0, vmax=vmax, interpolation='nearest')
