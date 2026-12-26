@@ -1,3 +1,5 @@
+> **Note (Historical Test Snapshot):** This Dec 23 report reflects an earlier pre-refactor milestone (`235 tests`). Current reproduced benchmarks and logs are documented in [`paper.tex`](paper.tex), [`paper.pdf`](paper.pdf), and `REPRODUCE.md` on branch `research-cross-domain-enhancement` (`284 tests`, `3.21B` corrected 3B Llama params, `5/5` reproduced diff pairs, `Qwen2.5-1.5B` triplet, and `llama-server` refusal results).
+
 # wdiff Comprehensive Test Report — 2026-12-23
 
 **Test period:** 2026-12-21 → 2026-12-23

@@ -1,11 +1,11 @@
 # Speaker Notes & Technical Q&A — WeightDiff (`wdiff`)
 
-**Target Duration:** 10 minutes (Core Slides 1–10: ~45–75 seconds per slide).  
-**Backup Slides:** Slides 11–15 (for technical Q&A).
+**Target Duration:** 10 minutes (Core Slides 1–11: ~45–60 seconds per slide).  
+**Backup Slides:** Backup 1–6 (Slides 12–17, for technical Q&A).
 
 ---
 
-## Core Presentation (Slides 1–10)
+## Core Presentation (Slides 1–11)
 
 ### Slide 1 — Title (~45s)
 - **Main Point:** Introduce `wdiff` as an inference-free, CPU-only weight inspection tool.
@@ -14,98 +14,97 @@
 - **Likely Question:** *Is `wdiff` meant to replace evaluation benchmarks?*  
   **Answer:** No—it complements behavioral benchmarks by inspecting parameter structure rather than task outputs.
 
-### Slide 2 — The Problem (~60s)
+### Slide 2 — The Auditability Gap (~55s)
 - **Main Point:** Behavioral benchmarks cannot distinguish structural parameter edits.
-- **Spoken Explanation:** When a model card advertises an uncensored or distilled checkpoint, benchmarks like MMLU or GSM8K only measure aggregate output accuracy. If we subtract Base weights from Fine-Tuned weights ($\Delta W = W_A - W_B$), fundamentally different modifications—rank-1 orthogonalization, low-rank adapters, or sparse pruning—produce distinct matrix structures. Our research question is: *can we inspect structural changes in LLM weights without running model inference?*
+- **Spoken Explanation:** When a model card advertises an uncensored or distilled checkpoint, benchmarks like MMLU or GSM8K only measure aggregate output accuracy. If we subtract Base weights from Fine-Tuned weights ($\Delta W = W_A - W_B$), fundamentally different modifications—rank-1 orthogonalization, low-rank adapters, or broad distillation—produce distinct matrix structures. Our research question is: *can we isolate fine-tuning mechanisms in weight space without GPU inference?*
 - **Transition:** Why don't people already inspect weights this way? Three concrete barriers stand in the way.
 - **Likely Question:** *Why not just run inference on a few prompts?*  
-  **Answer:** Inference requires GPU memory for multi-billion-parameter models and still cannot reveal parameter rank, sparsity, or layout changes.
+  **Answer:** Inference requires GPU memory for multi-billion-parameter models and still cannot reveal parameter rank, sparsity, or layout shifts.
 
-### Slide 3 — Why Existing Inspection Is Insufficient (~55s)
+### Slide 3 — Why Naive Weight Inspection Fails (~50s)
 - **Main Point:** Three systems and statistical barriers block naive weight diffing on CPU.
-- **Spoken Explanation:** First, loading two multi-billion-parameter checkpoints into RAM exhausts typical workstation memory. Second, SafeTensors and GGUF store Rotary Position Embedding (RoPE) query and key projections in incompatible coordinate layouts, causing naive diffs to report spurious $3$–$5\times$ attention divergence. Third, aggregate Frobenius norms hide rank structure, and Gaussian thresholds fail on heavy-tailed or quantized deltas.
+- **Spoken Explanation:** First, loading two multi-billion-parameter checkpoints into RAM exhausts typical workstation memory ($\sim 8$~GiB). Second, SafeTensors and GGUF store Rotary Position Embedding (RoPE) query and key projections in incompatible coordinate layouts, causing naive diffs to report spurious $3$–$5\times$ attention divergence. Third, aggregate Frobenius norms hide rank structure, and closed-form Gaussian thresholds fail on heavy-tailed or quantized deltas.
 - **Transition:** Here is how `wdiff` addresses all three in one synchronous workflow.
 - **Likely Question:** *Does RoPE mismatch affect every tensor in a transformer?*  
   **Answer:** No—only attention query and key projections (`attn_q`, `attn_k`), where RoPE rotations are applied.
 
-### Slide 4 — The `wdiff` Approach (~65s)
-- **Main Point:** `wdiff` is a synchronous, `mmap`-backed, CPU-only pairwise pipeline.
-- **Spoken Explanation:** Checkpoints A and B remain memory-mapped. We align canonical tensor names across architectures, apply exact inverse RoPE permutation when comparing across formats, and process one matched tensor pair at a time inside a synchronous loop (`_run_paired_buffer`). We explicitly do not claim parallel producer–consumer speedups; synchronous execution keeps CPU memory predictable while computing spectral and structural diagnostics.
-- **Transition:** What structural patterns does this pipeline actually classify?
-- **Likely Question:** *Why synchronous execution instead of multi-threading?*  
+### Slide 4 — The `wdiff` Architecture (~55s)
+- **Main Point:** `wdiff` pairs synchronous `mmap` streaming, Lanczos permutation RMT, and cross-domain descriptors.
+- **Spoken Explanation:** Checkpoints A and B remain memory-mapped. We align canonical tensor names across architectures, apply exact inverse RoPE permutation when comparing across formats, and process one matched tensor pair at a time inside a synchronous loop (`_run_paired_buffer`). Alongside metrics, subspace geometry, and static unembedding projections, Stage 4e (`--cross-domain`) computes Frobenius alignment, DDM correlation, MELO normalization, ResiRuler displacement, MAD noise gating, and cut distance on CPU.
+- **Transition:** What structural patterns does the taxonomy classify?
+- **Likely Question:** *Why synchronous execution instead of multi-threaded prefetching?*  
   **Answer:** `wdiff` v0.3.0 executes `_run_paired_buffer` synchronously so peak allocations stay bounded to single-tensor workspaces on CPU.
 
-### Slide 5 — What Does `wdiff` Detect? (~60s)
-- **Main Point:** Six structural categories describe observed 2-D matrix geometry, not proven training origin.
-- **Spoken Explanation:** Each 2-D weight delta is assigned to one of six structural categories: Unmodified, Sparse Delta, Rank-1-Dominant, No Detected Spectral Signal, Low-Rank-Dominant, or Distributed Spectral. Crucially, we separate observed matrix structure from hypothesized training origins like LoRA or abliteration, which cannot be proven from geometry alone.
-- **Transition:** How well does the spectral detector behave in controlled experiments?
+### Slide 5 — What Does `wdiff` Detect? (~50s)
+- **Main Point:** Six RMT-grounded categories describe observed 2-D matrix geometry, not proven training provenance.
+- **Spoken Explanation:** Each 2-D weight delta is assigned in strict precedence inside `classify_weight_delta`: Unmodified, Sparse Delta ($\ge 35\%$ zeros), Rank-1-Dominant ($\textit{signal rank}=1$), No Detected Spectral Signal ($\textit{signal rank}=0$), Low-Rank-Dominant ($2 \le \textit{signal rank} \le 64, r_s \le 40$), and Distributed Spectral. Rules 1–2 and 1-D vector exclusion short-circuit before running SVD. Crucially, categories reflect observed matrix geometry, not proven training provenance.
+- **Transition:** How well does the RMT detector behave in controlled experiments?
 - **Likely Question:** *How are 1-D bias or norm vectors handled?*  
-  **Answer:** They trivially have stable rank $1.0$ and are explicitly excluded from 2-D matrix rank rules (exact thresholds are in Backup Slide 11).
+  **Answer:** They trivially have stable rank $1.0$ and are explicitly excluded from 2-D matrix rank rules (exact thresholds are in Backup 1).
 
-### Slide 6 — Does the Method Work? (~75s)
-- **Main Point:** Controlled tests separate Gaussian null/BBP behavior from the permutation-based fallback on heavy tails.
-- **Spoken Explanation:** First, RoPE parity drops divergence on identical float32 weights from $\Delta F = 1.365$ to exact $0.0$. Second, on Gaussian noise we observe $0/300$ detections (95% CI $[0, 0.0122]$) and BBP transition onset near $\sigma(mn)^{1/4}=0.135$—we do *not* present this as universal statistical calibration. In fact, on heavy-tailed Laplace noise, the closed-form RMT detector fails $40/40$ times. Our $K=50$ permutation-based fallback reduces Laplace false positives to $3/40$ (wide CI $[0.0157, 0.2039]$, minimum $p$-value $1/51 \approx 0.0196$) while preserving $20/20$ Rank-4 recovery.
-- **Transition:** Next, we test the full classifier on real `SmolLM2-360M` weights with known injected edits.
-- **Likely Question:** *Does $3/40$ prove exact 5% FWER control on heavy-tailed noise?*  
+### Slide 6 — Controlled Verification (~65s)
+- **Main Point:** Controlled tests verify RoPE parity, Gaussian null/BBP behavior, and why Lanczos-accelerated $K=50$ permutation is primary for heavy tails.
+- **Spoken Explanation:** First, RoPE parity drops divergence on identical float32 weights from $\Delta F = 1.365$ to exact $0.0$. Second, on Gaussian noise we observe $0/300$ detections (95% CI $[0, 0.0122]$) and BBP transition onset matching $\sigma(mn)^{1/4}=0.135$—we treat this as an empirical check, *not* universal calibration. On heavy-tailed Laplace noise, the closed-form heuristic fails $40/40$ times. Our primary Westfall–Young permutation test ($K=50, \alpha=0.05$) cuts Laplace false positives to $3/40$ (CI $[0.0157, 0.2039]$, min $p = 1/51 \approx 0.0196$) with $20/20$ Rank-4 recovery—and 20-step Lanczos across 4 threads cuts a $1536\times 8960$ FFN layer from $\sim 282\text{s}$ to $35.6\text{s}$.
+- **Transition:** Next, we test the classifier on real `SmolLM2-360M` weights and check all 6 taxonomy badges across real GGUF models.
+- **Likely Question:** *Does $3/40$ prove tight 5% FWER calibration on heavy-tailed noise?*  
   **Answer:** No—with $n=40$ trials and $K=50$ permutations, the confidence interval is wide ($[0.0157, 0.2039]$); it demonstrates substantial robustness improvement over $40/40$, not tight asymptotic calibration.
 
-### Slide 7 — Controlled Validation (~60s)
-- **Main Point:** `30/30` classification and `recall@3 = 1.0` triage on `SmolLM2-360M` synthetic injections.
-- **Spoken Explanation:** Injecting five known edit types across six real layers of `SmolLM2-360M` yields `30/30` (`100%`, CI $[0.8843, 1.0]$) structural classification accuracy and $0.0$ mean rank error. Ranking all 30 `ffn_down` layers (3 rank-1 edits + 27 noise layers) by cheap shallow $\Delta F$ achieves `recall@3 = 1.0`. These are controlled synthetic injections on one 360M model, not a general real-world accuracy guarantee.
-- **Transition:** Beyond rank and sparsity, what else can weight-space inspection reveal?
+### Slide 7 — Controlled Validation & Real-Badge Checks (~55s)
+- **Main Point:** `30/30` classification (`recall@3/6/12 = 1.0` triage) on `SmolLM2-360M` plus 6-badge verification across 5 GGUFs (`9.10` GB).
+- **Spoken Explanation:** Injecting five known edit types across six real layers of `SmolLM2-360M` yields `30/30` (`100%`, CI $[0.8843, 1.0]$) accuracy and exact signal ranks (`1`, `8` for LoRA $r=8$ with $r_s=8.0\le 40$). Ranking all 30 `ffn_down` layers by cheap shallow $\Delta F$ hits `recall@3/6/12 = 1.0`. Across 5 real GGUF models (`9.10` GB, hash-verified), all 6 badges trigger cleanly with `FULL_RANK_CPT = 70` and `SPARSE_UPDATE = 35%`.
+- **Transition:** Beyond rank and sparsity, how do subspace geometry and unembedding projections separate real fine-tunes?
 - **Likely Question:** *Why use shallow $\Delta F$ for layer triage?*  
-  **Answer:** Full deep mode across hundreds of tensors on CPU is slow; shallow $\Delta F$ provides a fast, zero-SVD triage signal to prioritize layers for deep analysis.
+  **Answer:** Full permutation SVD across hundreds of tensors on CPU is slow; shallow $\Delta F$ provides a fast, zero-SVD triage ranking to prioritize layers for deep analysis.
 
-### Slide 8 — Subspace Geometry & Static Unembedding (~60s)
-- **Main Point:** Principal angles capture subspace rotation; static unembedding shows lexical associations only.
-- **Spoken Explanation:** Grassmannian principal angles measure rotation between top-$k$ ($k \le 16$) left singular subspaces. In an archived, unreproduced `Llama-3.2-3B` comparison, `Dolphin3.0` and `Hermes-3` share identical aggregate $\Delta F$ ($0.141$ vs. $0.140$) yet diverge by $\theta_{\max} = 74.8^\circ$ vs. $26.96^\circ$ leading weight-subspace rotation at `blk.14.attn_q`. Separately, projecting $u_1$ through $W_U$ in 4096-row chunks surfaces lexical associations—never causal suppression.
-- **Transition:** Before concluding, let's state the explicit limitations and reproducibility artifacts.
+### Slide 8 — Subspace Geometry & Static Unembedding (~55s)
+- **Main Point:** Principal angles separate SFT variants at identical $\Delta F$; static unembedding captures lexical associations only.
+- **Spoken Explanation:** On `Llama-3.2-3B`, `Dolphin3.0` and `Hermes-3` share virtually identical aggregate $\Delta F$ ($0.141$ vs.\ $0.140$) yet diverge by $\theta_{\max} = 74.80^\circ$ vs.\ $26.96^\circ$ subspace rotation at `blk.14.attn_q`. On reproduced `LFM3-1.7B`, $K=50$ permutation retains $E_1=94.2\%\text{--}98.0\%$ with $\text{signal rank}=2\text{--}4$ in `blk.{11--15,23}.ffn_down`, while projecting $u_1$ onto $W_U$ surfaces linear lexical poles—never causal suppression.
+- **Transition:** Now let's look at our headline cross-domain finding: two completely different fine-tunes applied to the *exact same base model*.
 - **Likely Question:** *Why can't static unembedding prove refusal suppression?*  
-  **Answer:** SVD singular vectors have arbitrary $\pm u_1$ sign and lack residual-stream activation context; they show linear vocabulary alignment, not causal behavior.
+  **Answer:** SVD singular vectors have arbitrary $\pm u_1$ sign and lack forward-pass activation context; they reflect linear vocabulary alignment, not causal behavior.
 
-### Slide 9 — Limitations & Reproducibility (~55s)
-- **Main Point:** Explicit experimental boundaries and full reproduction artifacts.
-- **Spoken Explanation:** Five boundaries define our scope: no FP16-vs-Q4\_K\_M quantization-only controls, archived multi-GB runs remain unreproduced on disk, synthetic validation does not establish behavioral causality, heuristic RMT has statistical limits (and $K=50$ has $1/51$ resolution), and memory was measured on one workload. All verified code, 240 tests, and fixed-seed scripts are documented in `REPRODUCE.md`.
+### Slide 9 — Same-Base Triplet & Behavioral Refusal Evaluation (~65s)
+- **Main Point:** Refusal ablation and `R1-Distill` on `Qwen2.5-1.5B` occupy orthogonal subspaces ($\cos = 0.0180$) while both collapse safety refusals.
+- **Spoken Explanation:** Comparing two fine-tunes from the identical `Qwen2.5-1.5B-Instruct` checkpoint (338 matched tensors): `Abliterated` concentrates changes into low-rank `ffn_down` updates ($\Delta F=0.0474$, rank $2\text{--}9$, $E_1=84.1\%\text{--}98.4\%$, row displacement $0.08\text{--}0.21$), whereas `R1-Distill` reorganizes weights broadly ($\Delta F=1.1045$, rank $56\text{--}98$, $E_1=9.5\%\text{--}20.8\%$, row displacement $3.78\text{--}4.03$). Remarkably, across all 196 2-D `blk.*` layers, Frobenius cosine averages $0.0180$ ($\max|\cos|=0.0664$, $\theta \approx 89.0^\circ$), yet `llama-server` refusals fall from $8/8$ ($100\%$) to $0/8$ ($0\%$) and $1/8$ ($12.5\%$).
+- **Transition:** Let's state our explicit methodological boundaries and reproduction artifacts before concluding.
+- **Likely Question:** *If ablation and distillation are orthogonal in weight space, how did both drop refusals?*  
+  **Answer:** Orthogonal parameter edits can still alter downstream activations or compliance behavior along different internal circuit mechanisms—which is why weight geometry must be paired with behavioral testing rather than replacing it.
+
+### Slide 10 — Limitations & Reproducibility (~50s)
+- **Main Point:** Explicit experimental boundaries and full verification on branch `research-cross-domain-enhancement`.
+- **Spoken Explanation:** Four boundaries scope our work: all real pairs are evaluated at Q4\_K\_M without FP16 controls; all 5/5 diff pairs (on sampled filtered layers) and 11/12 inspect runs are reproduced while `Llama-3.2-1B` inspect remains archived; behavioral refusal was evaluated on the `Qwen2.5-1.5B` triplet (`LFM3` skipped because `llama.cpp 0.5.0-dev` lacks `lfm3`); and $K=50$ bounds $p$-value resolution to $1/51 \approx 0.0196$. All `284` passing tests, deterministic scripts, and SHA-256 logs are documented in `REPRODUCE.md`.
 - **Transition:** To close, here are our three core takeaways.
 - **Likely Question:** *What can an external reviewer reproduce right now?*  
-  **Answer:** All 240 `pytest` tests, Ruff checks, and all Phase C benchmarks (`FINAL_AUDIT/run_phase_c_experiments.py`) including the `SmolLM2-360M` injection and memory profiling.
+  **Answer:** All 284 `pytest` tests, Ruff lint checks, `FINAL_AUDIT/run_phase_c_experiments.py`, `scripts/run_real_model_experiments.py`, and `scripts/run_behavioral_eval.py`.
 
-### Slide 10 — Conclusion (~45s)
-- **Main Point:** Three core takeaways and closing message.
-- **Spoken Explanation:** First, weight-space inspection reveals structural differences that aggregate norms miss. Second, `wdiff` provides a synchronous, CPU-only, memory-conscious workflow across SafeTensors and GGUF. Third, structural evidence informs auditing without replacing behavioral evaluation. Inspecting what changed in a model's weights is not the same as proving how its behavior changed.
+### Slide 11 — Conclusion (~45s)
+- **Main Point:** Three core conclusions and closing takeaway.
+- **Spoken Explanation:** First, permutation RMT plus Grassmannian and cross-domain descriptors isolate ablation, SFT subspace rotation, and distillation ($26\times$ ladder). Second, same-base ablation and distillation occupy orthogonal subspaces across all 196 layers ($\cos=0.0180$) while dropping refusals. Third, `mmap` streaming, RoPE parity, and 20-step Lanczos make auditing practical on standard laptops. Remember: weight geometry shows *how* a checkpoint changed; behavioral testing verifies *what* it does.
 
 ---
 
 ## Difficult Audience Questions (Technical Q&A Reference)
 
-1. **Tracy–Widom Assumptions:**  
-   *Q: Does your closed-form detector compute an exact $\beta=1$ Tracy–Widom $p$-value?*  
-   *A:* No. As documented in Section 4.2 and Backup Slide 12, `rmt.py` mixes the GUE ($x^{-3/2}$) power law with the GOE ($-\frac{2}{3}x^{3/2}$) exponent, omits the aspect-ratio fluctuation factor, and assigns non-uniform linear bulk scores to dependent singular values. It is strictly a heuristic spectral detector.
+1. **Permutation RMT vs.\ Closed-Form Heuristic:**  
+   *Q: Why is the permutation test primary instead of the closed-form Tracy–Widom formula?*  
+   *A:* Closed-form `rmt.py` mixes GUE ($x^{-3/2}$) and GOE ($-\frac{2}{3}x^{3/2}$) tails, uses non-uniform bulk scores, and fails $40/40$ under Laplace noise. Westfall–Young permutation (`K=50`, $p_{\min}=1/51\approx 0.0196$) preserves the empirical marginal and drops Laplace false positives to `3/40` while retaining `20/20` Rank-4 recovery.
 
-2. **Permutation Calibration:**  
-   *Q: What does the permutation fallback assume, and why $K=50$?*  
-   *A:* Entrywise permutation destroys low-rank structure while preserving the empirical marginal distribution under entry exchangeability. With $K=50$, the finest attainable $p$-value is $1/(K+1) = 1/51 \approx 0.0196$, which trades fine $p$-value granularity for interactive CPU runtime.
+2. **Lanczos Acceleration Equivalence:**  
+   *Q: Does replacing full SVD with 20-step Golub–Kahan–Lanczos in permutation nulls change detection?*  
+   *A:* No—Westfall–Young step-down testing only needs $s_{1,k}^{\text{null}}$ (the top singular value of each shuffled replicate). Computing only $s_1$ via 20-step Lanczos across 4 thread-local buffers cuts a $1536\times 8960$ layer from $\sim 282\text{s}$ to $35.6\text{s}$ while matching exact Phase C Laplace/Rank-4 results.
 
-3. **Quantization Confounds:**  
-   *Q: Could Q4\_K\_M block quantization cause the observed `POOR` flags in the 12-model sweep?*  
-   *A:* Yes—all 12 checkpoints are Q4\_K\_M and trigger `POOR` ($>3$ outlier layers), showing the count-based threshold is miscalibrated for quantized weights. Separating quantization noise from fine-tuning requires FP16 vs. Q4\_K\_M control pairs (future work).
+3. **Sparse Threshold Update ($65\% \to 35\%$):**  
+   *Q: Why lower the Sparse Delta threshold from $65\%$ to $35\%$?*  
+   *A:* Real sparse pruning/merging updates (and `SmolLM2-360M` controlled edits) can exhibit $\ge 35\%$ exact/near-zero entries before SVD, and Rule 2 short-circuiting avoids running costly permutation SVD on predominantly sparse tensors.
 
-4. **RoPE Parity:**  
-   *Q: Is RoPE parity verified across multiple head configurations?*  
-   *A:* Yes—controlled float32 round-trip tests pass across multiple head configurations (`16/16` unit tests at `rtol=1e-6`), and `model_a.safetensors` ($n_h=8, d_h=32$) drops from $\Delta F = 1.365$ to exact $0.0$.
+4. **Quantization Confounds & `POOR` Inspect Flags:**  
+   *Q: Why do all 12 Q4\_K\_M models trigger `POOR` in single-model inspection?*  
+   *A:* Raw count-based thresholding ($>3$ outlier layers above score `15.0`) saturates universally under 4-bit quantization (`65.1%`–`83.2%` outlier layers). Separating quantization from fine-tuning requires FP16 vs.\ Q4\_K\_M control pairs.
 
-5. **Memory Complexity:**  
-   *Q: Why is `RssAnon` `441.56 MB` for a `9.38 MB` tensor?*  
-   *A:* `tracemalloc` (`188.28 MB`) and `RssAnon` (`441.56 MB`) include `float64` delta/SVD temporary buffers and Python/NumPy runtime overhead on that specific `960x2560` workload. We report it as a workload measurement, not a universal asymptotic bound.
+5. **RoPE Parity & Memory Profile:**  
+   *Q: Is `tracemalloc` (`188.28 MB`) / `RssAnon` (`441.56 MB`) a universal memory limit?*  
+   *A:* No—it is the measured footprint on one `960×2560` (`9.38 MB` float32) `ffn_down` deep run, reflecting `float64` SVD temporary buffers and Python/NumPy runtime overhead.
 
-6. **Synthetic Injection Validity:**  
-   *Q: Doesn't `30/30` on synthetic edits overstate real-world accuracy?*  
-   *A:* It would if claimed as real-world accuracy, which we explicitly avoid. It validates that the 6-class rules and rank recovery behave as specified on real `SmolLM2-360M` weight distributions under controlled edits.
-
-7. **Behavioral Causality:**  
-   *Q: Can `wdiff` tell me if a model's refusal behavior was actually removed?*  
-   *A:* No. Weight geometry and static unembedding associations can flag rank-1 structural changes, but verifying behavioral refusal removal requires forward-pass evaluation.
-
-8. **Reproducibility of Archived Checkpoints:**  
-   *Q: Why aren't the 5 multi-billion-parameter pairs reproduced?*  
-   *A:* The multi-GB GGUF binaries and raw per-layer JSON logs were not archived on disk. Rather than fabricating or silently re-running substitutes, we label them `ARCHIVED / UNREPRODUCED` and ground our primary validation in reproducible local experiments.
+6. **Behavioral Evaluation Scope:**  
+   *Q: Why weren't `LFM3-1.7B` behavioral refusal rates included alongside `Qwen2.5-1.5B`?*  
+   *A:* The installed local `llama.cpp 0.5.0-dev` / `llama-server` build does not yet support the `lfm3` architecture, so we evaluated `Qwen2.5-1.5B-Instruct`, `Abliterated`, and `R1-Distill` (plus 4 neutral control prompts) cleanly and marked `LFM3` behavioral as skipped.

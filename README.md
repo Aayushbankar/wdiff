@@ -4,7 +4,7 @@
 [![PyPI Version](https://img.shields.io/pypi/v/weight-diff.svg?color=blue)](https://pypi.org/project/weight-diff/)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Tests: 235 Passed](https://img.shields.io/badge/tests-235%20passed-success.svg)](tests/)
+[![Tests: 284 Passed](https://img.shields.io/badge/tests-284%20passed-success.svg)](tests/)
 [![Streaming Heap](https://img.shields.io/badge/heap%20bound-2T%20%2B%200.7GB-brightgreen.svg)](#-memory-model--resource-bounds)
 [![Zero GPU](https://img.shields.io/badge/compute-CPU%20only-orange.svg)](#)
 
@@ -18,15 +18,11 @@ wdiff modelA.safetensors modelB.gguf --deep --lens --report diff_report.html
 When comparing fine-tuned, pruned, abliterated, or merged checkpoints, standard benchmark evaluations (MMLU, GSM8K) are slow, non-deterministic, and cannot explain *what mechanically altered inside the matrices*. `wdiff` streams through raw checkpoint tensors on CPU, performing:
 
 - **Exact Weight Drift**: Relative Frobenius norm ($\Delta F$), cosine similarity, $L_\infty$, and $L_1$ metrics.
-- **Spectral Decomposition & Random Matrix Theory (`--deep`)**: Separates true structural updates from stochastic SGD noise via Marcenko-Pastur edge thresholds.
-- **Grassmannian Subspace Geometry**: Measures principal angles ($\theta_1 \dots \theta_k$), geodesic/chordal distance, and Uhlmann state fidelity between feature representations.
-- **Static Semantic Logit Lens (`--lens`)**: Multiplies weight delta singular vectors directly through the unembedding matrix ($W_U$) to decode which plain-English concepts the fine-tune promoted or suppressed — **with zero forward passes and zero GPU runtime**.
-- **Optimal Transport / Wasserstein Geometry (`--deep`)**: Principled neuron alignment via Hungarian/Sinkhorn, Wasserstein barycenter merging (LS-MERGE style), and Gromov-Wasserstein for cross-architecture heterogeneous model fusion.
-- **Topological Data Analysis / Persistent Homology (`--deep`)**: Weight graph persistence diagrams, Betti numbers, persistence landscapes, and bottleneck distance for structural change detection.
-- **Information Theory & Causal Inference (`--deep`)**: Histogram/Gaussian KL divergence, weight scope alignment, causal mediation analysis via do-calculus on weight interventions.
-- **Riemannian Geometry (`--deep`)**: Metric tensor $g = J^T J$, geodesic interpolation, parallel transport, and functionally invariant subspace identification.
-- **Compressed Sensing (`--deep`)**: Sublinear diffing via random projections (Gaussian/sparse/circulant), block-sparse recovery (PISA-style), measurement complexity bounds.
-- **Changepoint Detection (`--deep`)**: PELT/CUSUM sequential detection on spectral trajectories, multi-metric consensus (stable_rank, participation_ratio, nuclear_norm), adaptive penalty learning.
+- **Permutation-Calibrated RMT (`--deep`)**: Separates true low-rank structure from noise via Westfall–Young permutation FWER testing ($K=50$, accelerated by 20-step Golub–Kahan–Lanczos) with closed-form Marčenko–Pastur / Tracy–Widom fallback.
+- **Grassmannian Subspace Geometry**: Measures principal angles ($\theta_1 \dots \theta_k$), geodesic/chordal distance, and Uhlmann state fidelity between top-$k$ left subspaces.
+- **Static Semantic Logit Lens (`--lens`)**: Multiplies leading delta singular vectors directly through the unembedding matrix ($W_U$) to surface lexical associations — **with zero forward passes and zero GPU runtime**.
+- **Cross-Domain Matrix Comparison (`--cross-domain`)**: Frobenius alignment, centered DDM correlation, MELO magnitude-normalized delta, ResiRuler per-neuron displacement vectors, MAD $3\sigma$ uncertainty gating, and graphon cut distance.
+- **Optimal Transport / Wasserstein Geometry**: Neuron alignment via Hungarian/Sinkhorn, Wasserstein barycenter merging, and Gromov-Wasserstein comparison.
 - **Cross-Format Parity**: Automatically deinterleaves GGML rotational coordinates to match Hugging Face split-half RoPE layouts.
 - **Standalone Interactive HTML Dashboards (`--report`)**: Generates self-contained interactive reports with embedded SVG profile charts, live search, and zero external network requests.
 
@@ -118,12 +114,11 @@ wdiff inspect merged_model.safetensors --deep
 ```
 *Scans for dead rows/columns ($L_2 < 10^{-7}$), computes Dettmers feature outlier scores, and estimates quantization readiness.*
 
-### 8. Topological & Changepoint Analysis (`--deep`)
-Structural topology and training dynamics analysis:
+### 8. Cross-Domain Triplet & Neuron Localization (`--cross-domain`)
+Compare fine-tunes from a shared base model and extract per-neuron displacement, MELO relative shift, and MAD uncertainty masks:
 ```bash
-wdiff model_a.safetensors model_b.safetensors --deep --json | jq '.topology, .changepoints'
+wdiff base_model.gguf fine_tuned.gguf --deep --cross-domain --json | jq '.tensors[].cross_domain'
 ```
-*Persistent homology (Betti numbers, persistence landscapes) + PELT/CUSUM changepoints on spectral trajectories.*
 
 ### 9. Generate Shareable HTML Reports
 ```bash
@@ -140,11 +135,11 @@ wdiff modelA.safetensors modelB.safetensors --deep --json | jq '.summary'
 ## 🔬 Core Forensic Capabilities
 
 ### 1. Spectral Analysis & Random Matrix Theory
-`wdiff` decomposes weight deltas $\Delta W = W_B - W_A$ using randomized SVD (Halko-Martinsson-Tropp with intermediate QR orthonormalization). To determine whether a weight shift represents intentional signal or stochastic training noise, it computes the theoretical **Marcenko-Pastur bulk noise edge** with **finite-N Tracy-Widom corrections**:
+`wdiff` decomposes weight deltas $\Delta W = W_A - W_B$ using randomized SVD (Halko–Martinsson–Tropp, $k=16$) and separates signal from noise primarily via **Westfall–Young max-singular-value permutation testing** (`rmt_signal_rank_permutation`, $K=50$, $\alpha=0.05$), accelerated using 20-step Golub–Kahan–Lanczos bidiagonalization across 4 thread-local buffers. A closed-form **Marčenko–Pastur bulk edge with finite-$N$ Tracy–Widom correction** is retained as a fast heuristic fallback:
 
 $$s_+ = \hat{\sigma} \left(\sqrt{m} + \sqrt{n}\right) \left(1 + c \cdot \min(m,n)^{-2/3}\right)$$
 
-where $\hat{\sigma}$ is estimated using an adaptive noise estimator (MAD for pure noise, bulk singular values when signal detected). The tool provides **per-singular-value p-values** using the Tracy-Widom distribution, with **Benjamini-Hochberg FDR control** ($\alpha=0.05$) for signal rank determination. It also detects signal in **small singular values** (bottom-k) for rectangular matrices per Staats et al. (NeurIPS 2025), and tracks **Dyson Brownian Motion** eigenvalue repulsion dynamics across training checkpoints.
+where $\hat{\sigma}$ is selected adaptively between MAD (low-SNR regime) and lower-80% bulk variance.
 
 ### 2. Grassmannian Subspace Geometry
 Beyond raw magnitude drift, `wdiff` analyzes the rotation of top-$k$ feature subspaces on the Grassmannian manifold $\text{Gr}(k, m)$:
@@ -167,17 +162,16 @@ Hugging Face splits RoPE coordinates into two halves $[x_0, \dots, x_{d/2-1}]$ a
 $$\text{deinterleave}: [n_{\text{heads}}, d_{\text{head}}/2, 2] \xrightarrow{\text{swapaxes}} [n_{\text{heads}}, 2, d_{\text{head}}/2]$$
 
 ### 5. Automated Forensic Taxonomy
-Every layer delta is automatically classified into one of 6 structural categories:
+Every 2-D layer delta is automatically classified into one of **6 structural categories** in strict rule precedence inside `classify_weight_delta` (1-D bias/norm vectors excluded from rank rules):
 
-| Forensic Badge | Detection Criteria | Mechanical Meaning |
-|---|---|---|
-| `Unmodified` | $\Delta F < 10^{-6}$ and $\max|\Delta| < 10^{-7}$ | Parameter tensors are identical. |
-| `Surgical Rank-1 Ablation` | Primary Energy $> 90\%$ and $\text{rk}_{\text{st}} \le 1.35$ | Targeted direction zeroed out (e.g. Arditi et al. refusal abliteration). |
-| `Low-Rank Adapter (LoRA/DPO)` | $2 \le r_{\text{signal}} \le 64$ and $\text{rk}_{\text{st}} \le 40$ | Parameter update constrained to low-rank subspace. |
-| `Sparse Update (TIES/DARE)` | Sparsity $\ge 65\%$ ($|\Delta W| < 10^{-7}$) | Sparse pruning, fine-tune mask, or delta merging. |
-| `Full-Rank Continual Learning` | High signal rank and distributed energy | Unconstrained full-rank gradient updates across parameter space. |
-| `Stochastic SGD Noise` | $r_{\text{signal}} == 0$ (RMT p-value > 0.05) | Perturbation lies entirely within the Marcenko-Pastur noise bulk. |
-| `Small-SV Signal` | Signal detected in bottom-k singular values (RMT) | Fine-tuning structure in null-space (per Staats et al. NeurIPS 2025). |
+| Order | Forensic Badge | Quantitative Rule (2-D Tensors) | Hypothesized Meaning |
+|---|---|---|---|
+| 1 | `Unmodified` | $\Delta F < 10^{-6}$ or $\max\|\Delta W_{ij}\| < 10^{-7}$ | Identical or frozen parameter tensors. |
+| 2 | `Sparse Update (TIES/DARE)` | Sparsity ($\|\Delta W_{ij}\| < 10^{-7}$) $\ge 35\%$ | Sparse pruning, fine-tune mask, or delta merging. |
+| 3 | `Surgical Rank-1 Ablation` | $\text{signal rank} = 1$ (RMT-grounded) | Targeted rank-1 directional orthogonalization (e.g. Arditi et al.). |
+| 4 | `Stochastic SGD Noise` | $\text{signal rank} = 0$ (within permutation / MP edge) | Perturbation compatible with background/quantization noise. |
+| 5 | `Low-Rank Adapter (LoRA/DPO)` | $2 \le \text{signal rank} \le 64$ and $r_s \le 40$ | Parameter update constrained to low-rank subspace. |
+| 6 | `Full-Rank Continual Learning` | Default ($\text{signal rank} > 64$ or $r_s > 40$) | Broad distributed updates (SFT / distillation / CPT). |
 
 ---
 
@@ -228,6 +222,7 @@ For a standard 7B model where the largest single MLP tensor is $\approx 235$ MB,
 | JSON Output | `--json` | Stream machine-readable JSON metrics to stdout | `False` |
 | Tokenizer Path | `--tokenizer PATH` | Path to `tokenizer.json` or directory for vocabulary lookup | Auto-discovered |
 | Lens Top-K | `--lens-top-k INT` | Number of positive/negative concept tokens per layer | `5` |
+| Cross-Domain | `--cross-domain` | Enable Frobenius alignment, MELO, ResiRuler, MAD $3\sigma$ gate & cut distance | `False` |
 | RoPE Parity | `--no-rope-parity` | Disable automatic RoPE deinterleaving for cross-format diffs | `False` |
 | Version | `-v`, `--version` | Display version and exit | — |
 
@@ -261,17 +256,14 @@ generate_html_report(result, "audit_report.html")
 
 ## 📚 Technical Documentation & Deep Dives
 
+- [**Seminar Research Paper (PDF)**](docs/seminar_2026_12_27/paper/paper.pdf): Full A4 paper covering RMT-grounded taxonomy, Lanczos permutation FWER, `Qwen2.5-1.5B` triplet & `llama-server` behavioral results.
+- [**Reproduction Guide**](REPRODUCE.md): Exact commands, dataset/model SHAs, and environment specifications (`research-cross-domain-enhancement`).
 - [**Technical Architecture & Streaming Buffers**](docs/ARCHITECTURE.md): Memory maps, chunked accumulation, and protocol design.
 - [**Tensor Naming & Canonicalization**](docs/learning/01_TENSOR_NAMING_CANONICALIZATION.md): Regex mapping tables across LLaMA, Qwen2, Gemma, Gemma2, and Phi-3.
-- [**Random Matrix Theory & Noise Floors**](docs/learning/03_RANDOM_MATRIX_THEORY_NOISE_FLOOR.md): Mathematical derivations of the Marcenko-Pastur distribution, Tracy-Widom corrections, and FDR control.
+- [**Random Matrix Theory & Noise Floors**](docs/learning/03_RANDOM_MATRIX_THEORY_NOISE_FLOOR.md): Mathematical derivations of the Marcenko-Pastur distribution, Tracy-Widom corrections, and FWER/FDR control.
 - [**Grassmannian Subspace Geometry**](docs/learning/04_SUBSPACE_ANGLES_AND_GEOMETRY.md): Principal angles and Uhlmann fidelity proofs.
-- [**Optimal Transport for Model Merging**](docs/learning/05_OPTIMAL_TRANSPORT_MERGING.md): Wasserstein distances, barycenters, and Gromov-Wasserstein for heterogeneous models.
-- [**Topological Data Analysis**](docs/learning/06_TOPOLOGICAL_DATA_ANALYSIS.md): Persistent homology, Betti numbers, and persistence landscapes.
-- [**Information Theory & Causal Inference**](docs/learning/07_INFORMATION_THEORY_CAUSAL.md): KL divergence, weight scope alignment, causal mediation analysis.
-- [**Riemannian Geometry & Geodesics**](docs/learning/08_RIEMANNIAN_GEOMETRY.md): Metric tensor, geodesics, parallel transport, invariant subspaces.
-- [**Compressed Sensing for Sublinear Diffing**](docs/learning/09_COMPRESSED_SENSING.md): Random projections, block sparsity, measurement bounds.
-- [**Changepoint Detection**](docs/learning/10_CHANGEPOINT_DETECTION.md): PELT, CUSUM, multi-metric consensus on spectral trajectories.
-- [**Engineering Errors & Fixes Ledger**](docs/ERRORS_AND_FIXES.md): Forensic log of all 23 historical bugs and mitigations.
+- [**Optimal Transport for Model Merging**](docs/learning/05_OPTIMAL_TRANSPORT_MERGING.md): Wasserstein distances, barycenters, and Gromov-Wasserstein alignment.
+- [**Engineering Errors & Fixes Ledger**](docs/ERRORS_AND_FIXES.md): Forensic log of historical bugs and mitigations.
 - [**Development Roadmap**](docs/ROADMAP.md): Milestone tracker and roadmap.
 
 ---

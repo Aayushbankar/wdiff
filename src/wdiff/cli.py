@@ -143,6 +143,65 @@ class _LoRAResultWrapper:
         self.duration_seconds = lora_result.summary.get("duration_seconds", 0.0)
 
 
+def _serialize_cross_domain(cd) -> dict | None:
+    if cd is None:
+        return None
+    return {
+        "cut_distance": cd.cut_distance.cut_distance if cd.cut_distance else None,
+        "magnitude_normalized": (
+            {
+                "mean_normalized_delta": cd.magnitude_normalized.mean_normalized_delta,
+                "max_normalized_delta": cd.magnitude_normalized.max_normalized_delta,
+                "sparsity_normalized": cd.magnitude_normalized.sparsity_normalized,
+                "high_change_elements": cd.magnitude_normalized.high_change_elements,
+            }
+            if cd.magnitude_normalized
+            else None
+        ),
+        "per_neuron_rows": (
+            {
+                "total_displacement": cd.per_neuron_rows.total_displacement,
+                "mean_displacement": cd.per_neuron_rows.mean_displacement,
+                "std_displacement": cd.per_neuron_rows.std_displacement,
+                "top_k_neurons": [int(x) for x in cd.per_neuron_rows.top_k_neurons],
+            }
+            if cd.per_neuron_rows
+            else None
+        ),
+        "per_neuron_cols": (
+            {
+                "total_displacement": cd.per_neuron_cols.total_displacement,
+                "mean_displacement": cd.per_neuron_cols.mean_displacement,
+                "std_displacement": cd.per_neuron_cols.std_displacement,
+                "top_k_neurons": [int(x) for x in cd.per_neuron_cols.top_k_neurons],
+            }
+            if cd.per_neuron_cols
+            else None
+        ),
+        "uncertainty": (
+            {
+                "uncertainty_threshold": cd.uncertainty.uncertainty_threshold,
+                "signal_count": cd.uncertainty.signal_count,
+                "noise_count": cd.uncertainty.noise_count,
+                "signal_fraction": cd.uncertainty.signal_fraction,
+                "noise_std": cd.uncertainty.noise_std,
+                "k_sigma": cd.uncertainty.k_sigma,
+            }
+            if cd.uncertainty
+            else None
+        ),
+        "frobenius_alignment": (
+            {
+                "cosine_similarity": cd.frobenius_alignment.cosine_similarity,
+                "alignment_quality": cd.frobenius_alignment.alignment_quality,
+            }
+            if cd.frobenius_alignment
+            else None
+        ),
+        "delta_correlation": cd.delta_correlation,
+    }
+
+
 def _serialize_diff_result(result: DiffResult) -> dict:
     return {
         "model_a": result.model_a_path,
@@ -184,6 +243,7 @@ def _serialize_diff_result(result: DiffResult) -> dict:
                     t.subspace if hasattr(t, "subspace") else None
                 ),
                 "taxonomy": _serialize_taxonomy_result(t.taxonomy),
+                "cross_domain": _serialize_cross_domain(getattr(t, "cross_domain", None)),
                 "partial_info": (
                     {
                         "common_shape": list(t.partial_info.common_shape),
@@ -273,6 +333,11 @@ def main(argv: list[str] | None = None) -> int:
         type=int,
         default=5,
         help="Number of positive/negative concept tokens per layer (default: 5)",
+    )
+    parser.add_argument(
+        "--cross-domain",
+        action="store_true",
+        help="Enable cross-domain weight differencing (cut distance, magnitude normalization, per-neuron displacement, Frobenius alignment, uncertainty thresholding)",
     )
     parser.add_argument("-v", "--version", action="version", version=f"wdiff {__version__}")
 
@@ -377,6 +442,7 @@ def main(argv: list[str] | None = None) -> int:
                 lens=args.lens,
                 tokenizer=args.tokenizer,
                 lens_top_k=args.lens_top_k,
+                cross_domain=args.cross_domain,
             )
     except Exception as e:  # noqa: BLE001
         print(f"Error during diff: {e}", file=sys.stderr)

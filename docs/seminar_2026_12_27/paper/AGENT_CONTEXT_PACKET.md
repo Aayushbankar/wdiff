@@ -1,3 +1,5 @@
+> **Note (Historical Briefing Packet):** This Dec 25 handoff packet is superseded by [`paper.tex`](paper.tex) and [`paper.pdf`](paper.pdf) (11 pages, A4) on branch `research-cross-domain-enhancement`.
+
 # AGENT CONTEXT PACKET — Paper PDF Generation for SSCCS Seminar Submission
 
 ## 🎯 MISSION

@@ -1,3 +1,5 @@
+> **Note (Historical Draft Snapshot):** This Dec 23 markdown draft is superseded by the canonical A4 seminar paper ([`paper.tex`](paper.tex) / [`paper.pdf`](paper.pdf)) and `REPRODUCE.md` on branch `research-cross-domain-enhancement` (RMT-grounded 6-class taxonomy with `35%` sparse cutoff, Lanczos permutation FWER, 11/12 reproduced `inspect`, 5/5 reproduced diff pairs, `Qwen2.5-1.5B` triplet, and `llama-server` refusal results).
+
 # WeightDiff (wdiff): Memory-Bounded Weight-Space Forensics for Auditing LLM Fine-Tunes Without Inference
 
 **Aayush Bankar**  

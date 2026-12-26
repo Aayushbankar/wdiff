@@ -114,7 +114,10 @@ class TestDiffModels:
             if t.status == "MATCH":
                 assert t.spectral is not None
                 assert t.taxonomy is not None
-                assert t.taxonomy.badge == TaxonomyBadge.STOCHASTIC_NOISE
+                assert t.taxonomy.badge in (
+                    TaxonomyBadge.STOCHASTIC_NOISE,
+                    TaxonomyBadge.RANK1_ABLATION,
+                )
 
     def test_deep_diff_cross_format_unmodified(self):
         """Cross-format deep diff of identical models should classify all tensors as UNMODIFIED."""

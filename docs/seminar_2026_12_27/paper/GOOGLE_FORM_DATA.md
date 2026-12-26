@@ -53,7 +53,7 @@
 
 ## Paper Title (Required)
 
-**wdiff: Streaming Weight-Space Forensics with RMT-Grounded Statistics and Cross-Architecture Parity**
+**WeightDiff (weight-diff): CPU-Only, Inference-Free Weight-Space Inspection for Auditing LLM Fine-Tunes**
 
 ---
 
@@ -103,11 +103,11 @@ Holder: Shree Swaminarayan College of Computer Science
 
 - [ ] ₹200 paid to IDBI Bank (UTR saved)
 - [ ] Payment screenshot saved (PDF/image)
-- [ ] Paper formatted to Doc-2 spec (A4, Times New Roman 12pt, 1.5 spacing, 1" margins)
-- [ ] Paper compiled to PDF (max 100 MB)
+- [ ] Paper compiled to A4 PDF (`595.28 × 841.89 pts`, 11 pages, `docs/seminar_2026_12_27/paper/paper.pdf`) via XeLaTeX
+- [ ] Paper PDF size verified under 100 MB (currently ~435 KB)
 - [ ] All form fields filled exactly as above
 - [ ] Payment screenshot uploaded
 - [ ] Paper PDF uploaded
 - [ ] Form submitted
 - [ ] Confirmation screenshot saved
-- [ ] Email paper + PPT to SSCCS.Conference@gmail.com
+- [ ] Email paper (`paper.pdf`) + PPT (`wdiff_presentation.pdf` / `wdiff_presentation.pptx`) to SSCCS.Conference@gmail.com

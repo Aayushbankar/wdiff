@@ -10,6 +10,10 @@ from pathlib import Path
 
 import numpy as np
 
+from wdiff.engine.cross_domain import (
+    CrossDomainAnalysis,
+    analyze_cross_domain,
+)
 from wdiff.engine.lens import (
     LayerLensResult,
     Vocabulary,
@@ -56,6 +60,7 @@ class TensorDiffResult:
     partial_info: PartialMatchInfo | None = None
     lens: LayerLensResult | None = None
     subspace: SubspaceGeometry | None = None
+    cross_domain: CrossDomainAnalysis | None = None
 
 
 @dataclass(slots=True)
@@ -268,6 +273,7 @@ def diff_models(
     lens: bool = False,
     tokenizer: str | Path | None = None,
     lens_top_k: int = 5,
+    cross_domain: bool = False,
 ) -> DiffResult:
     start_time = time.perf_counter()
 
@@ -443,6 +449,7 @@ def diff_models(
                 wu_vocab_size=wu_vocab_size,
                 lens_vocab=lens_vocab,
                 lens_top_k=lens_top_k,
+                cross_domain=cross_domain,
             )
 
             for (canonical_name, _, _, shape_a, shape_b), (
@@ -451,6 +458,7 @@ def diff_models(
                 taxonomy,
                 lens_result,
                 subspace,
+                cross_domain_analysis,
             ) in zip(shape_matched, results):
                 matched_results[canonical_name] = TensorDiffResult(
                     name=canonical_name,
@@ -462,6 +470,7 @@ def diff_models(
                     taxonomy=taxonomy,
                     lens=lens_result,
                     subspace=subspace,
+                    cross_domain=cross_domain_analysis,
                 )
                 summary.add_match(canonical_name, metrics)
                 if lens_result is not None:
@@ -542,6 +551,7 @@ def _run_paired_buffer(
     wu_vocab_size: int = 0,
     lens_vocab: Vocabulary | None = None,
     lens_top_k: int = 5,
+    cross_domain: bool = False,
 ) -> list[
     tuple[
         MetricsBundle,
@@ -549,6 +559,7 @@ def _run_paired_buffer(
         TaxonomyResult | None,
         LayerLensResult | None,
         SubspaceGeometry | None,
+        CrossDomainAnalysis | None,
     ]
 ]:
     """Run ring buffer with paired tensor names from different models."""
@@ -615,9 +626,10 @@ def _run_paired_buffer(
         taxonomy = None
         lens_result = None
         subspace = None
+        cross_domain_analysis = None
 
         run_lens = lens and wu_matrix is not None and is_down_proj_layer(canonical_name)
-        if deep or run_lens:
+        if deep or run_lens or cross_domain:
             diff_matrix = tensor_a - tensor_b
             if deep:
                 diff_frob = float(np.linalg.norm(diff_matrix.astype(np.float64, copy=False)))
@@ -640,9 +652,16 @@ def _run_paired_buffer(
                         vocab=lens_vocab if lens_vocab is not None else Vocabulary({}),
                         top_k=lens_top_k,
                     )
+            if cross_domain:
+                cross_domain_analysis = analyze_cross_domain(
+                    diff_matrix,
+                    reference_W=tensor_a,
+                    compare_W=None,
+                    n_permutations=0,
+                )
             del diff_matrix
 
-        results.append((metrics, spectral, taxonomy, lens_result, subspace))
+        results.append((metrics, spectral, taxonomy, lens_result, subspace, cross_domain_analysis))
 
         if progress_callback:
             progress_callback(i + 1, total, name_a)

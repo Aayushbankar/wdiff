@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from wdiff import __version__
 from wdiff.engine.diff import DiffResult
 from wdiff.engine.inspect import ModelInspectionResult
 
@@ -1025,7 +1026,7 @@ def _generate_diff_html_content(result: DiffResult, title: str | None = None) ->
         <div class="brand-title">wdiff Report</div>
         <div style="font-size:11px;color:var(--fg-dim);">Neural Weight Space Forensics & Spectral Diff</div>
       </div>
-      <span class="brand-tag">v0.3.0</span>
+      <span class="brand-tag">v{__version__}</span>
     </div>
     <div class="header-meta">
       <span>Duration: <strong style="color:#fff">{summary_data["duration_seconds"]:.2f}s</strong></span>
@@ -1778,7 +1779,7 @@ def _generate_inspection_html_content(
         <div class="brand-title">wdiff inspect</div>
         <div style="font-size:11px;color:var(--fg-dim);">Model Health & Quantization Readiness Audit</div>
       </div>
-      <span class="brand-tag">v0.3.0</span>
+      <span class="brand-tag">v{__version__}</span>
     </div>
     <div class="header-meta">
       <span>Duration: <strong style="color:#fff">{result.summary.duration_seconds:.2f}s</strong></span>
