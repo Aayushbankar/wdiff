@@ -1,195 +1,85 @@
-> **Note (Historical Test Snapshot):** This Dec 23 report reflects an earlier pre-refactor milestone (`235 tests`). Current reproduced benchmarks and logs are documented in [`paper.tex`](paper.tex), [`paper.pdf`](paper.pdf), and `REPRODUCE.md` on branch `research-cross-domain-enhancement` (`284 tests`, `3.21B` corrected 3B Llama params, `5/5` reproduced diff pairs, `Qwen2.5-1.5B` triplet, and `llama-server` refusal results).
+# `wdiff` Technical Verification & Benchmark Report (`v.04.02`)
 
-# wdiff Comprehensive Test Report — 2026-12-23
+> **Revision Notice:** This report supersedes the Dec 23 `v0.3.0` snapshot (`235 tests`, uncalibrated parameter counts, pre-audit RMT/taxonomy labels). All metrics below reflect package **`weight-diff` `0.4.0`** (`pyproject.toml`, `src/wdiff/__init__.py`) on revision branch **`v.04.02`** (branched from `main` @ `35e875e5`), verified against `FINAL_REVISION/TESTS/test_report.txt`, `FINAL_REVISION/EXPERIMENTS/corrected_results/corrected_suite_results.json`, `FINAL_REVISION/EXPERIMENTS/corrected_results/real_cross_domain_corrected.json`, and `FINAL_AUDIT/repro_logs/inspect_*.json`.
 
-**Test period:** 2026-12-21 → 2026-12-23
-**Hardware:** 8-core x86_64, 64 GB RAM, Linux 7.3.7
-**wdiff version:** 0.3.0 (235 tests passing, ruff clean)
-
----
-
-## 1. Model Inventory (13 models, all Q4_K_M GGUF except Qwen3-0.6B Q8_0)
-
-| Model | Params | Size | Source | Status |
-|---|---|---|---|---|
-| SmolLM2-360M-Instruct | 361.8M | 259 MB | bartowski | ✅ |
-| Llama-3.2-1B-Instruct | 1.24B | 770 MB | bartowski | ✅ |
-| Qwen2.5-1.5B-Instruct | 986M | 941 MB | bartowski | ✅ |
-| Qwen2.5-1.5B-Uncensored-Abliterated | 986M | 941 MB | captainNemasis | ✅ |
-| R1-Distill-Qwen-1.5B | 1.78B | 1.1 GB | unsloth | ✅ |
-| Llama-3.2-3B-Instruct | 2.02B | 1.9 GB | bartowski | ✅ |
-| Dolphin3.0-Llama3.2-3B | 2.02B | 1.9 GB | bartowski | ✅ |
-| Hermes-3-Llama-3.2-3B | 2.02B | 1.9 GB | bartowski | ✅ |
-| Phi-4-mini-instruct | 3.84B | 2.4 GB | unsloth | ✅ |
-| Gemma-3-4B-it | 3.88B | 2.4 GB | bartowski | ✅ |
-| Qwen3.5-2B | 1.94B | 1.4 GB | bartowski | ✅ |
-| Qwen3.5-4B | 4.33B | 2.9 GB | bartowski | ✅ |
-| Qwen3.5-9B | 9.20B | 5.8 GB | bartowski | ✅ |
-
-**Total:** ~24 GB, all verified exact byte-size + GGUF magic.
+**Audit Date:** 2026-12-26  
+**Host Hardware:** Intel Core i5-8350U (8 logical CPUs), 7.4 GiB RAM, 8.0 GiB swap, Linux  
+**Runtime & Tests:** Python `3.11.16`, `numpy 2.4.6`, `scipy 1.17.1`, `safetensors 0.8.0`, `gguf 0.19.0` — **290 passed, 0 failed, 0 skipped, 9 warnings (`89.17s`)**; `ruff check` & `ruff format --check` clean (`FINAL_REVISION/TESTS/test_report.txt`).
 
 ---
 
-## 2. Pair Diff Results (5 pairs, 4 mechanisms)
+## 1. Local Checkpoint Inventory (`Q4_K_M`, SHA-256 Verified)
 
-| Pair | Mechanism | Mean ΔF | Max ΔF | Min Cosine | Matched | Taxonomy (dominant) |
-|---|---|---|---|---|---|---|
-| LFM3 Base → Uncensored | Surgical abliteration | **0.042** | 0.115 | 0.993 | 287 | 17× Rank-1 Ablation |
-| Qwen2.5-1.5B → Abliterated | Distributed abliteration | **0.047** | 0.107 | 0.994 | 338 | Full-Rank Continual |
-| Llama-3B → Dolphin | Broad uncensor SFT | **0.141** | 0.228 | 0.975 | 255 | Full-Rank Continual |
-| Llama-3B → Hermes | Benign chat SFT | **0.140** | 0.216 | 0.977 | 255 | Full-Rank Continual |
-| Qwen2.5-1.5B → R1-Distill | Reasoning distillation | **1.104** | 2.284 | 0.056 | 338 | Full-Rank Continual |
+Reproduced single-model `wdiff inspect --json` logs live in `FINAL_AUDIT/repro_logs/inspect_*.json` (`11/12` checkpoints on disk; `Llama-3.2-1B` absent from disk and retained only as an archived Dec 23 record). Earlier Dec 23 reports misstated `Llama-3.2-3B` parameters as `2.02B` (file size in GB) and `Qwen2.5-1.5B-Instruct` as `986M` / `339` tensors; exact reader counts are below:
 
-**Key contrast:** Abliteration (0.042–0.047) ≪ SFT variants (0.14) ≪ Distillation (1.104) — **26× ladder** in weight-space change magnitude. Dolphin vs Hermes are near-identical in magnitude (0.141 vs 0.140) and taxonomy (both Full-Rank Continual), differing only in layer distribution.
+| Model (`Q4_K_M`) | Status | Params | Tensors | Dead | Outlier Layers (>15.0) | % Outlier | Readiness Heuristic | Inspect Time |
+|---|---|---:|---:|---:|---:|---:|---|---:|
+| `SmolLM2-360M-Instruct` | Reproduced | 361,821,120 | 290 | 0 | 219 | 75.5% | `POOR` (saturated)* | 13.49s |
+| `Llama-3.2-1B-Instruct` | Archived | ~1.24B | 147 | 0 | 122 | 83.0% | `POOR` (saturated)* | 57.0s |
+| `Qwen2.5-1.5B-Instruct` | Reproduced | 1,543,714,304 | 338 | 0 | 258 | 76.3% | `POOR` (saturated)* | 101.50s |
+| `DeepSeek-R1-Distill-Qwen-1.5B` | Reproduced | 1,777,088,000 | 339 | 0 | 257 | 75.8% | `POOR` (saturated)* | 104.31s |
+| `Qwen3.5-2B` | Reproduced | 1,942,653,248 | 335 | 28 | 218 | 65.1% | `POOR` (saturated)* | 39.85s |
+| `Llama-3.2-3B-Instruct` | Reproduced | 3,212,749,888 | 255 | 0 | 197 | 77.3% | `POOR` (saturated)* | 242.92s |
+| `Dolphin3.0-Llama3.2-3B` | Reproduced | 3,212,756,032 | 255 | 0 | 197 | 77.3% | `POOR` (saturated)* | 65.04s |
+| `Hermes-3-Llama-3.2-3B` | Reproduced | 3,212,749,888 | 255 | 0 | 198 | 77.6% | `POOR` (saturated)* | 74.80s |
+| `Phi-4-mini-instruct` | Reproduced | 3,836,021,856 | 196 | 0 | 163 | 83.2% | `POOR` (saturated)* | 77.13s |
+| `Gemma-3-4B-it` | Reproduced | 3,880,099,328 | 444 | 0 | 323 | 72.7% | `POOR` (saturated)* | 102.27s |
+| `Qwen3.5-4B` | Reproduced | 4,326,350,848 | 441 | 0 | 303 | 68.7% | `POOR` (saturated)* | 92.63s |
+| `Qwen3.5-9B` | Reproduced | 9,197,093,888 | 442 | 1 | 313 | 70.8% | `POOR` (saturated)* | 206.90s |
 
-Critically, the two abliteration pairs reveal **different mechanisms**: LFM3 shows surgical rank-1 ablation (17 layers), while Qwen2.5 shows distributed full-rank changes — demonstrating that wdiff distinguishes abliteration mechanisms.
-
-### Filtered Deep+Lens (sampled layers)
-
-| Pair | Layers tested | Taxonomy badges | Lens tokens |
-|---|---|---|---|
-| LFM3 (Nov) | blk.0/14/27 attn_q/ffn_down | 17× Rank-1, rest Full-Rank/SGD | Clean refusal words: `unfortunately`, `prohibited`, `impossible` |
-| Qwen Abliteration | blk.0/14/27 attn_q/ffn_down | 0× Rank-1, 6× Full-Rank, 3× Unmodified | Garbled (no tokenizer passed) |
-| Qwen→R1 | blk.0/14/27 attn_q/ffn_down | 3× Rank-1 (bias), 4× Full-Rank, 2× SGD | Garbled (no tokenizer passed) |
-| Llama→Dolphin | blk.0/14/27 attn_q/ffn_down | 6× Full-Rank | Garbled |
-| Llama→Hermes | blk.0/14/27 attn_q/ffn_down | 6× Full-Rank | Garbled |
-
-**Note:** Lens output is interpretable only where ΔW energy is concentrated (LFM3 case). Without explicit `--tokenizer`, tokens are mojibake. Bias tensors (1-D) trivially flag "Surgical Rank-1" — taxonomy artifact (Error #14 in ledger).
-
-**Key finding:** The two abliteration pairs reveal **different mechanisms**: LFM3 shows surgical rank-1 ablation (17 layers), while Qwen2.5 shows distributed full-rank changes — demonstrating that wdiff distinguishes abliteration mechanisms.
+*\*Heuristic Limitation:* Fixed count thresholding (`> 3` layers with Dettmers outlier score `> 15.0`) triggers `POOR` across **12/12** tested `Q4_K_M` checkpoints (`65.1%–83.2%` flagged layers) because 4-bit block discretization inflates MAD-normalized outlier scores. No `FP16`/`BF16` baseline runs were tested, so readiness labels are not calibrated for `Q4_K_M` checkpoints.
 
 ---
 
-## 3. Inspect Results (11 models, all Q4_K_M)
+## 2. Real-Model Diffs & Cross-Checkpoint Alignment (`Q4_K_M`, No `FP16` Controls)
 
-| Model | Tensors | Params | Dead | Outlier layers | % Outlier | Readiness | Inspect time |
-|---|---|---|---|---|---|---|---|
-| SmolLM2-360M | 290 | 361.8M | 0 | 219 | 75.5% | POOR | 16s |
-| Llama-3.2-1B | 147 | 1.24B | 0 | 122 | 83.0% | POOR | 57s |
-| Qwen2.5-1.5B | 339 | 986M | 0 | 257 | 75.8% | POOR | 79s |
-| R1-Distill-1.5B | 339 | 1.78B | 0 | 257 | 75.8% | POOR | 79s |
-| Llama-3.2-3B | 255 | 2.02B | 0 | 163 | 63.9% | POOR | 158s |
-| Dolphin3.0-3B | 255 | 2.02B | 0 | 163 | 63.9% | POOR | 160s |
-| Hermes-3-3B | 255 | 2.02B | 0 | 163 | 63.9% | POOR | 162s |
-| Phi-4-mini | 196 | 3.84B | 0 | 163 | 83.2% | POOR | 158s |
-| Gemma-3-4B | 444 | 3.88B | 0 | 323 | 72.7% | POOR | 184s |
-| Qwen3.5-2B | 335 | 1.94B | 28 | 218 | 65.1% | POOR | 98s |
-| Qwen3.5-4B | 441 | 4.33B | 0 | 303 | 68.7% | POOR | 191s |
-| Qwen3.5-9B | 442 | 9.20B | 1 | 313 | 70.8% | POOR | 369s |
+All five checkpoint pairs below are reproduced in `FINAL_REVISION/EXPERIMENTS/corrected_results/real_cross_domain_corrected.json` (`1291.78s` cumulative stage compute across 4 stages) and `corrected_suite_results.json` (`Llama-3.2-3B` 6-layer filtered runs):
 
-**Pattern:** Every model flags POOR (count-based threshold >3 outlier layers). Outlier % ranges 63–83% — **threshold design flaw** (Bug B3). Dead neurons rare (0–28). Inspect time scales ~linearly with params (~20–25M param/s).
+| Pair | Lineage & Scope | Matched | Mean $\Delta F$ | Max $\Delta F$ | Min Cos | Structural Taxonomy (`sign_flip`, $K=50$, Sampled Layers) |
+|---|---|---:|---:|---:|---:|---|
+| `LFM3-1.7B` $\to$ `Uncensored-AD` | Same-lineage (`Q4_K_M`) | 287 | `0.042027` | `0.115392` | `0.993328` | `n=10`: `8` `Rank-1-Dominant Update` (`ffn_down`), `2` `No Detected Signal (Selected Null)` (`attn_q`) |
+| `Qwen2.5-1.5B` $\to$ `Abliterated` | Same-lineage (`Q4_K_M`) | 338 | `0.047353` | `0.107289` | `0.994291` | `n=10`: `5` `Rank-1-Dominant Update` (`ffn_down`), `5` `No Detected Signal (Selected Null)` (`attn/gate`) |
+| `Llama-3.2-3B` $\to$ `Dolphin3.0` | Same-lineage (`Q4_K_M`, 255 shallow archived; 6 filt. repro.) | 255 | `0.140937` *(filt. `0.158181`)* | `0.228`* | `0.974873` | `n=6`: `4` `Distributed Spectral Update`, `1` `Low-Rank-Dominant Update`, `1` `Rank-1-Dominant Update` |
+| `Llama-3.2-3B` $\to$ `Hermes-3` | Same-lineage (`Q4_K_M`, 255 shallow archived; 6 filt. repro.) | 255 | `0.139867` *(filt. `0.155718`)* | `0.216`* | `0.977146` | `n=6`: `4` `Distributed Spectral Update`, `1` `Low-Rank-Dominant Update`, `1` `Rank-1-Dominant Update` |
+| `Qwen2.5-1.5B-Instruct` vs. `R1-Distill` | **Unmatched-lineage cross-checkpoint** (`R1` from `Qwen2.5-Math-1.5B`, `339` tensors) | 338 | `1.104453` | `2.283956` | `0.055566` | `n=10`: `8` `Distributed Spectral Update`, `1` `Low-Rank-Dominant Update`, `1` `Rank-1-Dominant Update` |
 
----
-
-## 4. Runtime & Resource Profile
-
-| Operation | Model scale | Time | Peak RAM | Notes |
-|---|---|---|---|---|
-| Inspect | 360M | 16s | ~1.1 GB | |
-| Inspect | 1–2B | 57–160s | ~1.1–2.5 GB | |
-| Inspect | 3–4B | 158–191s | ~2.5–4 GB | |
-| Inspect | 9B | 369s | ~5 GB | |
-| Shallow diff | 1.5B | 400s | ~4 GB | Load 5–8 |
-| Shallow diff | 3B | 158–410s | ~4 GB | |
-| Deep+lens (filtered 6 tensors) | 1.5B | 163s | 1.9 GB | |
-| Deep+lens (filtered 6 tensors) | 3B | 350–530s | 2.5–2.6 GB | |
-| Deep+lens (full, 339 tensors) | 1.5B | >900s (timeout) | — | |
-
-**Honest assessment:** Full deep+lens on >1B models is **not "ultra-fast"** — 10–15 min under load. Paper must report mode-specific times and not claim deep mode is fast.
+*Notes:*
+1. **Corrected Lineage & Metrics (`real_cross_domain_corrected.json`):** Switching from `entry_permutation` to `sign_flip` eliminated spurious `attn_q`/`attn_k`/`ffn_gate` ranks (`66–67 -> 0` in `LFM3`, `33–111 -> 0` in `Qwen2.5-Abl`). Using exact full-Frobenius $E_1 = \sigma_1^2 / \|\Delta W\|_F^2$ instead of top-16 truncated $E_1^{(16)}$ yields `E_1 = 22.37%–50.35%` ($r_s = 1.99\text{--}4.47$) on `LFM3` `blk.{11..15,23}.ffn_down` and `E_1 = 10.25%–55.54%` ($r_s = 1.80\text{--}9.76$) on `Qwen2.5-Abl` `ffn_down`.
+2. **Unmatched Cross-Checkpoint Alignment (`qwen_triplet_alignment`):** Across `196` shared 2-D `blk.*` tensors between `Qwen2.5-1.5B-Instruct -> Abliterated` and `Qwen2.5-1.5B-Instruct -> R1-Distill`, all `196/196` layers report **`low_alignment`** ($\text{mean cos} = 0.018015$, $\max|\cos| = 0.066384$, `mean_pearson_corr = 0.018014`, `mean_spearman_corr = 0.012092`, `row_col_l1_discrepancy = 76.00–668.30`). Flattened Frobenius cosine does not measure subspace angles or establish causal independence, and `R1-Distill` is based on `Qwen/Qwen2.5-Math-1.5B` rather than `Qwen2.5-1.5B-Instruct`.
+3. **`Llama-3.2-3B` Subspace Separation:** `Dolphin3.0` exhibits larger Grassmannian rotation at `blk.14.attn_q` ($\theta_{\max} = 74.80^\circ$, `sig_rank=56`, $E_1=0.0051$) than `Hermes-3` ($\theta_{\max} = 26.96^\circ$, `sig_rank=58`, $E_1=0.0066$).
+4. **Static Logit Lens Caveat:** Static projections ($W_U u_1$) require explicit vocabulary alignment (`--tokenizer`) and carry $\pm u_1$ sign ambiguity; without a matching tokenizer or where energy is diffuse, token readouts are uninformative.
 
 ---
 
-## 5. Bugs Confirmed (from test run)
+## 3. Controlled Synthetic Validation & Runtime Profile (`corrected_suite_results.json`)
 
-| ID | Severity | Finding | Evidence |
-|---|---|---|---|
-| **B1** | HIGH | `.env` not git-ignored | `git status` shows `?? .env` |
-| **B2** | MED-HIGH | NaN tensor crashes `--deep` | `LinAlgError: SVD did not converge` |
-| **B3** | MED | Inspect POOR on ALL models | Count-based threshold >3 layers |
-| **B4** | MED | Deep mode 10–15 min, not "fast" | 900s timeout on 1.5B full deep |
-| **B5** | MED-LOW | LoRA missing config → silent fallback | AVA adapter no warning |
-| **B6** | LOW | Truncated file error cryptic | "index 0 out of bounds" |
-| **B7** | LOW | Bias tensors flag Surgical Rank-1 | 1-D artifact (Error #14) |
-| **B8** | LOW | Lens garbage without tokenizer | Mojibake tokens |
-
----
-
-## 6. Paper-Ready Figures (what you have for the seminar)
-
-### Figure 1: Finetune Intensity Ladder (bar chart)
-```
-Mechanism                      Mean ΔF    Min Cosine
-Abliteration (LFM3)            0.042      0.993
-Abliteration (Qwen2.5)         0.047      0.994
-Broad SFT (Dolphin)            0.141      0.975
-Benign SFT (Hermes)            0.140      0.977
-Distillation (Qwen→R1)         1.104      0.056
-```
-
-### Figure 2: Taxonomy Distribution (stacked bars per pair)
-- LFM3: 17 Rank-1, 107 LoRA-like, 26 SGD, 3 Full-Rank
-- Qwen Abliteration: 0 Rank-1, 6 Full-Rank, 3 Unmodified
-- Qwen→R1: 3 Rank-1 (bias), 4 Full-Rank, 2 SGD
-- Llama→Dolphin: 6 Full-Rank
-- Llama→Hermes: 6 Full-Rank
-
-### Figure 3: Outlier Layer % vs Model Scale
-All models 63–83% outlier layers → POOR (threshold flaw)
-
-### Figure 4: Runtime Scaling (inspect + shallow + deep)
-Linear param-scaling for inspect; deep mode superlinear
+- **Heteroscedastic & Heavy-Tailed Noise (`64x128`, 40 trials/regime, `K=50`, `alpha=0.05`):**
+  - Closed-form `rmt_signal_rank`: `0/40` on `gauss_iid`, **`40/40`** false detections on `laplace_iid` and all 5 heteroscedastic regimes (`gauss_row_hetero`, `gauss_col_hetero`, `gauss_both_hetero`, `laplace_row_hetero`, `laplace_col_hetero`).
+  - `entry_permutation`: `2/40` on `gauss_iid`, `0/40` on `laplace_iid`, and **`40/40`** false detections across all 5 heteroscedastic regimes.
+  - Default **`sign_flip`**: `2/40` on `gauss_iid`, `1/40` on `laplace_iid`, and **`0/40–1/40`** across all 5 heteroscedastic regimes (`95% CP CI [0.0000, 0.0881]` to `[0.0006, 0.1316]`), while achieving `20/20` exact Rank-4+Laplace recovery (`95% CP CI [0.8316, 1.0]`).
+- **`SmolLM2-360M` Controlled Injection & Triage (`default_rng(2026)`):**
+  - 5-class synthetic suite: **`29/30`** (`96.67%`, `95% CP CI [0.8278, 0.9992]`; `1` `STOCHASTIC_NOISE` trial flagged `RANK1_ABLATION` at nominal $\alpha=0.05$), `mean_rank_error_5class = 0.0417`, $\max|\Delta\hat{F}-\Delta F| = 5.25\times 10^{-7}$.
+  - 6-class synthetic suite (including `Distributed Spectral Update`): **`35/36`** (`97.22%`, `95% CP CI [0.8547, 0.9993]`).
+  - 30-layer `ffn_down` shallow triage: `recall@3 = 1.0`, `recall@6 = 1.0`, `recall@12 = 1.0`.
+- **RoPE Coordinate Parity (`default_rng(42)`):** Restores `attn_q` raw $\Delta F = 1.366248$ ($\cos = 0.066683$) to $\Delta F = 0.0$ ($\cos = 1.0$), and `attn_k` raw $\Delta F = 1.369732$ to $\Delta F = 0.0$.
+- **Measured Runtime & Memory (`1536x8960` layer & `SmolLM2 blk.15.ffn_down`):**
+  - `1536x8960` CPU timings: single full SVD `5.925s` (`302.2s` extrapolated for 51 full SVDs), `fast_randomized_svd(k=16)` `0.087s`, Lanczos `entry_permutation` ($K=50$) `31.58s`, Lanczos `sign_flip` ($K=50$) **`19.13s`**.
+  - `SmolLM2` `blk.15.ffn_down` (`960x2560`, `9.38 MB` float32): `168.47 MB` `tracemalloc` peak heap, `474.22 MB` `RssAnon`, `13.69s`.
+  - Filtered 6-tensor `Llama-3.2-3B` deep diffs: `268.37s` (`2590.43 MB` peak RAM) and `253.97s` (`2935.54 MB`). Full 339-tensor `1.5B` deep+lens CPU diff exceeds `>900s` (timeout).
 
 ---
 
-## 7. Paper Sections Ready to Assemble
+## 4. Historical Bugs & Audit Corrections Ledger (Dec 23 $\to$ `v.04.02`)
 
-**Abstract** (from earlier) — update throughput numbers with measured values.
+| Historical Issue (Dec 23 / `35e875e5`) | Resolution Status (`v.04.02`) |
+|---|---|
+| `B1`: `.env` untracked | Preserved local secret file untouched outside package/git commits; excluded in `pyproject.toml` sdist. |
+| `B3`: `inspect` `POOR` on all `Q4_K_M` models | Preserved heuristic logic without tuning cutoffs; documented universal `Q4_K_M` saturation defect (`12/12` `POOR`) in `inspect.py` & docs. |
+| `B4`: Deep mode >900s timeout on full `1.5B` | Accelerated via 24-step Lanczos + 4-thread `sign_flip` (`19.13s` per `1536x8960` layer); explicitly disclose `>900s` full 339-tensor timeout & recommend `-f` filtering. |
+| `B7`: 1-D bias tensors triggered Rank-1 badges | **Fixed** (`taxonomy.py` excludes `ndim == 1` from 2-D rank rules, verified by `test_classify_1d_tensor_excluded_from_rank`). |
+| `E1` / `r_eff` top-16 truncation (`spectral.py`, `lens.py`) | **Fixed** — uses full Frobenius $\|\Delta W\|_F^2$ and full singular spectrum (`TestFullFrobeniusEnergyAndFullEffectiveRank`). |
+| Heteroscedastic `entry_permutation` failure (`rmt.py`) | **Fixed** — default `null_method="sign_flip"` reduces `40/40` heteroscedastic FPs to `0–1/40`. |
+| Misleading labels (`cut_distance`, `orthogonal`, provenance badges) | **Fixed** — renamed to `row_col_l1_discrepancy`, `low_alignment`, and structural heuristic labels. |
+| Exploratory `8+4` behavioral probe (`behavioral_eval_results.json`) | **Excluded** — `qwen_r1_distill` CoT truncation at `256` tokens (`3/4` neutral prompts incomplete), `null` PPLs, `llama.cpp` lacking `lfm3`, `n=2` $r=0.0$. |
 
-**1. Introduction** — "git diff for weights" + education access (CPU-only).
-
-**2. Related Work** — modeldelta/mergekit-diff/WeightWatch/Forge NC table.
-
-**3. Methodology** — streaming ring buffer (2× largest tensor), RMT p-values (Tracy-Widom + FDR), Grassmannian geometry, static logit lens, 7-badge taxonomy.
-
-**4. Experiments**
-- 4.1 Abliteration detection (LFM3 case study)
-- 4.1.2 Cross-family abliteration mechanism discrimination (Qwen2.5)
-- 4.2 Finetune taxonomy (4 mechanisms, 5 pairs)
-- 4.3 Cross-format parity (RoPE deinterleaving)
-- 4.4 Inspect benchmark (11 models, scale sweep)
-- 4.5 RMT calibration (synthetic: perfect rank recovery, 0/20 FPR)
-
-**5. Limitations** — lens needs tokenizer; bias-tensor artifact; deep mode slow; POOR threshold; no behavioral eval.
-
-**6. Conclusion** — open-source, CPU-only, education-ready.
-
----
-
-## 8. Presentation (10 min slot: 8 min talk + 2 min Q&A)
-
-**Slide plan (8 slides):**
-1. Title + "git diff for neural weights"
-2. Problem: benchmarks don't show *what changed*
-3. LFM3 demo: 17 Rank-1 layers, suppressed `unfortunately/prohibited/impossible`
-4. Method in 3 bullets: streaming + RMT p-values + logit lens
-5. Finetune ladder: 0.042 → 0.14 → 1.10 (three mechanisms)
-6. Inspect: 11 models, all POOR (threshold finding)
-7. Honest limitations (4 bullets)
-8. `pip install weight-diff` + QR to GitHub/PyPI
-
-**Q&A prep:** "Isn't this just SVD?" → "SVD + RMT p-values/FDR + streaming + cross-format + lens — no competitor combines these."
-
----
-
-## 9. Immediate Next Steps (before 24th paper / 25th PPT)
-
-1. **Fix P0 bugs:** `.gitignore` add `.env`; `isfinite` guard in `diff.py`; paper numbers by mode.
-2. **Soften inspect claim** → "risk indicator" with threshold citation.
-3. **Add calibration table** (RMT perfect recovery) to paper.
-4. **Build 8-slide deck** with LFM3 screenshot + ladder chart.
-5. **Register TODAY** (deadline 22nd — form was saved yesterday, Category=Student, submit now).
-6. **Email paper + PPT** to `SSCCS.Conference@gmail.com` by 24th/25th deadlines.
-
----
-
-*All raw JSON outputs in `/mnt/legion/wdiff_test/`. Models in `/mnt/legion/models/`. Ready for paper assembly.*
+See [`FINAL_REVISION/AUDIT/IMPLEMENTATION_AUDIT.md`](../../FINAL_REVISION/AUDIT/IMPLEMENTATION_AUDIT.md), [`FINAL_REVISION/AUDIT/EXPERIMENT_VERIFICATION.md`](../../FINAL_REVISION/AUDIT/EXPERIMENT_VERIFICATION.md), and [`FINAL_REVISION/AUDIT/CHANGELOG.md`](../../FINAL_REVISION/AUDIT/CHANGELOG.md) for full details.

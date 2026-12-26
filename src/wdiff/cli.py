@@ -147,10 +147,13 @@ def _serialize_cross_domain(cd) -> dict | None:
     if cd is None:
         return None
     return {
-        "cut_distance": cd.cut_distance.cut_distance if cd.cut_distance else None,
+        "row_col_discrepancy": (
+            cd.row_col_discrepancy.max_l1_discrepancy if cd.row_col_discrepancy else None
+        ),
         "magnitude_normalized": (
             {
                 "mean_normalized_delta": cd.magnitude_normalized.mean_normalized_delta,
+                "median_normalized_delta": cd.magnitude_normalized.median_normalized_delta,
                 "max_normalized_delta": cd.magnitude_normalized.max_normalized_delta,
                 "sparsity_normalized": cd.magnitude_normalized.sparsity_normalized,
                 "high_change_elements": cd.magnitude_normalized.high_change_elements,
@@ -284,7 +287,7 @@ def _serialize_diff_result(result: DiffResult) -> dict:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="wdiff",
-        description="git diff, but for neural network weights. Ultra-fast, memory-bounded LLM differential analyzer.",
+        description="git diff, but for neural network weights. Memory-conscious CPU differential analyzer.",
     )
     parser.add_argument(
         "model_a", nargs="?", help="Path to first model checkpoint (.safetensors or .gguf)"

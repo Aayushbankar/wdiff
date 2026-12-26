@@ -16,43 +16,51 @@ import pytest
 
 from wdiff.engine.cross_domain import (
     analyze_cross_domain,
-    cut_distance,
     delta_matrix_correlation,
     frobenius_alignment,
     magnitude_normalized_delta,
     per_neuron_displacement,
+    row_col_l1_discrepancy,
     uncertainty_threshold,
 )
 
 # ============================================================================
-# 1. Cut Distance Tests
+# 1. Row/Column L1 Discrepancy Tests
 # ============================================================================
 
 
-def test_cut_distance_identical_matrices():
-    """Cut distance between identical matrices should be 0."""
+def test_row_col_discrepancy_identical_matrices():
+    """Discrepancy between identical matrices should be 0."""
     A = np.random.randn(32, 32).astype(np.float32)
-    result = cut_distance(A, A.copy(), n_permutations=0)
-    assert result.cut_distance == 0.0
+    result = row_col_l1_discrepancy(A, A.copy(), n_permutations=0)
+    assert result.max_l1_discrepancy == 0.0
     assert result.p_value is None
     assert result.n_permutations == 0
 
 
-def test_cut_distance_different_matrices():
-    """Cut distance between different matrices should be > 0."""
+def test_row_col_discrepancy_all_ones_analytical():
+    """All-ones matrix J_{3x5} vs zeros gives max(row_sum=5, col_sum=3) == 5.0 (not 15.0)."""
+    A = np.ones((3, 5), dtype=np.float32)
+    B = np.zeros((3, 5), dtype=np.float32)
+    result = row_col_l1_discrepancy(A, B, n_permutations=0)
+    assert result.max_l1_discrepancy == pytest.approx(5.0)
+
+
+def test_row_col_discrepancy_different_matrices():
+    """Discrepancy between different matrices should be > 0."""
     A = np.random.randn(32, 32).astype(np.float32)
     B = np.random.randn(32, 32).astype(np.float32) + 5.0  # Large offset
-    result = cut_distance(A, B, n_permutations=0)
-    assert result.cut_distance > 0.0
+    result = row_col_l1_discrepancy(A, B, n_permutations=0)
+    assert result.max_l1_discrepancy > 0.0
 
 
-def test_cut_distance_permutation_calibration():
-    """Cut distance with permutation calibration should produce valid p-values."""
+def test_row_col_discrepancy_permutation_calibration():
+    """Row permutation search should produce valid p-values."""
     np.random.seed(42)
     A = np.random.randn(16, 16).astype(np.float32)
     B = A.copy() + np.random.randn(16, 16).astype(np.float32) * 0.1
-    result = cut_distance(A, B, n_permutations=20, random_state=42)
-    assert result.cut_distance >= 0.0
+    result = row_col_l1_discrepancy(A, B, n_permutations=20, random_state=42)
+    assert result.max_l1_discrepancy >= 0.0
     assert result.p_value is not None
     assert 0.0 <= result.p_value <= 1.0
     assert result.n_permutations == 20
@@ -60,33 +68,31 @@ def test_cut_distance_permutation_calibration():
     assert result.null_std >= 0.0
 
 
-def test_cut_distance_permutation_better_than_identity():
-    """With permutations, the best cut distance should be <= direct cut distance."""
+def test_row_col_discrepancy_permutation_better_than_identity():
+    """With permutations, the minimum discrepancy should be <= direct discrepancy."""
     np.random.seed(42)
     A = np.random.randn(20, 20).astype(np.float32)
-    # Create B as a permuted version of A + small noise
     perm = np.random.permutation(20)
     B = A[perm, :].copy() + np.random.randn(20, 20).astype(np.float32) * 0.05
-    result_direct = cut_distance(A, B, n_permutations=0)
-    result_perm = cut_distance(A, B, n_permutations=30, random_state=42)
-    # Permutation should find cut distance <= direct (or very close)
-    assert result_perm.cut_distance <= result_direct.cut_distance + 1.0
+    result_direct = row_col_l1_discrepancy(A, B, n_permutations=0)
+    result_perm = row_col_l1_discrepancy(A, B, n_permutations=30, random_state=42)
+    assert result_perm.max_l1_discrepancy <= result_direct.max_l1_discrepancy + 1.0
 
 
-def test_cut_distance_shape_mismatch():
-    """Cut distance should raise ValueError for mismatched shapes."""
+def test_row_col_discrepancy_shape_mismatch():
+    """Discrepancy should raise ValueError for mismatched shapes."""
     A = np.random.randn(10, 10).astype(np.float32)
     B = np.random.randn(10, 5).astype(np.float32)
     with pytest.raises(ValueError, match="Shape mismatch"):
-        cut_distance(A, B, n_permutations=0)
+        row_col_l1_discrepancy(A, B, n_permutations=0)
 
 
-def test_cut_distance_1d_input():
-    """Cut distance should handle 1D input by reshaping to 2D."""
+def test_row_col_discrepancy_1d_input():
+    """Discrepancy should handle 1D input by reshaping to 2D."""
     A = np.random.randn(16).astype(np.float32)
     B = np.random.randn(16).astype(np.float32)
-    result = cut_distance(A, B, n_permutations=0)
-    assert result.cut_distance >= 0.0
+    result = row_col_l1_discrepancy(A, B, n_permutations=0)
+    assert result.max_l1_discrepancy >= 0.0
 
 
 # ============================================================================
@@ -113,11 +119,18 @@ def test_magnitude_normalized_delta_large_change():
 
 
 def test_magnitude_normalized_delta_epsilon():
-    """Epsilon should prevent division by zero."""
+    """Epsilon prevents zero division; median remains robust when partial zero reference inflates mean."""
     W = np.zeros((8, 8), dtype=np.float32)
     delta = np.ones((8, 8), dtype=np.float32)
     result = magnitude_normalized_delta(delta, W, epsilon=1e-8)
-    assert result.max_normalized_delta == 1.0 / 1e-8  # 1 / epsilon
+    assert result.max_normalized_delta == 1.0 / 1e-8
+
+    W_mix = np.ones((8, 8), dtype=np.float32) * 2.0
+    W_mix[0, 0] = 0.0
+    delta_mix = np.ones((8, 8), dtype=np.float32) * 0.2
+    res_mix = magnitude_normalized_delta(delta_mix, W_mix, epsilon=1e-8)
+    assert res_mix.median_normalized_delta == pytest.approx(0.1, rel=1e-4)
+    assert res_mix.mean_normalized_delta > 1000.0
 
 
 def test_magnitude_normalized_delta_shape_mismatch():
@@ -185,18 +198,18 @@ def test_frobenius_alignment_identical():
     delta = np.random.randn(16, 16).astype(np.float32)
     result = frobenius_alignment(delta, delta.copy())
     assert abs(result.cosine_similarity - 1.0) < 1e-6
-    assert result.alignment_quality == "aligned"
+    assert result.alignment_quality == "high_alignment"
 
 
 def test_frobenius_alignment_orthogonal():
-    """Orthogonal deltas should have cosine_similarity near 0."""
+    """Disjoint-support deltas should have cosine_similarity near 0 and low_alignment."""
     delta_a = np.zeros((16, 16), dtype=np.float32)
     delta_a[:8, :] = 1.0
     delta_b = np.zeros((16, 16), dtype=np.float32)
     delta_b[8:, :] = 1.0
     result = frobenius_alignment(delta_a, delta_b)
     assert abs(result.cosine_similarity) < 1e-6
-    assert result.alignment_quality == "orthogonal"
+    assert result.alignment_quality == "low_alignment"
 
 
 def test_frobenius_alignment_anti_aligned():
@@ -204,7 +217,7 @@ def test_frobenius_alignment_anti_aligned():
     delta = np.random.randn(16, 16).astype(np.float32)
     result = frobenius_alignment(delta, -delta)
     assert abs(result.cosine_similarity - (-1.0)) < 1e-6
-    assert result.alignment_quality == "anti_aligned"
+    assert result.alignment_quality == "high_anti_alignment"
 
 
 def test_frobenius_alignment_zero_delta():
@@ -321,15 +334,15 @@ def test_delta_matrix_correlation_invalid_method():
 
 
 def test_analyze_cross_domain_basic():
-    """Basic cross-domain analysis should complete without error."""
+    """Basic cross-domain analysis without compare_W omits row/col discrepancy."""
     np.random.seed(42)
     delta_W = np.random.randn(32, 32).astype(np.float32)
     result = analyze_cross_domain(delta_W, n_permutations=0, random_state=42)
     assert result.uncertainty is not None
     assert result.per_neuron_rows is not None
     assert result.per_neuron_cols is not None
-    assert result.magnitude_normalized is None  # No reference_W provided
-    assert result.cut_distance is not None  # n_permutations=0 still computes direct
+    assert result.magnitude_normalized is None
+    assert result.row_col_discrepancy is None
 
 
 def test_analyze_cross_domain_with_reference():
@@ -343,13 +356,14 @@ def test_analyze_cross_domain_with_reference():
 
 
 def test_analyze_cross_domain_with_permutations():
-    """Cross-domain analysis with permutations should produce calibration."""
+    """Cross-domain analysis with compare_W and permutations should calibrate discrepancy."""
     np.random.seed(42)
     delta_W = np.random.randn(16, 16).astype(np.float32)
-    result = analyze_cross_domain(delta_W, n_permutations=10, random_state=42)
-    assert result.cut_distance is not None
-    assert result.cut_distance.p_value is not None
-    assert result.cut_distance.n_permutations == 10
+    compare_W = np.random.randn(16, 16).astype(np.float32)
+    result = analyze_cross_domain(delta_W, compare_W=compare_W, n_permutations=10, random_state=42)
+    assert result.row_col_discrepancy is not None
+    assert result.row_col_discrepancy.p_value is not None
+    assert result.row_col_discrepancy.n_permutations == 10
 
 
 # ============================================================================

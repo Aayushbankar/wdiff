@@ -277,3 +277,39 @@ class TestComputeSubspaceGeometry:
         g = compute_subspace_geometry(A, A * 2.0, k=4)
         assert g is not None
         assert g.uhlmann_fidelity == pytest.approx(1.0, abs=1e-3)
+
+
+class TestFullFrobeniusEnergyAndFullEffectiveRank:
+    def test_primary_energy_uses_full_frobenius_norm_not_truncated_topk(self):
+        """E1 must divide sigma_1^2 by full ||W||_F^2, not truncated sum(s[:k]^2)."""
+        rng = np.random.default_rng(123)
+        m, n = 64, 64
+        Q1, _ = np.linalg.qr(rng.standard_normal((m, m)))
+        Q2, _ = np.linalg.qr(rng.standard_normal((n, n)))
+        # Create 32 equal singular values of 2.0 (true E1 = 1/32 = 0.03125; truncated k=16 would give 1/16 = 0.0625)
+        s_true = np.array([2.0] * 32 + [0.0] * 32, dtype=np.float64)
+        W = (Q1 * s_true) @ Q2.T
+        frob = float(np.linalg.norm(W))
+
+        bundle = compute_spectral_bundle(W.astype(np.float32), k=16, frobenius_norm=frob)
+        assert bundle.primary_direction_energy == pytest.approx(1.0 / 32.0, rel=1e-4)
+        assert bundle.stable_rank == pytest.approx(32.0, rel=1e-4)
+        assert bundle.effective_rank == pytest.approx(32.0, rel=1e-3)
+        assert bundle.retained_k_energy_ratio == pytest.approx(0.5, rel=1e-4)
+
+    def test_signal_energy_ratio_not_saturated_above_k(self):
+        """If signal_rank exceeds k=16 on a spectrum with r < min(m,n)/4 spikes, ratio uses full ||W||_F^2."""
+        rng = np.random.default_rng(99)
+        m, n = 256, 256
+        Q1, _ = np.linalg.qr(rng.standard_normal((m, m)))
+        Q2, _ = np.linalg.qr(rng.standard_normal((n, n)))
+        # 24 spikes of 4.0 + 232 noise singular values of 0.25 -> s_+ ≈ 2.45 < 4.0
+        s_true = np.array([4.0] * 24 + [0.25] * (m - 24), dtype=np.float64)
+        W = (Q1 * s_true) @ Q2.T
+        bundle = compute_spectral_bundle(W.astype(np.float32), k=16)
+        assert bundle.effective_rank > 16.0
+        assert bundle.signal_rank == 24
+        expected = (24 * 16.0) / float(np.sum(s_true**2))
+        assert bundle.signal_energy_ratio == pytest.approx(expected, rel=1e-3)
+        assert bundle.signal_energy_ratio < 0.99
+        assert bundle.retained_k_energy_ratio < bundle.signal_energy_ratio

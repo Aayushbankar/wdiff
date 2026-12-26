@@ -1,5 +1,7 @@
 # GOOGLE FORM SUBMISSION DATA — Exact Values to Fill
 
+> **Revision Status:** Synchronized for `weight-diff` `0.4.0` / revision branch `v.04.02` (`FINAL_REVISION/PAPER/WeightDiff_Final_Paper.pdf` and `FINAL_REVISION/PRESENTATIONS/`).
+
 ## Category Selection
 **Student – Rs. 200** ✓
 
@@ -53,7 +55,7 @@
 
 ## Paper Title (Required)
 
-**WeightDiff (weight-diff): CPU-Only, Inference-Free Weight-Space Inspection for Auditing LLM Fine-Tunes**
+**WeightDiff (weight-diff): A CPU-Oriented Weight-Space Auditing Workflow for Inspecting LLM Fine-Tunes**
 
 ---
 
@@ -94,8 +96,8 @@ Holder: Shree Swaminarayan College of Computer Science
 
 ## Upload Complete Research Paper (Required - Upload)
 
-**Upload:** Your formatted paper PDF (from LaTeX compilation, max 100 MB)
-**Filename suggestion:** `WeightDiff_Seminar_Paper_AayushBankar.pdf`
+**Upload:** Your final formatted paper PDF (`FINAL_REVISION/PAPER/WeightDiff_Final_Paper.pdf`, copied from `docs/seminar_2026_12_27/paper/paper.pdf`; max 100 MB)  
+**Filename suggestion:** `WeightDiff_Final_Paper.pdf`
 
 ---
 
@@ -103,11 +105,11 @@ Holder: Shree Swaminarayan College of Computer Science
 
 - [ ] ₹200 paid to IDBI Bank (UTR saved)
 - [ ] Payment screenshot saved (PDF/image)
-- [ ] Paper compiled to A4 PDF (`595.28 × 841.89 pts`, 11 pages, `docs/seminar_2026_12_27/paper/paper.pdf`) via XeLaTeX
-- [ ] Paper PDF size verified under 100 MB (currently ~435 KB)
+- [ ] Final A4 PDF verified (`FINAL_REVISION/PAPER/WeightDiff_Final_Paper.pdf`, `595.28 × 841.89 pts`, XeLaTeX)
+- [ ] Paper PDF size verified under 100 MB (~519 KB)
 - [ ] All form fields filled exactly as above
 - [ ] Payment screenshot uploaded
 - [ ] Paper PDF uploaded
 - [ ] Form submitted
 - [ ] Confirmation screenshot saved
-- [ ] Email paper (`paper.pdf`) + PPT (`wdiff_presentation.pdf` / `wdiff_presentation.pptx`) to SSCCS.Conference@gmail.com
+- [ ] Email final paper (`FINAL_REVISION/PAPER/WeightDiff_Final_Paper.pdf`) + final slides (`FINAL_REVISION/PRESENTATIONS/CONFERENCE/WeightDiff_Conference_Final.{pdf,pptx}` and/or `FINAL_REVISION/PRESENTATIONS/TECHNICAL/WeightDiff_Technical_Final.{pdf,pptx}`) to `SSCCS.Conference@gmail.com`

@@ -298,8 +298,17 @@ def decode_layer_concept(
         TokenConcept(token_id=tid, token=vocab.get(tid), logit=logit) for tid, logit in neg_tokens
     ]
 
-    # Energy ratio: s_0^2 / sum(s_i^2)
-    energy_ratio = float(s[0] ** 2 / np.sum(s**2)) if np.sum(s**2) > 0 else 0.0
+    # Full-matrix top-1 energy share: E_1 = s_0^2 / ||diff_matrix||_F^2
+    if diff_matrix.size > 2_000_000 and diff_matrix.ndim >= 2:
+        frob_sq = 0.0
+        chunk_rows = max(1, 4096 * 4096 // diff_matrix.shape[-1])
+        for i in range(0, diff_matrix.shape[0], chunk_rows):
+            frob_sq += float(
+                np.sum(diff_matrix[i : i + chunk_rows].astype(np.float64, copy=False) ** 2)
+            )
+    else:
+        frob_sq = float(np.sum(diff_matrix.astype(np.float64, copy=False) ** 2))
+    energy_ratio = float(min(1.0, (float(s[0]) ** 2) / frob_sq)) if frob_sq > 0 else 0.0
 
     return LayerLensResult(
         layer_name=layer_name,

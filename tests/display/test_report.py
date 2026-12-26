@@ -105,8 +105,11 @@ class TestHTMLReportGeneration:
 
         html_content = report_path.read_text()
 
-        # Check for taxonomy badge names
-        assert "Stochastic SGD Noise" in html_content or "Unmodified" in html_content
+        # Check for structural taxonomy badge names
+        assert (
+            "No Detected Signal (Selected Null)" in html_content
+            or "No Significant Change Detected" in html_content
+        )
         # Check for spectral data
         assert "signal_rank" in html_content.lower() or "Signal Rank" in html_content
         assert "effective_rank" in html_content.lower() or "Effective Rank" in html_content

@@ -1,0 +1,7 @@
+{
+  "qwen_base": "1adf0b11065d8ad2e8123ea110d1ec956dab4ab038eab665614adba04b6c3370",
+  "qwen_abliterated": "a06de3b86dfc8fba3e4d5bfa463bfbc3650a8893ad132f3504613c0d314877cd",
+  "qwen_r1_distill": "f3bdf9cf31dee4b57ae4e455a1cb0d01b5c2c1b50d72d3112141c195506c2840",
+  "lfm3_base": "3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4",
+  "lfm3_uncensored": "b22df65673b54ed326f18f74826d76f3b65dadc237ffd6306cd52be04544827d"
+}

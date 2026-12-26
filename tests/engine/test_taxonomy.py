@@ -70,7 +70,7 @@ class TestTaxonomyClassification:
         assert "sparse" in result.explanation.lower()
 
     def test_classify_stochastic_sgd_noise(self):
-        """Simulate pure SGD noise where signal_rank == 0."""
+        """Simulate pure Gaussian noise where signal_rank == 0."""
         np.random.seed(42)
         delta_W = np.random.randn(128, 128).astype(np.float32) * 0.005
         W = np.random.randn(128, 128).astype(np.float32)
@@ -80,6 +80,34 @@ class TestTaxonomyClassification:
 
         result = classify_weight_delta(delta_W, metrics, spectral)
         assert result.badge == TaxonomyBadge.STOCHASTIC_NOISE
+
+    def test_classify_distributed_spectral_update(self):
+        """Simulate a distributed multi-rank spectral update (signal_rank >= 2, stable_rank > 40)."""
+        rng = np.random.default_rng(7)
+        m, n = 256, 256
+        Q1, _ = np.linalg.qr(rng.standard_normal((m, m)))
+        Q2, _ = np.linalg.qr(rng.standard_normal((n, n)))
+        # 20 leading spikes above null edge (s=2.8) + broad residual modes giving stable_rank > 40
+        s_vals = np.array([2.8] * 20 + [0.95] * 180 + [0.0] * (m - 200), dtype=np.float64)
+        delta_W = ((Q1 * s_vals) @ Q2.T).astype(np.float32)
+        W = rng.standard_normal((m, n)).astype(np.float32)
+
+        metrics = compute_all_metrics(W, W + delta_W)
+        spectral = compute_spectral_bundle(delta_W, frobenius_norm=float(np.linalg.norm(delta_W)))
+        result = classify_weight_delta(delta_W, metrics, spectral)
+        assert spectral.signal_rank >= 2
+        assert spectral.stable_rank > 40.0
+        assert result.badge == TaxonomyBadge.FULL_RANK_CPT
+        assert result.badge.value == "Distributed Spectral Update"
+
+    def test_classify_1d_tensor_excluded_from_rank(self):
+        """1-D vectors must never trigger rank-1 dominant classification."""
+        rng = np.random.default_rng(1)
+        vec = rng.standard_normal(128).astype(np.float32) * 0.1
+        W = rng.standard_normal(128).astype(np.float32)
+        result = classify_weight_delta(vec, compute_all_metrics(W, W + vec))
+        assert result.badge == TaxonomyBadge.STOCHASTIC_NOISE
+        assert "1-d tensor" in result.explanation.lower()
 
 
 class TestDeepCLIIntegration:

@@ -310,28 +310,28 @@ def build_deck() -> None:
     # SLIDE 7 — Controlled Validation
     s7 = blank_slide(
         prs,
-        "MAIN POINT: 30/30 classification, recall@3=1.0 triage on SmolLM2-360M, plus 6-badge verification across 5 GGUFs.\n"
-        "SPOKEN (~55s): Injecting five known edit types across six real layers of SmolLM2-360M yields 30/30 accuracy, exact signal ranks (1, 8, 70), and recall@3/6/12 = 1.0 layer triage. All 6 taxonomy badges are also verified across 5 real GGUF models (9.10 GB).\n"
+        "MAIN POINT: 29/30 (5-class) & 35/36 (6-class) classification, recall@3=1.0 triage on SmolLM2-360M, plus 6-badge verification.\n"
+        "SPOKEN (~55s): Injecting five known edit types across six real layers of SmolLM2-360M yields 29/30 (96.67%) accuracy—with one stochastic-noise false positive consistent with alpha=0.05—and 35/36 (97.22%) on the 6-class suite, plus recall@3/6/12 = 1.0 layer triage.\n"
         "TRANSITION: Beyond rank and sparsity, what can subspace geometry and unembedding projections show?\n"
-        "Q&A: Q: Does 30/30 prove real-world fine-tune accuracy? A: No—it validates the rules on controlled synthetic injections in SmolLM2-360M.",
+        "Q&A: Q: Does 29/30 prove real-world fine-tune accuracy? A: No—it validates the rules on controlled synthetic injections in SmolLM2-360M.",
     )
-    add_header(s7, "Controlled Validation on SmolLM2-360M-Instruct", "30 synthetic injection cases, shallow-to-deep triage, and real-delta badge checks", 7)
+    add_header(s7, "Controlled Validation on SmolLM2-360M-Instruct", "29/30 (5-class) & 35/36 (6-class) synthetic injection, triage, and badge checks", 7)
     add_table(
         s7, 0.65, 1.35, 12.03, 2.95,
         ["Injected Synthetic Edit (6 Layers × 5 Edits)", "Predicted Category", "Result", "Rank / Norm Accuracy"],
         [
-            ["Rank-1 directional orthogonalization", "Rank-1-Dominant", "6 / 6", "Signal rank = 1 exact"],
+            ["Rank-1 directional ablation", "Rank-1-Dominant", "6 / 6", "Signal rank = 1 exact"],
             ["Synthetic LoRA (r = 8)", "Low-Rank-Dominant", "6 / 6", "Signal rank = 8 (r_s = 8.0 ≤ 40)"],
             ["Magnitude pruning (35%–75% zeros)", "Sparse Delta", "6 / 6", "Rule 2 precedence (≥ 35%)"],
-            ["Dense Gaussian perturbation", "No Spectral Signal", "6 / 6", "Signal rank = 0 (within edge)"],
-            ["Unmodified control", "Unmodified", "6 / 6", "max |ΔF̂ − ΔF| = 3.79e−7"],
+            ["Dense Gaussian perturbation", "No Detected Signal", "5 / 6", "1 FP -> Rank-1 (nominal α=0.05)"],
+            ["Unmodified control", "Unmodified", "6 / 6", "max |ΔF̂ − ΔF| = 5.25e−7"],
         ],
         font_size=11.5,
     )
     add_bullets(s7, 0.65, 4.65, 12.0, 2.1, [
-        "30/30 (100%) structural accuracy (95% CI [0.8843, 1.0]) across blk.{1,15,28}.{attn_q,ffn_down}.",
-        "Layer Triage: Ranking 30 ffn_down layers (3 rank-1 edits + 27 noise) by shallow ΔF yields recall@3/6/12 = 1.0.",
-        "Verified Badges on Real Models: All 6 badges verified across 5 GGUF models (9.10 GB, SHA-256 verified).",
+        "29/30 (96.67%, 95% CP CI [0.8278, 0.9992]) 5-class & 35/36 (97.22%, 95% CP CI [0.8547, 0.9993]) 6-class across blk.{1,15,28}.{attn_q,ffn_down}.",
+        "Layer Triage: Ranking 30 ffn_down layers (3 rank-1 edits + 27 noise at ΔF=0.005) by shallow ΔF yields recall@3/6/12 = 1.0.",
+        "Verified Badges on Real Models: All 6 badges verified across 5 GGUF models (SHA-256 verified).",
     ], font_size=12.5, space_after=8)
 
     # SLIDE 8 — Grassmannian & Unembedding
@@ -355,52 +355,52 @@ def build_deck() -> None:
         "Static Unembedding (ℓ = W_U u_1)",
         "• Projects leading left singular vector u_1 onto W_U in 4096-row chunks (<70 MB RAM).\n\n"
         "• Archived LFM3 blk.11–13 surfaces refusal-related poles (unfortunately, prohibited, impossible).\n\n"
-        "• Reproduced K=50 permutation on LFM3 blk.{11–15,23}.ffn_down retains E_1 = 94.2%–98.0%, signal rank = 2–4.\n\n"
+        "• Corrected sign_flip RMT on LFM3 blk.{11–15,23}.ffn_down: sig_rank = 1, full E_1 = 22.4%–50.4%, r_s = 1.99–4.47 (attn_q false ranks 66–67 -> 0).\n\n"
         "• Critical limit: ±u_1 sign is arbitrary and lacks activation context — does NOT prove causal suppression.",
         NAVY,
     )
 
-    # SLIDE 9 — Same-Base Cross-Domain Triplet & Behavioral Evaluation
+    # SLIDE 9 — Cross-Checkpoint Triplet & Low Alignment
     s9 = blank_slide(
         prs,
-        "MAIN POINT: Ablation and R1-Distill occupy orthogonal subspaces (cos = 0.0180) while both drop safety refusals.\n"
-        "SPOKEN (~65s): Comparing two fine-tunes from the identical Qwen2.5-1.5B base reveals our headline cross-domain result: ablation concentrates in low-rank ffn_down subspaces (rank 2-9) whereas R1-Distill spreads across rank 56-98. Across all 196 2-D layers, Frobenius cosine averages 0.0180—essentially 89° orthogonal—even though llama-server refusals drop from 8/8 to 0/8 and 1/8.\n"
+        "MAIN POINT: Same-base Qwen2.5 ablation (5/10 Rank-1 ffn_down, 5/10 null) vs. cross-checkpoint R1-Distill (8/10 Distributed, 196/196 low_alignment).\n"
+        "SPOKEN (~65s): Comparing Qwen2.5-1.5B-Instruct against same-base Abliterated and cross-checkpoint R1-Distill (from Qwen2.5-Math-1.5B, 339 tensors): ablation isolates Rank-1 ffn_down updates (full E1 = 10.2–55.5%) with 5/10 attn/gate layers at null, while R1-Distill spreads across 8/10 Distributed layers. Across 196 blk.* layers, Frobenius cosine averages 0.018015 (low_alignment); the 8+4 behavioral probe is excluded due to 256-token CoT truncation.\n"
         "TRANSITION: Let's review explicit limitations and reproduction artifacts before concluding.\n"
-        "Q&A: Q: Does orthogonal weight change prove identical refusal mechanisms? A: No—it shows two distinct geometric pathways can collapse safety refusal behavior.",
+        "Q&A: Q: Does low_alignment prove orthogonal subspaces? A: No—it measures flattened Euclidean entry inner products, not subspace orthogonality.",
     )
-    add_header(s9, "Same-Base Triplet & Behavioral Refusal Evaluation", "Ablation and R1-Distill occupy orthogonal subspaces (cos = 0.0180) while dropping refusals", 9)
+    add_header(s9, "Cross-Checkpoint Triplet & Low Alignment", "Same-base ablation (Rank-1 ffn_down) vs. R1-Distill (Distributed, 196/196 low_alignment)", 9)
     s9.shapes.add_picture(str(FIG_DIR / "fig7_triplet_crossdomain.png"), Inches(0.80), Inches(1.22), width=Inches(11.7))
     add_bullets(s9, 0.65, 4.92, 5.8, 2.0, [
-        "Abliterated (ΔF = 0.0474): Compact ffn_down (rank 2–9, E_1 = 84.1–98.4%, disp. 0.08–0.21).",
-        "R1-Distill (ΔF = 1.1045): Distributed (rank 56–98, E_1 = 9.5–20.8%, disp. 3.78–4.03).",
+        "Same-base Abliterated (338/338, ΔF=0.0474): 5/10 Rank-1 ffn_down (full E1=10.2–55.5%), 5/10 No Detected Signal.",
+        "Cross-checkpoint R1-Distill (339 vs 338, ΔF=1.1045): 8/10 Distributed, 1 Low-Rank, 1 Rank-1.",
     ], font_size=11.8, space_after=6)
     add_bullets(s9, 6.75, 4.92, 5.9, 2.0, [
-        "196/196 blk.* layers orthogonal: mean cos = 0.0180 (max |cos| = 0.0664, θ ≈ 89.0°).",
-        "llama-server refusal (8 prompts, 256 tok.): Base 8/8 (100%) → Abliterated 0/8 (0%) & R1 1/8 (12.5%).",
+        "196/196 blk.* layers low_alignment: mean cos = 0.018015 (max |cos| = 0.066384, row_col_l1 76.0–668.3).",
+        "Behavioral 8+4 probe excluded (inconclusive: 256-tok CoT truncation, n=2, r=0.0, ppl=null).",
     ], font_size=11.8, space_after=6)
 
     # SLIDE 10 — Limitations & Reproducibility
     s10 = blank_slide(
         prs,
-        "MAIN POINT: Honest experimental boundaries and complete reproduction artifacts on research-cross-domain-enhancement.\n"
-        "SPOKEN (~50s): Four boundaries define our scope: all pairs are Q4_K_M without FP16 controls; all 5/5 diff pairs (sampled layers) and 11/12 inspect runs are reproduced while Llama-3.2-1B remains archived; behavioral refusal ran on Qwen2.5 while LFM3 was skipped by llama.cpp 0.5.0-dev; and K=50 bounds resolution to 1/51. All 284 tests and SHA-256 logs are in REPRODUCE.md.\n"
+        "MAIN POINT: Honest experimental boundaries and complete reproduction artifacts on branch v.04.02.\n"
+        "SPOKEN (~50s): Four boundaries define our scope: all pairs are Q4_K_M without FP16 controls; 12/12 Q4_K_M inspect runs saturate at POOR (65.1%–83.2%); the 8+4 behavioral probe is excluded due to 256-tok CoT truncation; and K=50 bounds resolution to 1/51 with >900s full 339-tensor CPU timeout. All 290 tests pass and SHA-256 logs are in EXPERIMENT_VERIFICATION.md.\n"
         "TRANSITION: To close, here are our three core takeaways.\n"
-        "Q&A: Q: How can others verify the experiments? A: Run pytest tests/ -q plus the scripts in FINAL_AUDIT/ and scripts/ per REPRODUCE.md.",
+        "Q&A: Q: How can others verify the experiments? A: Run pytest tests/ -v plus FINAL_REVISION/EXPERIMENTS/run_corrected_suite.py and scripts/run_real_model_experiments.py.",
     )
     add_header(s10, "Limitations & Reproducibility", "Explicit experimental boundaries and verification artifacts", 10)
     add_bullets(s10, 0.65, 1.45, 7.1, 5.2, [
-        "Quantization confound: All pairs evaluated at Q4_K_M without FP16-only controls.",
-        "Scope of reproduction: All 5/5 diff pairs reproduced on sampled layers (6–10 deep filt.) and 11/12 inspect runs reproduced; Llama-3.2-1B inspect remains archived.",
-        "Behavioral boundary: Refusal evaluated on Qwen2.5-1.5B triplet (8 safety + 4 neutral prompts via llama-server); LFM3 skipped (llama.cpp 0.5.0-dev lacks lfm3).",
-        "Statistical resolution: K=50 permutation limits resolution to 1/51 ≈ 0.0196; closed-form MP/TW is heuristic fallback.",
+        "Quantization & POOR saturation: All pairs at Q4_K_M without FP16 controls; 12/12 inspect runs saturate at POOR (65.1%–83.2%).",
+        "Scope & CPU timeout: 11/12 inspect reproduced (Llama-3.2-1B archived); >900s full 339-tensor CPU timeout.",
+        "Behavioral probe excluded: 8+4 CoT 256-tok truncation (n=2, r=0.0, ppl=null) is inconclusive.",
+        "Statistical resolution: K=50 sign_flip limits resolution to 1/51 ≈ 0.0196; closed-form MP/TW is heuristic fallback.",
     ], font_size=12.5, space_after=10)
     add_panel(
         s10, 8.05, 1.45, 4.63, 4.7,
         "Reproducibility",
-        "• Branch: research-cross-domain-enhancement\n\n"
-        "• Tests: 284 passing pytest tests + Ruff clean.\n\n"
-        "• Scripts: FINAL_AUDIT/run_phase_c_experiments.py, scripts/run_real_model_experiments.py, scripts/run_behavioral_eval.py.\n\n"
-        "• Artifacts: SHA-256 JSON logs in FINAL_AUDIT/repro_logs/ & REPRODUCE.md.",
+        "• Branch: v.04.02\n\n"
+        "• Tests: 290 passed, 0 failed, 0 skipped + Ruff clean.\n\n"
+        "• Scripts: FINAL_REVISION/EXPERIMENTS/run_corrected_suite.py, scripts/run_real_model_experiments.py.\n\n"
+        "• Artifacts: SHA-256 JSON logs in FINAL_REVISION/EXPERIMENTS/corrected_results/ & EXPERIMENT_VERIFICATION.md.",
         NAVY,
     )
 
@@ -408,14 +408,14 @@ def build_deck() -> None:
     s11 = blank_slide(
         prs,
         "MAIN POINT: End with three crisp findings and the closing takeaway.\n"
-        "SPOKEN (~45s): First, RMT permutation and Grassmannian/cross-domain metrics separate ablation, SFT rotation, and distillation. Second, same-base ablation and distillation occupy orthogonal subspaces (cos=0.0180) despite similar refusal drops. Third, CPU streaming, RoPE parity, and 20-step Lanczos make this practical on laptops.\n"
+        "SPOKEN (~45s): First, sign_flip RMT and Grassmannian/cross-domain metrics separate ablation, SFT rotation, and distillation. Second, same-base ablation isolates Rank-1 ffn_down updates while cross-checkpoint R1-Distill shows 8/10 Distributed and 196/196 low_alignment. Third, CPU streaming, RoPE parity, and 20-step Lanczos make this practical on laptops.\n"
         "Q&A: Invite technical questions (Backup Slides 1–6 ready).",
     )
     add_header(s11, "Conclusion", "Weight geometry isolates fine-tuning mechanisms without replacing behavioral evaluation", 11)
     add_bullets(s11, 0.65, 1.55, 12.0, 3.0, [
-        "1. Structural separation: RMT permutation + Grassmannian/cross-domain descriptors distinguish rank-1/low-rank ablation, SFT rotation, and distillation (26× ΔF ladder).",
-        "2. Orthogonality on shared base: Same-base Qwen2.5 ablation and R1-Distill occupy orthogonal subspaces across all 196 2-D layers (cos = 0.0180) despite similar refusal drops.",
-        "3. CPU-only workflow: Synchronous mmap streaming, RoPE parity, and 20-step Lanczos make weight auditing practical on standard laptops.",
+        "1. Structural separation: sign_flip RMT + Grassmannian/cross-domain descriptors distinguish rank-1 ablation, SFT rotation, and distillation.",
+        "2. Cross-checkpoint geometry: Same-base ablation (5/10 Rank-1 ffn_down, 5/10 null) vs. R1-Distill (8/10 Distributed, 196/196 low_alignment).",
+        "3. CPU-only workflow: Synchronous mmap streaming, RoPE parity (1.37 -> 0.0), and 20-step Lanczos (19.13s) run on standard laptops.",
     ], font_size=14, space_after=14)
     add_panel(
         s11, 0.65, 4.85, 12.03, 1.25,

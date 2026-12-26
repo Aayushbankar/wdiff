@@ -1,0 +1,5377 @@
+{
+  "label": "qwen_ablation",
+  "model_a": "/mnt/legion/models/Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
+  "model_b": "/home/legion/.local/share/kinetic/models/captainNemasis/Qwen2.5-1.5B-Uncensored-Abliterated-GGUF/Qwen2.5-1.5B-Uncensored-Abliterated-Q4_K_M.gguf",
+  "matched_count": 338,
+  "only_in_a_count": 0,
+  "only_in_b_count": 0,
+  "wall_s": 350.92,
+  "shallow_summary": {
+    "mean_relative_frobenius": 0.047352577701612886,
+    "max_relative_frobenius": 0.10728918973779179,
+    "min_cosine_similarity": 0.9942909519974722,
+    "mean_sparsity_zero": 0.42157626800421844,
+    "mean_uncertainty_signal_fraction": 0.14991556633156913
+  },
+  "deep_summary": {
+    "n_layers": 10,
+    "taxonomy_distribution": {
+      "No Detected Signal (Selected Null)": 5,
+      "Rank-1-Dominant Update": 5
+    },
+    "mean_signal_rank": 0.5,
+    "median_signal_rank": 0.5,
+    "mean_stable_rank": 101.8515349287271,
+    "mean_primary_energy": 0.1475200109310924,
+    "mean_mag_norm_delta": 1356.274107939305,
+    "mean_neuron_disp_row": 0.12914454024496774
+  },
+  "deep_layers": [
+    {
+      "name": "blk.0.attn_q.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08741272305301122,
+      "cosine_similarity": 0.9961869363962836,
+      "max_element_delta": 0.08976173400878906,
+      "mean_element_delta": 0.002536722411782143,
+      "sparsity_zero": 0.0007625155978732639,
+      "uncertainty_signal_fraction": 0.16530651516384548,
+      "uncertainty_noise_std": 0.0014885039195876287,
+      "uncertainty_threshold": 0.004465511758762886,
+      "layer_time_s": 4.34,
+      "signal_rank": 0,
+      "stable_rank": 90.62838649245795,
+      "effective_rank": 637.6409894098565,
+      "primary_direction_energy": 0.011034070435351064,
+      "retained_k_energy_ratio": 0.1287655663235774,
+      "signal_energy_ratio": 0.0,
+      "rmt_noise_std": 0.0014918619999662042,
+      "null_edge_mean": 0.6878498047515529,
+      "rmt_p_values_top5": [
+        0.803921568627451,
+        0.9215686274509803,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "taxonomy_badge": "No Detected Signal (Selected Null)",
+      "taxonomy_confidence": 0.9,
+      "max_principal_angle_deg": 13.194293022155762,
+      "uhlmann_fidelity": 0.9985087513923645,
+      "mag_norm_mean": 11.904467590883382,
+      "mag_norm_median": 0.06108364826249825,
+      "mag_norm_sparsity_gt10pct": 0.3793724907769097,
+      "neuron_disp_row_mean": 0.14556737501091752,
+      "neuron_disp_row_std": 0.07999982558985005,
+      "neuron_disp_row_max": 0.6473773717880249,
+      "neuron_disp_col_mean": 0.16483367200028928,
+      "neuron_disp_row_top5": [
+        446,
+        443,
+        510,
+        503,
+        511
+      ]
+    },
+    {
+      "name": "blk.0.ffn_down.weight",
+      "shape": [
+        1536,
+        8960
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.034464719136156625,
+      "cosine_similarity": 0.9994065105631318,
+      "max_element_delta": 0.0169525146484375,
+      "mean_element_delta": 0.0005864020028509133,
+      "sparsity_zero": 0.05743524460565476,
+      "uncertainty_signal_fraction": 0.18832564581008185,
+      "uncertainty_noise_std": 0.00038281874730786077,
+      "uncertainty_threshold": 0.0011484562419235823,
+      "layer_time_s": 20.81,
+      "signal_rank": 1,
+      "stable_rank": 1.800627825233847,
+      "effective_rank": 49.22151314892812,
+      "primary_direction_energy": 0.5553618498981766,
+      "retained_k_energy_ratio": 0.565920084037726,
+      "signal_energy_ratio": 0.5553618498981766,
+      "rmt_noise_std": 0.0003834373492281884,
+      "null_edge_mean": 0.3184754856522893,
+      "rmt_p_values_top5": [
+        0.0196078431372549,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "taxonomy_badge": "Rank-1-Dominant Update",
+      "taxonomy_confidence": 0.9055361849898176,
+      "max_principal_angle_deg": 9.224794387817383,
+      "uhlmann_fidelity": 0.997169017791748,
+      "mag_norm_mean": 1088.0434602629894,
+      "mag_norm_median": 0.016277314062270204,
+      "mag_norm_sparsity_gt10pct": 0.11055159795851935,
+      "neuron_disp_row_mean": 0.08002981937897857,
+      "neuron_disp_row_std": 0.03481499817251951,
+      "neuron_disp_row_max": 0.3117287755012512,
+      "neuron_disp_col_mean": 0.03384475880635104,
+      "neuron_disp_row_top5": [
+        286,
+        1301,
+        1471,
+        867,
+        713
+      ]
+    },
+    {
+      "name": "blk.14.attn_k.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08964026701842713,
+      "cosine_similarity": 0.9959907858679282,
+      "max_element_delta": 0.026405811309814453,
+      "mean_element_delta": 0.001599188894033432,
+      "sparsity_zero": 0.0005518595377604166,
+      "uncertainty_signal_fraction": 0.1588617960611979,
+      "uncertainty_noise_std": 0.0009797137677813015,
+      "uncertainty_threshold": 0.002939141303343905,
+      "layer_time_s": 0.33,
+      "signal_rank": 0,
+      "stable_rank": 38.622764356108746,
+      "effective_rank": 148.38523522513165,
+      "primary_direction_energy": 0.025891466254973943,
+      "retained_k_energy_ratio": 0.30325117123424755,
+      "signal_energy_ratio": 0.0,
+      "rmt_noise_std": 0.0009764882852323353,
+      "null_edge_mean": 0.2586740088988229,
+      "rmt_p_values_top5": [
+        0.29411764705882354,
+        0.9215686274509803,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "taxonomy_badge": "No Detected Signal (Selected Null)",
+      "taxonomy_confidence": 0.9,
+      "max_principal_angle_deg": 40.78313446044922,
+      "uhlmann_fidelity": 0.9745891690254211,
+      "mag_norm_mean": 35.99902621822976,
+      "mag_norm_median": 0.06769178992330954,
+      "mag_norm_sparsity_gt10pct": 0.4052683512369792,
+      "neuron_disp_row_mean": 0.0890478436704143,
+      "neuron_disp_row_std": 0.04750084202241472,
+      "neuron_disp_row_max": 0.2503974139690399,
+      "neuron_disp_col_mean": 0.040835308590127774,
+      "neuron_disp_row_top5": [
+        126,
+        58,
+        59,
+        57,
+        123
+      ]
+    },
+    {
+      "name": "blk.14.attn_q.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.09418453596360422,
+      "cosine_similarity": 0.9955807273070356,
+      "max_element_delta": 0.04734039306640625,
+      "mean_element_delta": 0.0016523517761520958,
+      "sparsity_zero": 0.0005781385633680555,
+      "uncertainty_signal_fraction": 0.15827560424804688,
+      "uncertainty_noise_std": 0.0010307474304244895,
+      "uncertainty_threshold": 0.0030922422912734683,
+      "layer_time_s": 3.86,
+      "signal_rank": 0,
+      "stable_rank": 148.42636307879533,
+      "effective_rank": 684.1326348672445,
+      "primary_direction_energy": 0.0067373475928203435,
+      "retained_k_energy_ratio": 0.08854051169272412,
+      "signal_energy_ratio": 0.0,
+      "rmt_noise_std": 0.0010256220120936632,
+      "null_edge_mean": 0.3269925463696812,
+      "rmt_p_values_top5": [
+        0.13725490196078433,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "taxonomy_badge": "No Detected Signal (Selected Null)",
+      "taxonomy_confidence": 0.9,
+      "max_principal_angle_deg": 19.787382125854492,
+      "uhlmann_fidelity": 0.9919795393943787,
+      "mag_norm_mean": 13.331496483415279,
+      "mag_norm_median": 0.06989113391615787,
+      "mag_norm_sparsity_gt10pct": 0.41227425469292533,
+      "neuron_disp_row_mean": 0.09175664424644007,
+      "neuron_disp_row_std": 0.0449928175805352,
+      "neuron_disp_row_max": 0.2986423373222351,
+      "neuron_disp_col_mean": 0.1016010237071896,
+      "neuron_disp_row_top5": [
+        824,
+        825,
+        822,
+        892,
+        890
+      ]
+    },
+    {
+      "name": "blk.14.ffn_down.weight",
+      "shape": [
+        1536,
+        8960
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08375366247983843,
+      "cosine_similarity": 0.9964940162994558,
+      "max_element_delta": 0.041352272033691406,
+      "mean_element_delta": 0.0017731160539023265,
+      "sparsity_zero": 9.642101469494047e-05,
+      "uncertainty_signal_fraction": 0.06629449753534226,
+      "uncertainty_noise_std": 0.0013062850237084021,
+      "uncertainty_threshold": 0.003918855071125206,
+      "layer_time_s": 21.3,
+      "signal_rank": 1,
+      "stable_rank": 7.3539861253571575,
+      "effective_rank": 748.500635553481,
+      "primary_direction_energy": 0.13598067537167585,
+      "retained_k_energy_ratio": 0.16503530028784846,
+      "signal_energy_ratio": 0.13598067537167585,
+      "rmt_noise_std": 0.0013082291698083282,
+      "null_edge_mean": 0.9013578484708215,
+      "rmt_p_values_top5": [
+        0.0196078431372549,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "taxonomy_badge": "Rank-1-Dominant Update",
+      "taxonomy_confidence": 0.8635980675371676,
+      "max_principal_angle_deg": 24.685863494873047,
+      "uhlmann_fidelity": 0.9887946844100952,
+      "mag_norm_mean": 11.882316527254773,
+      "mag_norm_median": 0.09137426509456475,
+      "mag_norm_sparsity_gt10pct": 0.47146715436662945,
+      "neuron_disp_row_mean": 0.2064448739741541,
+      "neuron_disp_row_std": 0.03454885279492777,
+      "neuron_disp_row_max": 0.8967558145523071,
+      "neuron_disp_col_mean": 0.08589130100611198,
+      "neuron_disp_row_top5": [
+        1421,
+        286,
+        1301,
+        609,
+        1471
+      ]
+    },
+    {
+      "name": "blk.14.ffn_gate.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07436266627851128,
+      "cosine_similarity": 0.9972385869640237,
+      "max_element_delta": 0.038309574127197266,
+      "mean_element_delta": 0.00121804740867793,
+      "sparsity_zero": 0.001963079543340774,
+      "uncertainty_signal_fraction": 0.17126290457589285,
+      "uncertainty_noise_std": 0.0006756768563979463,
+      "uncertainty_threshold": 0.0020270305691938387,
+      "layer_time_s": 19.76,
+      "signal_rank": 0,
+      "stable_rank": 504.4197075954375,
+      "effective_rank": 1317.339535772456,
+      "primary_direction_energy": 0.001982476070903311,
+      "retained_k_energy_ratio": 0.027754924465704277,
+      "signal_energy_ratio": 0.0,
+      "rmt_noise_std": 0.0006755001377314329,
+      "null_edge_mean": 0.3299455663804652,
+      "rmt_p_values_top5": [
+        0.35294117647058826,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "taxonomy_badge": "No Detected Signal (Selected Null)",
+      "taxonomy_confidence": 0.9,
+      "max_principal_angle_deg": 5.6175079345703125,
+      "uhlmann_fidelity": 0.9974188804626465,
+      "mag_norm_mean": 7.298060437950534,
+      "mag_norm_median": 0.0403005175832271,
+      "mag_norm_sparsity_gt10pct": 0.29364282517206103,
+      "neuron_disp_row_mean": 0.07670015997240885,
+      "neuron_disp_row_std": 0.016607082458848586,
+      "neuron_disp_row_max": 0.24495580792427063,
+      "neuron_disp_col_mean": 0.1872939669410698,
+      "neuron_disp_row_top5": [
+        1504,
+        5597,
+        2368,
+        4287,
+        6811
+      ]
+    },
+    {
+      "name": "blk.21.ffn_down.weight",
+      "shape": [
+        1536,
+        8960
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08021409343722954,
+      "cosine_similarity": 0.9967847785995588,
+      "max_element_delta": 0.022785425186157227,
+      "mean_element_delta": 0.001825120180980039,
+      "sparsity_zero": 9.634835379464285e-05,
+      "uncertainty_signal_fraction": 0.061023530505952384,
+      "uncertainty_noise_std": 0.0013524141525391277,
+      "uncertainty_threshold": 0.004057242457617383,
+      "layer_time_s": 22.49,
+      "signal_rank": 1,
+      "stable_rank": 9.759054009779076,
+      "effective_rank": 921.3341103979631,
+      "primary_direction_energy": 0.102468948219566,
+      "retained_k_energy_ratio": 0.12253095842930217,
+      "signal_energy_ratio": 0.102468948219566,
+      "rmt_noise_std": 0.0013548001879826188,
+      "null_edge_mean": 0.4540631656865988,
+      "rmt_p_values_top5": [
+        0.0196078431372549,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "taxonomy_badge": "Rank-1-Dominant Update",
+      "taxonomy_confidence": 0.8602468948219566,
+      "max_principal_angle_deg": 14.223952293395996,
+      "uhlmann_fidelity": 0.9905539751052856,
+      "mag_norm_mean": 5620.070941548258,
+      "mag_norm_median": 0.08812026174877548,
+      "mag_norm_sparsity_gt10pct": 0.46069815499441963,
+      "neuron_disp_row_mean": 0.21105886428267695,
+      "neuron_disp_row_std": 0.023063720455549695,
+      "neuron_disp_row_max": 0.44206303358078003,
+      "neuron_disp_col_mean": 0.08764982868534779,
+      "neuron_disp_row_top5": [
+        1421,
+        609,
+        286,
+        1301,
+        1471
+      ]
+    },
+    {
+      "name": "blk.27.attn_q.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.10529415042985407,
+      "cosine_similarity": 0.9945408967217495,
+      "max_element_delta": 0.03983116149902344,
+      "mean_element_delta": 0.0018801211074080332,
+      "sparsity_zero": 0.00030220879448784725,
+      "uncertainty_signal_fraction": 0.13413026597764757,
+      "uncertainty_noise_std": 0.0012746485713685557,
+      "uncertainty_threshold": 0.0038239457141056674,
+      "layer_time_s": 3.96,
+      "signal_rank": 0,
+      "stable_rank": 206.46782882201796,
+      "effective_rank": 750.4847352523086,
+      "primary_direction_energy": 0.004843369573387788,
+      "retained_k_energy_ratio": 0.06761001640349798,
+      "signal_energy_ratio": 0.0,
+      "rmt_noise_std": 0.0012831321218982339,
+      "null_edge_mean": 0.29315261445377216,
+      "rmt_p_values_top5": [
+        0.6862745098039216,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "taxonomy_badge": "No Detected Signal (Selected Null)",
+      "taxonomy_confidence": 0.9,
+      "max_principal_angle_deg": 32.68535614013672,
+      "uhlmann_fidelity": 0.983394980430603,
+      "mag_norm_mean": 8.151422230936776,
+      "mag_norm_median": 0.09668675205545824,
+      "mag_norm_sparsity_gt10pct": 0.49037594265407985,
+      "neuron_disp_row_mean": 0.09874661206170761,
+      "neuron_disp_row_std": 0.041524073610032956,
+      "neuron_disp_row_max": 0.2537562847137451,
+      "neuron_disp_col_mean": 0.10671691945268928,
+      "neuron_disp_row_top5": [
+        1344,
+        1185,
+        1281,
+        1255,
+        1182
+      ]
+    },
+    {
+      "name": "blk.27.ffn_down.weight",
+      "shape": [
+        1536,
+        8960
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.03683768778343184,
+      "cosine_similarity": 0.9993236804120496,
+      "max_element_delta": 0.05517578125,
+      "mean_element_delta": 0.000591932944605235,
+      "sparsity_zero": 0.04735674176897321,
+      "uncertainty_signal_fraction": 0.16233062744140625,
+      "uncertainty_noise_std": 0.0004091530009315317,
+      "uncertainty_threshold": 0.001227459002794595,
+      "layer_time_s": 21.25,
+      "signal_rank": 1,
+      "stable_rank": 1.918547158753609,
+      "effective_rank": 61.78581758092491,
+      "primary_direction_energy": 0.5212277401873476,
+      "retained_k_energy_ratio": 0.5434732209177313,
+      "signal_energy_ratio": 0.5212277401873476,
+      "rmt_noise_std": 0.0004065019020345062,
+      "null_edge_mean": 0.3159016730953591,
+      "rmt_p_values_top5": [
+        0.0196078431372549,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "taxonomy_badge": "Rank-1-Dominant Update",
+      "taxonomy_confidence": 0.9021227740187348,
+      "max_principal_angle_deg": 8.735879898071289,
+      "uhlmann_fidelity": 0.9970048666000366,
+      "mag_norm_mean": 1098.7689765799514,
+      "mag_norm_median": 0.019764600037619755,
+      "mag_norm_sparsity_gt10pct": 0.11711040678478422,
+      "neuron_disp_row_mean": 0.08135171466225681,
+      "neuron_disp_row_std": 0.03386222605341165,
+      "neuron_disp_row_max": 0.30898550152778625,
+      "neuron_disp_col_mean": 0.03407259736964729,
+      "neuron_disp_row_top5": [
+        286,
+        1301,
+        1471,
+        867,
+        865
+      ]
+    },
+    {
+      "name": "blk.7.ffn_down.weight",
+      "shape": [
+        1536,
+        8960
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.0805845322504585,
+      "cosine_similarity": 0.9967535856779031,
+      "max_element_delta": 0.033725738525390625,
+      "mean_element_delta": 0.0018191285765775925,
+      "sparsity_zero": 0.00010608491443452381,
+      "uncertainty_signal_fraction": 0.06096576509021577,
+      "uncertainty_noise_std": 0.0013442841145076588,
+      "uncertainty_threshold": 0.0040328523435229765,
+      "layer_time_s": 21.37,
+      "signal_rank": 1,
+      "stable_rank": 9.118083823329775,
+      "effective_rank": 890.3275936221075,
+      "primary_direction_energy": 0.10967216570672152,
+      "retained_k_energy_ratio": 0.13066270425995757,
+      "signal_energy_ratio": 0.10967216570672152,
+      "rmt_noise_std": 0.0013449026737362146,
+      "null_edge_mean": 0.5939449575896945,
+      "rmt_p_values_top5": [
+        0.0196078431372549,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "taxonomy_badge": "Rank-1-Dominant Update",
+      "taxonomy_confidence": 0.8609672165706721,
+      "max_principal_angle_deg": 9.250344276428223,
+      "uhlmann_fidelity": 0.9929405450820923,
+      "mag_norm_mean": 5667.290911513179,
+      "mag_norm_median": 0.08787007422975296,
+      "mag_norm_sparsity_gt10pct": 0.4599320184616815,
+      "neuron_disp_row_mean": 0.21074149518972263,
+      "neuron_disp_row_std": 0.022769868927361353,
+      "neuron_disp_row_max": 0.5862100720405579,
+      "neuron_disp_col_mean": 0.08748038272190439,
+      "neuron_disp_row_top5": [
+        1421,
+        1301,
+        286,
+        867,
+        1471
+      ]
+    }
+  ],
+  "shallow_layers": [
+    {
+      "name": "blk.0.attn_k.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 1.0,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.0.attn_k.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08591535939119187,
+      "cosine_similarity": 0.9963187916292218,
+      "max_element_delta": 0.0413970947265625,
+      "mean_element_delta": 0.0031884629279375076,
+      "sparsity_zero": 0.0007654825846354166,
+      "uncertainty_signal_fraction": 0.1602325439453125,
+      "uncertainty_noise_std": 0.00203038862838075,
+      "uncertainty_threshold": 0.00609116588514225
+    },
+    {
+      "name": "blk.0.attn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999971,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.0.attn_output.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08762032341804193,
+      "cosine_similarity": 0.996166366160952,
+      "max_element_delta": 0.02888178825378418,
+      "mean_element_delta": 0.0013093523511239862,
+      "sparsity_zero": 0.0008227030436197916,
+      "uncertainty_signal_fraction": 0.16418372260199654,
+      "uncertainty_noise_std": 0.0008193664416062985,
+      "uncertainty_threshold": 0.0024580993248188954
+    },
+    {
+      "name": "blk.0.attn_q.bias",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999997,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.0.attn_q.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08741272305301122,
+      "cosine_similarity": 0.9961869363962836,
+      "max_element_delta": 0.08976173400878906,
+      "mean_element_delta": 0.002536722411782143,
+      "sparsity_zero": 0.0007625155978732639,
+      "uncertainty_signal_fraction": 0.16530651516384548,
+      "uncertainty_noise_std": 0.0014885039195876287,
+      "uncertainty_threshold": 0.004465511758762886
+    },
+    {
+      "name": "blk.0.attn_v.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999242,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.0.attn_v.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.0184567268043997,
+      "cosine_similarity": 0.9998302973707943,
+      "max_element_delta": 0.00878143310546875,
+      "mean_element_delta": 0.000197304310859181,
+      "sparsity_zero": 0.1743596394856771,
+      "uncertainty_signal_fraction": 0.18360137939453125,
+      "uncertainty_noise_std": 0.00012000643094276891,
+      "uncertainty_threshold": 0.00036001929282830674
+    },
+    {
+      "name": "blk.0.ffn_down.weight",
+      "shape": [
+        1536,
+        8960
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.034464719136156625,
+      "cosine_similarity": 0.9994065105631318,
+      "max_element_delta": 0.0169525146484375,
+      "mean_element_delta": 0.0005864020028509133,
+      "sparsity_zero": 0.05743524460565476,
+      "uncertainty_signal_fraction": 0.18832564581008185,
+      "uncertainty_noise_std": 0.00038281874730786077,
+      "uncertainty_threshold": 0.0011484562419235823
+    },
+    {
+      "name": "blk.0.ffn_gate.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08261454272481805,
+      "cosine_similarity": 0.9965926727936043,
+      "max_element_delta": 0.03470611572265625,
+      "mean_element_delta": 0.0016805537645485033,
+      "sparsity_zero": 0.0009147280738467262,
+      "uncertainty_signal_fraction": 0.1715425037202381,
+      "uncertainty_noise_std": 0.0010187291133344919,
+      "uncertainty_threshold": 0.0030561873400034756
+    },
+    {
+      "name": "blk.0.ffn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999973,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.0.ffn_up.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08320062887506051,
+      "cosine_similarity": 0.9965442166060429,
+      "max_element_delta": 0.020403623580932617,
+      "mean_element_delta": 0.0014263823959568289,
+      "sparsity_zero": 0.0009605771019345238,
+      "uncertainty_signal_fraction": 0.17115711030505953,
+      "uncertainty_noise_std": 0.0008750395281261397,
+      "uncertainty_threshold": 0.002625118584378419
+    },
+    {
+      "name": "blk.1.attn_k.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 1.0,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.1.attn_k.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08205654369442138,
+      "cosine_similarity": 0.9966388014392572,
+      "max_element_delta": 0.03373575210571289,
+      "mean_element_delta": 0.0023114755749702454,
+      "sparsity_zero": 0.0007298787434895834,
+      "uncertainty_signal_fraction": 0.16867828369140625,
+      "uncertainty_noise_std": 0.0013899713934453699,
+      "uncertainty_threshold": 0.004169914180336109
+    },
+    {
+      "name": "blk.1.attn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.999999999999996,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.1.attn_output.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.09274633127811265,
+      "cosine_similarity": 0.9957052443969174,
+      "max_element_delta": 0.030521392822265625,
+      "mean_element_delta": 0.0014918810853588285,
+      "sparsity_zero": 0.0007943047417534722,
+      "uncertainty_signal_fraction": 0.15540017022026908,
+      "uncertainty_noise_std": 0.0009846183015937639,
+      "uncertainty_threshold": 0.0029538549047812917
+    },
+    {
+      "name": "blk.1.attn_q.bias",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999991,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.1.attn_q.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08275200281373273,
+      "cosine_similarity": 0.9965822925363838,
+      "max_element_delta": 0.028208255767822266,
+      "mean_element_delta": 0.0017715765476269654,
+      "sparsity_zero": 0.00101470947265625,
+      "uncertainty_signal_fraction": 0.16900549994574654,
+      "uncertainty_noise_std": 0.0010722813203678631,
+      "uncertainty_threshold": 0.0032168439611035896
+    },
+    {
+      "name": "blk.1.attn_v.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999085,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.1.attn_v.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.018144954155098487,
+      "cosine_similarity": 0.9998361050355211,
+      "max_element_delta": 0.0065155029296875,
+      "mean_element_delta": 0.00020783941727131605,
+      "sparsity_zero": 0.15851847330729166,
+      "uncertainty_signal_fraction": 0.17945098876953125,
+      "uncertainty_noise_std": 0.00012742950914541442,
+      "uncertainty_threshold": 0.0003822885274362433
+    },
+    {
+      "name": "blk.1.ffn_down.weight",
+      "shape": [
+        1536,
+        8960
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.03612194025494576,
+      "cosine_similarity": 0.9993490409248438,
+      "max_element_delta": 0.07583999633789062,
+      "mean_element_delta": 0.0006298895060483898,
+      "sparsity_zero": 0.04717160179501488,
+      "uncertainty_signal_fraction": 0.17137225923084076,
+      "uncertainty_noise_std": 0.00042797580637395424,
+      "uncertainty_threshold": 0.0012839274191218627
+    },
+    {
+      "name": "blk.1.ffn_gate.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07635860855082773,
+      "cosine_similarity": 0.9970885024642292,
+      "max_element_delta": 0.03900337219238281,
+      "mean_element_delta": 0.0015664459303782981,
+      "sparsity_zero": 0.0012931460425967263,
+      "uncertainty_signal_fraction": 0.17082962762741816,
+      "uncertainty_noise_std": 0.0009017272616642224,
+      "uncertainty_threshold": 0.0027051817849926673
+    },
+    {
+      "name": "blk.1.ffn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999997,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.1.ffn_up.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07803072502271469,
+      "cosine_similarity": 0.996960419256614,
+      "max_element_delta": 0.0785055160522461,
+      "mean_element_delta": 0.0014293233555127656,
+      "sparsity_zero": 0.0013606480189732144,
+      "uncertainty_signal_fraction": 0.17594139462425595,
+      "uncertainty_noise_std": 0.0008207803612639453,
+      "uncertainty_threshold": 0.002462341083791836
+    },
+    {
+      "name": "blk.10.attn_k.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999909,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.10.attn_k.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08560757986366119,
+      "cosine_similarity": 0.9963409718953148,
+      "max_element_delta": 0.023963212966918945,
+      "mean_element_delta": 0.0015978923765942454,
+      "sparsity_zero": 0.0010630289713541667,
+      "uncertainty_signal_fraction": 0.1714045206705729,
+      "uncertainty_noise_std": 0.0009388426526774499,
+      "uncertainty_threshold": 0.0028165279580323497
+    },
+    {
+      "name": "blk.10.attn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999992,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.10.attn_output.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.09261115995592427,
+      "cosine_similarity": 0.9957158371006367,
+      "max_element_delta": 0.04964256286621094,
+      "mean_element_delta": 0.0016826714833718546,
+      "sparsity_zero": 0.0008040534125434028,
+      "uncertainty_signal_fraction": 0.15695020887586805,
+      "uncertainty_noise_std": 0.001088187916516389,
+      "uncertainty_threshold": 0.0032645637495491674
+    },
+    {
+      "name": "blk.10.attn_q.bias",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999999,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.10.attn_q.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08259924484453583,
+      "cosine_similarity": 0.996595425672639,
+      "max_element_delta": 0.039653778076171875,
+      "mean_element_delta": 0.001510352146649691,
+      "sparsity_zero": 0.0009053548177083334,
+      "uncertainty_signal_fraction": 0.17021221584743923,
+      "uncertainty_noise_std": 0.0008992529022633406,
+      "uncertainty_threshold": 0.0026977587067900217
+    },
+    {
+      "name": "blk.10.attn_v.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999988254,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.10.attn_v.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07817131838885402,
+      "cosine_similarity": 0.9969488293307184,
+      "max_element_delta": 0.01039576530456543,
+      "mean_element_delta": 0.0017807787517085671,
+      "sparsity_zero": 9.409586588541667e-05,
+      "uncertainty_signal_fraction": 0.053606669108072914,
+      "uncertainty_noise_std": 0.0013289519232200517,
+      "uncertainty_threshold": 0.003986855769660155
+    },
+    {
+      "name": "blk.10.ffn_down.weight",
+      "shape": [
+        1536,
+        8960
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08184693964704395,
+      "cosine_similarity": 0.9966507035046517,
+      "max_element_delta": 0.03924751281738281,
+      "mean_element_delta": 0.0017791715092330595,
+      "sparsity_zero": 9.896414620535714e-05,
+      "uncertainty_signal_fraction": 0.06364644368489583,
+      "uncertainty_noise_std": 0.0013153871315045031,
+      "uncertainty_threshold": 0.00394616139451351
+    },
+    {
+      "name": "blk.10.ffn_gate.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.0731490948058579,
+      "cosine_similarity": 0.9973276590575485,
+      "max_element_delta": 0.05160999298095703,
+      "mean_element_delta": 0.0012838500931311933,
+      "sparsity_zero": 0.0018484206426711309,
+      "uncertainty_signal_fraction": 0.17005535307384673,
+      "uncertainty_noise_std": 0.0007133224672827914,
+      "uncertainty_threshold": 0.0021399674018483745
+    },
+    {
+      "name": "blk.10.ffn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999992,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.10.ffn_up.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07422404337672373,
+      "cosine_similarity": 0.9972486040169981,
+      "max_element_delta": 0.026991605758666992,
+      "mean_element_delta": 0.0012852448965358712,
+      "sparsity_zero": 0.0022014799572172617,
+      "uncertainty_signal_fraction": 0.17344476609002976,
+      "uncertainty_noise_std": 0.0007161503065980848,
+      "uncertainty_threshold": 0.0021484509197942543
+    },
+    {
+      "name": "blk.11.attn_k.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999902,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.11.attn_k.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.0863320938418879,
+      "cosine_similarity": 0.9962807808156263,
+      "max_element_delta": 0.027078628540039062,
+      "mean_element_delta": 0.0017542740097269416,
+      "sparsity_zero": 0.0012868245442708333,
+      "uncertainty_signal_fraction": 0.1676305135091146,
+      "uncertainty_noise_std": 0.001083592677629037,
+      "uncertainty_threshold": 0.003250778032887111
+    },
+    {
+      "name": "blk.11.attn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999992,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.11.attn_output.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.09328070018389074,
+      "cosine_similarity": 0.995656374883221,
+      "max_element_delta": 0.07248210906982422,
+      "mean_element_delta": 0.0016349141053271727,
+      "sparsity_zero": 0.0006069607204861111,
+      "uncertainty_signal_fraction": 0.15189022488064235,
+      "uncertainty_noise_std": 0.0010827089778430079,
+      "uncertainty_threshold": 0.0032481269335290237
+    },
+    {
+      "name": "blk.11.attn_q.bias",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999996,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.11.attn_q.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08509635958555906,
+      "cosine_similarity": 0.9963874567294737,
+      "max_element_delta": 0.03320169448852539,
+      "mean_element_delta": 0.0015681597227133655,
+      "sparsity_zero": 0.001007080078125,
+      "uncertainty_signal_fraction": 0.16825485229492188,
+      "uncertainty_noise_std": 0.0009414053820569347,
+      "uncertainty_threshold": 0.002824216146170804
+    },
+    {
+      "name": "blk.11.attn_v.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999997475,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.11.attn_v.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08030049171242852,
+      "cosine_similarity": 0.9967850176638224,
+      "max_element_delta": 0.013799428939819336,
+      "mean_element_delta": 0.0017160004936158657,
+      "sparsity_zero": 8.392333984375e-05,
+      "uncertainty_signal_fraction": 0.05036163330078125,
+      "uncertainty_noise_std": 0.0012836181241967525,
+      "uncertainty_threshold": 0.0038508543725902576
+    },
+    {
+      "name": "blk.11.ffn_down.weight",
+      "shape": [
+        1536,
+        8960
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08175607918455184,
+      "cosine_similarity": 0.9966603444067881,
+      "max_element_delta": 0.04146766662597656,
+      "mean_element_delta": 0.0017436554102156757,
+      "sparsity_zero": 9.707496279761904e-05,
+      "uncertainty_signal_fraction": 0.06360945928664434,
+      "uncertainty_noise_std": 0.0012933830068323753,
+      "uncertainty_threshold": 0.003880149020497126
+    },
+    {
+      "name": "blk.11.ffn_gate.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07450587065479759,
+      "cosine_similarity": 0.9972275602741841,
+      "max_element_delta": 0.04613018035888672,
+      "mean_element_delta": 0.0013386968669129558,
+      "sparsity_zero": 0.001957121349516369,
+      "uncertainty_signal_fraction": 0.1724610101609003,
+      "uncertainty_noise_std": 0.0007426613001789617,
+      "uncertainty_threshold": 0.002227983900536885
+    },
+    {
+      "name": "blk.11.ffn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999992,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.11.ffn_up.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07559537838869003,
+      "cosine_similarity": 0.9971461616112829,
+      "max_element_delta": 0.03455400466918945,
+      "mean_element_delta": 0.0013067280446540238,
+      "sparsity_zero": 0.002047874813988095,
+      "uncertainty_signal_fraction": 0.17487233479817707,
+      "uncertainty_noise_std": 0.0007338243023186694,
+      "uncertainty_threshold": 0.0022014729069560084
+    },
+    {
+      "name": "blk.12.attn_k.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999882,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.12.attn_k.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08848830301385893,
+      "cosine_similarity": 0.9960903001221868,
+      "max_element_delta": 0.02805924415588379,
+      "mean_element_delta": 0.00165531353559345,
+      "sparsity_zero": 0.0006917317708333334,
+      "uncertainty_signal_fraction": 0.1725031534830729,
+      "uncertainty_noise_std": 0.0009618188471142098,
+      "uncertainty_threshold": 0.0028854565413426294
+    },
+    {
+      "name": "blk.12.attn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999994,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.12.attn_output.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.0930800765029164,
+      "cosine_similarity": 0.995674683012675,
+      "max_element_delta": 0.049747467041015625,
+      "mean_element_delta": 0.0015848015671811784,
+      "sparsity_zero": 0.0006434122721354166,
+      "uncertainty_signal_fraction": 0.15070385403103298,
+      "uncertainty_noise_std": 0.0010463889166372068,
+      "uncertainty_threshold": 0.0031391667499116203
+    },
+    {
+      "name": "blk.12.attn_q.bias",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999998,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.12.attn_q.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.0853161435758437,
+      "cosine_similarity": 0.9963671976803716,
+      "max_element_delta": 0.03923320770263672,
+      "mean_element_delta": 0.00155465928120672,
+      "sparsity_zero": 0.000999874538845486,
+      "uncertainty_signal_fraction": 0.1702787611219618,
+      "uncertainty_noise_std": 0.0009250569360153939,
+      "uncertainty_threshold": 0.0027751708080461816
+    },
+    {
+      "name": "blk.12.attn_v.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.99999999999797,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.12.attn_v.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08537178839168214,
+      "cosine_similarity": 0.9963638555659021,
+      "max_element_delta": 0.012542009353637695,
+      "mean_element_delta": 0.0014065821887925267,
+      "sparsity_zero": 0.0008188883463541666,
+      "uncertainty_signal_fraction": 0.16858418782552084,
+      "uncertainty_noise_std": 0.0008812254266283443,
+      "uncertainty_threshold": 0.002643676279885033
+    },
+    {
+      "name": "blk.12.ffn_down.weight",
+      "shape": [
+        1536,
+        8960
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.09051538988105738,
+      "cosine_similarity": 0.9959061264472671,
+      "max_element_delta": 0.07505416870117188,
+      "mean_element_delta": 0.001585890657207485,
+      "sparsity_zero": 0.0012524559384300595,
+      "uncertainty_signal_fraction": 0.17316974458240328,
+      "uncertainty_noise_std": 0.0009657071261727384,
+      "uncertainty_threshold": 0.002897121378518215
+    },
+    {
+      "name": "blk.12.ffn_gate.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.0742774221000306,
+      "cosine_similarity": 0.9972447590243401,
+      "max_element_delta": 0.03924274444580078,
+      "mean_element_delta": 0.0012936529931764761,
+      "sparsity_zero": 0.001864042736235119,
+      "uncertainty_signal_fraction": 0.17374645414806547,
+      "uncertainty_noise_std": 0.0007097876681386744,
+      "uncertainty_threshold": 0.002129363004416023
+    },
+    {
+      "name": "blk.12.ffn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999992,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.12.ffn_up.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07502800104301045,
+      "cosine_similarity": 0.9971888208385989,
+      "max_element_delta": 0.027338027954101562,
+      "mean_element_delta": 0.0012816105226409577,
+      "sparsity_zero": 0.002149382091703869,
+      "uncertainty_signal_fraction": 0.17338983444940476,
+      "uncertainty_noise_std": 0.0007172107463413199,
+      "uncertainty_threshold": 0.00215163223902396
+    },
+    {
+      "name": "blk.13.attn_k.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999947,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.13.attn_k.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08413344007118918,
+      "cosine_similarity": 0.996466824609099,
+      "max_element_delta": 0.023026227951049805,
+      "mean_element_delta": 0.0018074490362778306,
+      "sparsity_zero": 0.0006586710611979166,
+      "uncertainty_signal_fraction": 0.1689783732096354,
+      "uncertainty_noise_std": 0.001100736453478004,
+      "uncertainty_threshold": 0.003302209360434012
+    },
+    {
+      "name": "blk.13.attn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999992,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.13.attn_output.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.09292010016358143,
+      "cosine_similarity": 0.9956919828090126,
+      "max_element_delta": 0.050293922424316406,
+      "mean_element_delta": 0.0015936013925410305,
+      "sparsity_zero": 0.0006128946940104166,
+      "uncertainty_signal_fraction": 0.15367507934570312,
+      "uncertainty_noise_std": 0.0010455935868297803,
+      "uncertainty_threshold": 0.0031367807604893412
+    },
+    {
+      "name": "blk.13.attn_q.bias",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 1.0,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.13.attn_q.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08460260464124496,
+      "cosine_similarity": 0.9964279485014338,
+      "max_element_delta": 0.021639347076416016,
+      "mean_element_delta": 0.0016340129879305703,
+      "sparsity_zero": 0.0008731418185763889,
+      "uncertainty_signal_fraction": 0.1677305433485243,
+      "uncertainty_noise_std": 0.0010042364368436126,
+      "uncertainty_threshold": 0.0030127093105308377
+    },
+    {
+      "name": "blk.13.attn_v.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999979913,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.13.attn_v.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07693060525569262,
+      "cosine_similarity": 0.9970443042663073,
+      "max_element_delta": 0.010689735412597656,
+      "mean_element_delta": 0.0016097979387268424,
+      "sparsity_zero": 0.00012969970703125,
+      "uncertainty_signal_fraction": 0.053156534830729164,
+      "uncertainty_noise_std": 0.001196882990197984,
+      "uncertainty_threshold": 0.0035906489705939517
+    },
+    {
+      "name": "blk.13.ffn_down.weight",
+      "shape": [
+        1536,
+        8960
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.0808327588425632,
+      "cosine_similarity": 0.996733370056397,
+      "max_element_delta": 0.03800630569458008,
+      "mean_element_delta": 0.0017298824772340247,
+      "sparsity_zero": 0.00010543096633184524,
+      "uncertainty_signal_fraction": 0.06294700985863096,
+      "uncertainty_noise_std": 0.0012821600195498043,
+      "uncertainty_threshold": 0.003846480058649413
+    },
+    {
+      "name": "blk.13.ffn_gate.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07429423416425213,
+      "cosine_similarity": 0.9972434970321901,
+      "max_element_delta": 0.05854940414428711,
+      "mean_element_delta": 0.0012780034848869296,
+      "sparsity_zero": 0.0020056588309151787,
+      "uncertainty_signal_fraction": 0.173607671828497,
+      "uncertainty_noise_std": 0.0007053691692085283,
+      "uncertainty_threshold": 0.002116107507625585
+    },
+    {
+      "name": "blk.13.ffn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999994,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.13.ffn_up.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07510106204157688,
+      "cosine_similarity": 0.9971833441868032,
+      "max_element_delta": 0.03319501876831055,
+      "mean_element_delta": 0.0012820564776726922,
+      "sparsity_zero": 0.002008492606026786,
+      "uncertainty_signal_fraction": 0.17347077869233632,
+      "uncertainty_noise_std": 0.0007207455454854368,
+      "uncertainty_threshold": 0.0021622366364563105
+    },
+    {
+      "name": "blk.14.attn_k.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.999999999999988,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.14.attn_k.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08964026701842713,
+      "cosine_similarity": 0.9959907858679282,
+      "max_element_delta": 0.026405811309814453,
+      "mean_element_delta": 0.001599188894033432,
+      "sparsity_zero": 0.0005518595377604166,
+      "uncertainty_signal_fraction": 0.1588617960611979,
+      "uncertainty_noise_std": 0.0009797137677813015,
+      "uncertainty_threshold": 0.002939141303343905
+    },
+    {
+      "name": "blk.14.attn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999997,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.14.attn_output.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.09488706047112204,
+      "cosine_similarity": 0.9955075376936057,
+      "max_element_delta": 0.08205413818359375,
+      "mean_element_delta": 0.0015627049625790176,
+      "sparsity_zero": 0.0005730523003472222,
+      "uncertainty_signal_fraction": 0.1512357923719618,
+      "uncertainty_noise_std": 0.001020849992820962,
+      "uncertainty_threshold": 0.003062549978462886
+    },
+    {
+      "name": "blk.14.attn_q.bias",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999998,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.14.attn_q.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.09418453596360422,
+      "cosine_similarity": 0.9955807273070356,
+      "max_element_delta": 0.04734039306640625,
+      "mean_element_delta": 0.0016523517761520958,
+      "sparsity_zero": 0.0005781385633680555,
+      "uncertainty_signal_fraction": 0.15827560424804688,
+      "uncertainty_noise_std": 0.0010307474304244895,
+      "uncertainty_threshold": 0.0030922422912734683
+    },
+    {
+      "name": "blk.14.attn_v.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999997221,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.14.attn_v.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.0814513990090635,
+      "cosine_similarity": 0.9966944820602409,
+      "max_element_delta": 0.016176223754882812,
+      "mean_element_delta": 0.0016056796303018928,
+      "sparsity_zero": 0.00014495849609375,
+      "uncertainty_signal_fraction": 0.054402669270833336,
+      "uncertainty_noise_std": 0.0011982969098556307,
+      "uncertainty_threshold": 0.003594890729566892
+    },
+    {
+      "name": "blk.14.ffn_down.weight",
+      "shape": [
+        1536,
+        8960
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08375366247983843,
+      "cosine_similarity": 0.9964940162994558,
+      "max_element_delta": 0.041352272033691406,
+      "mean_element_delta": 0.0017731160539023265,
+      "sparsity_zero": 9.642101469494047e-05,
+      "uncertainty_signal_fraction": 0.06629449753534226,
+      "uncertainty_noise_std": 0.0013062850237084021,
+      "uncertainty_threshold": 0.003918855071125206
+    },
+    {
+      "name": "blk.14.ffn_gate.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07436266627851128,
+      "cosine_similarity": 0.9972385869640237,
+      "max_element_delta": 0.038309574127197266,
+      "mean_element_delta": 0.00121804740867793,
+      "sparsity_zero": 0.001963079543340774,
+      "uncertainty_signal_fraction": 0.17126290457589285,
+      "uncertainty_noise_std": 0.0006756768563979463,
+      "uncertainty_threshold": 0.0020270305691938387
+    },
+    {
+      "name": "blk.14.ffn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999992,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.14.ffn_up.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07521159146785505,
+      "cosine_similarity": 0.9971749506517797,
+      "max_element_delta": 0.03314685821533203,
+      "mean_element_delta": 0.0012540910409370553,
+      "sparsity_zero": 0.0020284016927083334,
+      "uncertainty_signal_fraction": 0.1726805187406994,
+      "uncertainty_noise_std": 0.0007041319895080874,
+      "uncertainty_threshold": 0.002112395968524262
+    },
+    {
+      "name": "blk.15.attn_k.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999998,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.15.attn_k.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08774991154362664,
+      "cosine_similarity": 0.9961621658576327,
+      "max_element_delta": 0.022155046463012695,
+      "mean_element_delta": 0.0016619493253529072,
+      "sparsity_zero": 0.0006688435872395834,
+      "uncertainty_signal_fraction": 0.16556549072265625,
+      "uncertainty_noise_std": 0.0010204965129065504,
+      "uncertainty_threshold": 0.003061489538719651
+    },
+    {
+      "name": "blk.15.attn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999997,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.15.attn_output.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.0965097453463934,
+      "cosine_similarity": 0.995348217918025,
+      "max_element_delta": 0.05182838439941406,
+      "mean_element_delta": 0.0017100250138355477,
+      "sparsity_zero": 0.0006590949164496528,
+      "uncertainty_signal_fraction": 0.15825525919596353,
+      "uncertainty_noise_std": 0.0011060386521941795,
+      "uncertainty_threshold": 0.0033181159565825384
+    },
+    {
+      "name": "blk.15.attn_q.bias",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999999,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.15.attn_q.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08645060028560252,
+      "cosine_similarity": 0.9962713050607754,
+      "max_element_delta": 0.20398521423339844,
+      "mean_element_delta": 0.0016151118241446562,
+      "sparsity_zero": 0.0008460150824652778,
+      "uncertainty_signal_fraction": 0.16682391696506077,
+      "uncertainty_noise_std": 0.0009835578618505288,
+      "uncertainty_threshold": 0.0029506735855515864
+    },
+    {
+      "name": "blk.15.attn_v.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999988872,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.15.attn_v.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08876349279251344,
+      "cosine_similarity": 0.9960674271923838,
+      "max_element_delta": 0.015299797058105469,
+      "mean_element_delta": 0.0016768388450145721,
+      "sparsity_zero": 0.0012079874674479167,
+      "uncertainty_signal_fraction": 0.1662724812825521,
+      "uncertainty_noise_std": 0.0010671558616088936,
+      "uncertainty_threshold": 0.0032014675848266805
+    },
+    {
+      "name": "blk.15.ffn_down.weight",
+      "shape": [
+        1536,
+        8960
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.09202235168752079,
+      "cosine_similarity": 0.99576844088527,
+      "max_element_delta": 0.06500816345214844,
+      "mean_element_delta": 0.001603288968583781,
+      "sparsity_zero": 0.00113067626953125,
+      "uncertainty_signal_fraction": 0.17370474679129463,
+      "uncertainty_noise_std": 0.0009787858830059709,
+      "uncertainty_threshold": 0.002936357649017913
+    },
+    {
+      "name": "blk.15.ffn_gate.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07771820340883244,
+      "cosine_similarity": 0.9969840143680326,
+      "max_element_delta": 0.03824186325073242,
+      "mean_element_delta": 0.001353133444886875,
+      "sparsity_zero": 0.0016072591145833333,
+      "uncertainty_signal_fraction": 0.1742334275018601,
+      "uncertainty_noise_std": 0.00076740489418778,
+      "uncertainty_threshold": 0.00230221468256334
+    },
+    {
+      "name": "blk.15.ffn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999996,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.15.ffn_up.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07835500735424325,
+      "cosine_similarity": 0.9969346025502233,
+      "max_element_delta": 0.03424644470214844,
+      "mean_element_delta": 0.0013665811916758858,
+      "sparsity_zero": 0.0017668224516369047,
+      "uncertainty_signal_fraction": 0.1751708257765997,
+      "uncertainty_noise_std": 0.0007871997693948347,
+      "uncertainty_threshold": 0.0023615993081845038
+    },
+    {
+      "name": "blk.16.attn_k.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999882,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.16.attn_k.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08736428469732925,
+      "cosine_similarity": 0.996191216879495,
+      "max_element_delta": 0.02624058723449707,
+      "mean_element_delta": 0.0014966990565881133,
+      "sparsity_zero": 0.0010477701822916667,
+      "uncertainty_signal_fraction": 0.16606648763020834,
+      "uncertainty_noise_std": 0.0008922716739537096,
+      "uncertainty_threshold": 0.0026768150218611287
+    },
+    {
+      "name": "blk.16.attn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999996,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.16.attn_output.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.09652868990868008,
+      "cosine_similarity": 0.9953494071193787,
+      "max_element_delta": 0.07277870178222656,
+      "mean_element_delta": 0.0016584292628875927,
+      "sparsity_zero": 0.0006463792588975695,
+      "uncertainty_signal_fraction": 0.15419811672634548,
+      "uncertainty_noise_std": 0.0010865972569015364,
+      "uncertainty_threshold": 0.0032597917707046092
+    },
+    {
+      "name": "blk.16.attn_q.bias",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999997,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.16.attn_q.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08598606638998832,
+      "cosine_similarity": 0.99631174229223,
+      "max_element_delta": 0.024152755737304688,
+      "mean_element_delta": 0.001531599197429993,
+      "sparsity_zero": 0.0007786220974392361,
+      "uncertainty_signal_fraction": 0.1673405965169271,
+      "uncertainty_noise_std": 0.0009310660945603926,
+      "uncertainty_threshold": 0.0027931982836811777
+    },
+    {
+      "name": "blk.16.attn_v.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999992177,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.16.attn_v.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07663898024720789,
+      "cosine_similarity": 0.9970674859408136,
+      "max_element_delta": 0.01059103012084961,
+      "mean_element_delta": 0.0016134282341226935,
+      "sparsity_zero": 8.138020833333333e-05,
+      "uncertainty_signal_fraction": 0.052075703938802086,
+      "uncertainty_noise_std": 0.0012041293284434237,
+      "uncertainty_threshold": 0.0036123879853302713
+    },
+    {
+      "name": "blk.16.ffn_down.weight",
+      "shape": [
+        1536,
+        8960
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.0823739762829157,
+      "cosine_similarity": 0.9966076572409149,
+      "max_element_delta": 0.040981292724609375,
+      "mean_element_delta": 0.0017222097187576375,
+      "sparsity_zero": 0.0001079740978422619,
+      "uncertainty_signal_fraction": 0.06561148507254465,
+      "uncertainty_noise_std": 0.001267578973080322,
+      "uncertainty_threshold": 0.0038027369192409656
+    },
+    {
+      "name": "blk.16.ffn_gate.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07849323784788433,
+      "cosine_similarity": 0.9969235111169401,
+      "max_element_delta": 0.03838777542114258,
+      "mean_element_delta": 0.0013459741913417625,
+      "sparsity_zero": 0.0014817010788690476,
+      "uncertainty_signal_fraction": 0.1742703392392113,
+      "uncertainty_noise_std": 0.0007684653339310151,
+      "uncertainty_threshold": 0.0023053960017930452
+    },
+    {
+      "name": "blk.16.ffn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999993,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.16.ffn_up.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07945579224421022,
+      "cosine_similarity": 0.996848227485246,
+      "max_element_delta": 0.038692474365234375,
+      "mean_element_delta": 0.001384961177817396,
+      "sparsity_zero": 0.0015821911039806548,
+      "uncertainty_signal_fraction": 0.17481486002604166,
+      "uncertainty_noise_std": 0.0008045202852010075,
+      "uncertainty_threshold": 0.002413560855603023
+    },
+    {
+      "name": "blk.17.attn_k.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999909,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.17.attn_k.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08567384244479592,
+      "cosine_similarity": 0.9963362810379371,
+      "max_element_delta": 0.017797470092773438,
+      "mean_element_delta": 0.0012105732457712293,
+      "sparsity_zero": 0.0006993611653645834,
+      "uncertainty_signal_fraction": 0.16587320963541666,
+      "uncertainty_noise_std": 0.000736652141633963,
+      "uncertainty_threshold": 0.0022099564249018887
+    },
+    {
+      "name": "blk.17.attn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999999,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.17.attn_output.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08993813619653039,
+      "cosine_similarity": 0.9959600134926802,
+      "max_element_delta": 0.042304039001464844,
+      "mean_element_delta": 0.0015814008947674868,
+      "sparsity_zero": 0.0008227030436197916,
+      "uncertainty_signal_fraction": 0.16621186998155382,
+      "uncertainty_noise_std": 0.0009770184834339125,
+      "uncertainty_threshold": 0.002931055450301738
+    },
+    {
+      "name": "blk.17.attn_q.bias",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999997,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.17.attn_q.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08472629232844817,
+      "cosine_similarity": 0.9964174171095659,
+      "max_element_delta": 0.031032085418701172,
+      "mean_element_delta": 0.0013856851797097785,
+      "sparsity_zero": 0.001056671142578125,
+      "uncertainty_signal_fraction": 0.1690343221028646,
+      "uncertainty_noise_std": 0.0008264360398945323,
+      "uncertainty_threshold": 0.0024793081196835967
+    },
+    {
+      "name": "blk.17.attn_v.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999976965,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.17.attn_v.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07961578652393325,
+      "cosine_similarity": 0.996840958779328,
+      "max_element_delta": 0.019115447998046875,
+      "mean_element_delta": 0.0018898365087807178,
+      "sparsity_zero": 8.392333984375e-05,
+      "uncertainty_signal_fraction": 0.06641896565755208,
+      "uncertainty_noise_std": 0.0013973502866587138,
+      "uncertainty_threshold": 0.004192050859976142
+    },
+    {
+      "name": "blk.17.ffn_down.weight",
+      "shape": [
+        1536,
+        8960
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.0826621113256102,
+      "cosine_similarity": 0.9965878080903212,
+      "max_element_delta": 0.03591585159301758,
+      "mean_element_delta": 0.0017766927872149348,
+      "sparsity_zero": 9.438650948660715e-05,
+      "uncertainty_signal_fraction": 0.06254119873046875,
+      "uncertainty_noise_std": 0.0013185684507342084,
+      "uncertainty_threshold": 0.003955705352202625
+    },
+    {
+      "name": "blk.17.ffn_gate.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07987545543983757,
+      "cosine_similarity": 0.9968142833100462,
+      "max_element_delta": 0.05710744857788086,
+      "mean_element_delta": 0.0013870049258349311,
+      "sparsity_zero": 0.0013687860398065477,
+      "uncertainty_signal_fraction": 0.17356937953404017,
+      "uncertainty_noise_std": 0.0008027528856289491,
+      "uncertainty_threshold": 0.0024082586568868474
+    },
+    {
+      "name": "blk.17.ffn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999991,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.17.ffn_up.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08044724120800935,
+      "cosine_similarity": 0.9967691728785896,
+      "max_element_delta": 0.02739715576171875,
+      "mean_element_delta": 0.0014467567335486819,
+      "sparsity_zero": 0.0013750348772321429,
+      "uncertainty_signal_fraction": 0.17480832054501488,
+      "uncertainty_noise_std": 0.0008479983146736454,
+      "uncertainty_threshold": 0.002543994944020936
+    },
+    {
+      "name": "blk.18.attn_k.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999978,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.18.attn_k.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08687477057766359,
+      "cosine_similarity": 0.9962352998373397,
+      "max_element_delta": 0.020307540893554688,
+      "mean_element_delta": 0.0015650835121050477,
+      "sparsity_zero": 0.00079345703125,
+      "uncertainty_signal_fraction": 0.1621373494466146,
+      "uncertainty_noise_std": 0.0009854578163904916,
+      "uncertainty_threshold": 0.0029563734491714747
+    },
+    {
+      "name": "blk.18.attn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999998,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.18.attn_output.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.089789475217336,
+      "cosine_similarity": 0.9959750837612297,
+      "max_element_delta": 0.061163902282714844,
+      "mean_element_delta": 0.0015509320141467873,
+      "sparsity_zero": 0.0007875230577256945,
+      "uncertainty_signal_fraction": 0.16437572903103298,
+      "uncertainty_noise_std": 0.0009710093248889137,
+      "uncertainty_threshold": 0.0029130279746667413
+    },
+    {
+      "name": "blk.18.attn_q.bias",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 1.0,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.18.attn_q.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08739524013493463,
+      "cosine_similarity": 0.9961904836722926,
+      "max_element_delta": 0.029230594635009766,
+      "mean_element_delta": 0.0015345062917933522,
+      "sparsity_zero": 0.0008269415961371528,
+      "uncertainty_signal_fraction": 0.1681849161783854,
+      "uncertainty_noise_std": 0.0009308893546031868,
+      "uncertainty_threshold": 0.0027926680638095604
+    },
+    {
+      "name": "blk.18.attn_v.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999985167,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.18.attn_v.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08891456606600766,
+      "cosine_similarity": 0.9960598404575534,
+      "max_element_delta": 0.027869224548339844,
+      "mean_element_delta": 0.0016975132748484612,
+      "sparsity_zero": 0.00067138671875,
+      "uncertainty_signal_fraction": 0.16286468505859375,
+      "uncertainty_noise_std": 0.0011042712526221211,
+      "uncertainty_threshold": 0.0033128137578663634
+    },
+    {
+      "name": "blk.18.ffn_down.weight",
+      "shape": [
+        1536,
+        8960
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.09223772447341166,
+      "cosine_similarity": 0.9957518050697035,
+      "max_element_delta": 0.04812812805175781,
+      "mean_element_delta": 0.0016741095330525283,
+      "sparsity_zero": 0.000875273204985119,
+      "uncertainty_signal_fraction": 0.16651189894903273,
+      "uncertainty_noise_std": 0.0010593793034918363,
+      "uncertainty_threshold": 0.003178137910475509
+    },
+    {
+      "name": "blk.18.ffn_gate.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08188198865435706,
+      "cosine_similarity": 0.9966523926893465,
+      "max_element_delta": 0.04973793029785156,
+      "mean_element_delta": 0.0014386838173907433,
+      "sparsity_zero": 0.0012228102911086309,
+      "uncertainty_signal_fraction": 0.17381104968843006,
+      "uncertainty_noise_std": 0.0008426961159574701,
+      "uncertainty_threshold": 0.00252808834787241
+    },
+    {
+      "name": "blk.18.ffn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999992,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.18.ffn_up.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08204219228867762,
+      "cosine_similarity": 0.9966404844889926,
+      "max_element_delta": 0.026486873626708984,
+      "mean_element_delta": 0.0014973681293018412,
+      "sparsity_zero": 0.0014027913411458334,
+      "uncertainty_signal_fraction": 0.1738043648856027,
+      "uncertainty_noise_std": 0.0008923600439323126,
+      "uncertainty_threshold": 0.0026770801317969376
+    },
+    {
+      "name": "blk.19.attn_k.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999932,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.19.attn_k.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08848185997653484,
+      "cosine_similarity": 0.9960940135878429,
+      "max_element_delta": 0.022663116455078125,
+      "mean_element_delta": 0.0013041977072134614,
+      "sparsity_zero": 0.0009892781575520833,
+      "uncertainty_signal_fraction": 0.1674982706705729,
+      "uncertainty_noise_std": 0.000781676645732152,
+      "uncertainty_threshold": 0.002345029937196456
+    },
+    {
+      "name": "blk.19.attn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999997,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.19.attn_output.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08869395228807736,
+      "cosine_similarity": 0.9960716729968185,
+      "max_element_delta": 0.04346895217895508,
+      "mean_element_delta": 0.0015287363507165235,
+      "sparsity_zero": 0.0010473463270399305,
+      "uncertainty_signal_fraction": 0.16664674546983507,
+      "uncertainty_noise_std": 0.0009532469591897263,
+      "uncertainty_threshold": 0.0028597408775691787
+    },
+    {
+      "name": "blk.19.attn_q.bias",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999998,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.19.attn_q.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08887941815529075,
+      "cosine_similarity": 0.9960589954571405,
+      "max_element_delta": 0.031624555587768555,
+      "mean_element_delta": 0.0015568473847148805,
+      "sparsity_zero": 0.0009863111707899305,
+      "uncertainty_signal_fraction": 0.16277058919270834,
+      "uncertainty_noise_std": 0.0009713628048033254,
+      "uncertainty_threshold": 0.002914088414409976
+    },
+    {
+      "name": "blk.19.attn_v.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999991022,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.19.attn_v.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08313082526397712,
+      "cosine_similarity": 0.9965537516142706,
+      "max_element_delta": 0.014453887939453125,
+      "mean_element_delta": 0.0018670737044885755,
+      "sparsity_zero": 0.00014750162760416666,
+      "uncertainty_signal_fraction": 0.06419881184895833,
+      "uncertainty_noise_std": 0.0013683207486876539,
+      "uncertainty_threshold": 0.004104962246062962
+    },
+    {
+      "name": "blk.19.ffn_down.weight",
+      "shape": [
+        1536,
+        8960
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08164023837202077,
+      "cosine_similarity": 0.9966695840854203,
+      "max_element_delta": 0.03055572509765625,
+      "mean_element_delta": 0.0018200180107712748,
+      "sparsity_zero": 0.00010136195591517858,
+      "uncertainty_signal_fraction": 0.061152866908482144,
+      "uncertainty_noise_std": 0.0013415446451709682,
+      "uncertainty_threshold": 0.004024633935512905
+    },
+    {
+      "name": "blk.19.ffn_gate.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08268105366067617,
+      "cosine_similarity": 0.9965866353820884,
+      "max_element_delta": 0.03689146041870117,
+      "mean_element_delta": 0.001454875664616598,
+      "sparsity_zero": 0.0011437552315848214,
+      "uncertainty_signal_fraction": 0.1741460890997024,
+      "uncertainty_noise_std": 0.0008515331138177623,
+      "uncertainty_threshold": 0.002554599341453287
+    },
+    {
+      "name": "blk.19.ffn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999991,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.19.ffn_up.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08303375732810153,
+      "cosine_similarity": 0.9965590081228379,
+      "max_element_delta": 0.0373225212097168,
+      "mean_element_delta": 0.0015688028630176545,
+      "sparsity_zero": 0.0011420840308779762,
+      "uncertainty_signal_fraction": 0.17425420851934523,
+      "uncertainty_noise_std": 0.0009360148133621564,
+      "uncertainty_threshold": 0.002808044440086469
+    },
+    {
+      "name": "blk.2.attn_k.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999993,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.2.attn_k.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08271713973678384,
+      "cosine_similarity": 0.9965851072862598,
+      "max_element_delta": 0.025614261627197266,
+      "mean_element_delta": 0.0019345665350556374,
+      "sparsity_zero": 0.0011571248372395833,
+      "uncertainty_signal_fraction": 0.17305501302083334,
+      "uncertainty_noise_std": 0.0011450098127580683,
+      "uncertainty_threshold": 0.003435029438274205
+    },
+    {
+      "name": "blk.2.attn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999986,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.2.attn_output.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08718556097070441,
+      "cosine_similarity": 0.9962030923844328,
+      "max_element_delta": 0.036252498626708984,
+      "mean_element_delta": 0.0014449723487107097,
+      "sparsity_zero": 0.0012537638346354167,
+      "uncertainty_signal_fraction": 0.17271550496419272,
+      "uncertainty_noise_std": 0.0008755697479977572,
+      "uncertainty_threshold": 0.002626709243993272
+    },
+    {
+      "name": "blk.2.attn_q.bias",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999998,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.2.attn_q.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08416016117811767,
+      "cosine_similarity": 0.99646357421941,
+      "max_element_delta": 0.04304838180541992,
+      "mean_element_delta": 0.0016073281949755052,
+      "sparsity_zero": 0.000904083251953125,
+      "uncertainty_signal_fraction": 0.16842142740885416,
+      "uncertainty_noise_std": 0.0009628792868574448,
+      "uncertainty_threshold": 0.0028886378605723346
+    },
+    {
+      "name": "blk.2.attn_v.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999997349,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.2.attn_v.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.077939538663113,
+      "cosine_similarity": 0.9969688578110397,
+      "max_element_delta": 0.009969711303710938,
+      "mean_element_delta": 0.0014782663201913238,
+      "sparsity_zero": 0.00011444091796875,
+      "uncertainty_signal_fraction": 0.052861531575520836,
+      "uncertainty_noise_std": 0.0011041828826435182,
+      "uncertainty_threshold": 0.0033125486479305545
+    },
+    {
+      "name": "blk.2.ffn_down.weight",
+      "shape": [
+        1536,
+        8960
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08291166585972111,
+      "cosine_similarity": 0.9965721931792161,
+      "max_element_delta": 0.03268623352050781,
+      "mean_element_delta": 0.0017925833019684693,
+      "sparsity_zero": 9.765625e-05,
+      "uncertainty_signal_fraction": 0.060360136486235116,
+      "uncertainty_noise_std": 0.0013202474803276638,
+      "uncertainty_threshold": 0.003960742440982991
+    },
+    {
+      "name": "blk.2.ffn_gate.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07964145623239023,
+      "cosine_similarity": 0.9968327858529439,
+      "max_element_delta": 0.02835845947265625,
+      "mean_element_delta": 0.0017378423788224088,
+      "sparsity_zero": 0.0009727114722842262,
+      "uncertainty_signal_fraction": 0.17211092994326638,
+      "uncertainty_noise_std": 0.0010296869906812544,
+      "uncertainty_threshold": 0.0030890609720437634
+    },
+    {
+      "name": "blk.2.ffn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999994,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.2.ffn_up.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08154040734820901,
+      "cosine_similarity": 0.9966820367917979,
+      "max_element_delta": 0.03472471237182617,
+      "mean_element_delta": 0.0014301158291519164,
+      "sparsity_zero": 0.0011349632626488095,
+      "uncertainty_signal_fraction": 0.1738958449590774,
+      "uncertainty_noise_std": 0.0008547144330474676,
+      "uncertainty_threshold": 0.0025641432991424028
+    },
+    {
+      "name": "blk.20.attn_k.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999928,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.20.attn_k.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08852997557305071,
+      "cosine_similarity": 0.9960878378910805,
+      "max_element_delta": 0.01702558994293213,
+      "mean_element_delta": 0.0013877303572371602,
+      "sparsity_zero": 0.0007960001627604166,
+      "uncertainty_signal_fraction": 0.16081746419270834,
+      "uncertainty_noise_std": 0.0008631537660040466,
+      "uncertainty_threshold": 0.0025894612980121396
+    },
+    {
+      "name": "blk.20.attn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999996,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.20.attn_output.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08709627633062288,
+      "cosine_similarity": 0.9962091442024075,
+      "max_element_delta": 0.06526851654052734,
+      "mean_element_delta": 0.001539969420870572,
+      "sparsity_zero": 0.001259273952907986,
+      "uncertainty_signal_fraction": 0.17104085286458334,
+      "uncertainty_noise_std": 0.0009222290967001004,
+      "uncertainty_threshold": 0.0027666872901003013
+    },
+    {
+      "name": "blk.20.attn_q.bias",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999997,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.20.attn_q.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.09206323341929766,
+      "cosine_similarity": 0.9957797282914652,
+      "max_element_delta": 0.026465892791748047,
+      "mean_element_delta": 0.001684450096566555,
+      "sparsity_zero": 0.0006603664822048611,
+      "uncertainty_signal_fraction": 0.15885416666666666,
+      "uncertainty_noise_std": 0.0010646815022080118,
+      "uncertainty_threshold": 0.0031940445066240353
+    },
+    {
+      "name": "blk.20.attn_v.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999992171,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.20.attn_v.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08547302087003271,
+      "cosine_similarity": 0.996353432988727,
+      "max_element_delta": 0.02201080322265625,
+      "mean_element_delta": 0.0023118944372981787,
+      "sparsity_zero": 0.00012461344401041666,
+      "uncertainty_signal_fraction": 0.058186848958333336,
+      "uncertainty_noise_std": 0.0017323608755423934,
+      "uncertainty_threshold": 0.00519708262662718
+    },
+    {
+      "name": "blk.20.ffn_down.weight",
+      "shape": [
+        1536,
+        8960
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08108615424830762,
+      "cosine_similarity": 0.996717169034973,
+      "max_element_delta": 0.028901100158691406,
+      "mean_element_delta": 0.0018304539431829609,
+      "sparsity_zero": 9.765625e-05,
+      "uncertainty_signal_fraction": 0.06153818766276042,
+      "uncertainty_noise_std": 0.0013536513322395687,
+      "uncertainty_threshold": 0.004060953996718707
+    },
+    {
+      "name": "blk.20.ffn_gate.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08158669448690258,
+      "cosine_similarity": 0.99667614474046,
+      "max_element_delta": 0.039743900299072266,
+      "mean_element_delta": 0.0014629048354609473,
+      "sparsity_zero": 0.0011428106398809524,
+      "uncertainty_signal_fraction": 0.17314351399739583,
+      "uncertainty_noise_std": 0.0008617840313357014,
+      "uncertainty_threshold": 0.002585352094007104
+    },
+    {
+      "name": "blk.20.ffn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999993,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.20.ffn_up.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08152010656981493,
+      "cosine_similarity": 0.9966828708627377,
+      "max_element_delta": 0.031482696533203125,
+      "mean_element_delta": 0.0015555091010225753,
+      "sparsity_zero": 0.0011399042038690477,
+      "uncertainty_signal_fraction": 0.1728600638253348,
+      "uncertainty_noise_std": 0.0009340706738328921,
+      "uncertainty_threshold": 0.002802212021498676
+    },
+    {
+      "name": "blk.21.attn_k.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999913,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.21.attn_k.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.09086991666079916,
+      "cosine_similarity": 0.9958780642153456,
+      "max_element_delta": 0.01819896697998047,
+      "mean_element_delta": 0.0013696016976609826,
+      "sparsity_zero": 0.000579833984375,
+      "uncertainty_signal_fraction": 0.15337626139322916,
+      "uncertainty_noise_std": 0.000885113705686873,
+      "uncertainty_threshold": 0.002655341117060619
+    },
+    {
+      "name": "blk.21.attn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999993,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.21.attn_output.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.09224692643622652,
+      "cosine_similarity": 0.9957502390826611,
+      "max_element_delta": 0.030315399169921875,
+      "mean_element_delta": 0.001727273130730585,
+      "sparsity_zero": 0.0008947584364149305,
+      "uncertainty_signal_fraction": 0.1634156968858507,
+      "uncertainty_noise_std": 0.0010936668551897702,
+      "uncertainty_threshold": 0.0032810005655693106
+    },
+    {
+      "name": "blk.21.attn_q.bias",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999999,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.21.attn_q.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.0920687875751872,
+      "cosine_similarity": 0.9957778705114848,
+      "max_element_delta": 0.021389007568359375,
+      "mean_element_delta": 0.001642623335227553,
+      "sparsity_zero": 0.000614166259765625,
+      "uncertainty_signal_fraction": 0.1555760701497396,
+      "uncertainty_noise_std": 0.0010632675825503648,
+      "uncertainty_threshold": 0.0031898027476510945
+    },
+    {
+      "name": "blk.21.attn_v.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999437,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.21.attn_v.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07749423856970684,
+      "cosine_similarity": 0.9970023437435682,
+      "max_element_delta": 0.013599157333374023,
+      "mean_element_delta": 0.0021055059041827917,
+      "sparsity_zero": 7.375081380208333e-05,
+      "uncertainty_signal_fraction": 0.059308369954427086,
+      "uncertainty_noise_std": 0.0015580510927481286,
+      "uncertainty_threshold": 0.004674153278244386
+    },
+    {
+      "name": "blk.21.ffn_down.weight",
+      "shape": [
+        1536,
+        8960
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08021409343722954,
+      "cosine_similarity": 0.9967847785995588,
+      "max_element_delta": 0.022785425186157227,
+      "mean_element_delta": 0.001825120180980039,
+      "sparsity_zero": 9.634835379464285e-05,
+      "uncertainty_signal_fraction": 0.061023530505952384,
+      "uncertainty_noise_std": 0.0013524141525391277,
+      "uncertainty_threshold": 0.004057242457617383
+    },
+    {
+      "name": "blk.21.ffn_gate.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.083146657689893,
+      "cosine_similarity": 0.9965479652209416,
+      "max_element_delta": 0.042357444763183594,
+      "mean_element_delta": 0.0015008840233869186,
+      "sparsity_zero": 0.001144045875186012,
+      "uncertainty_signal_fraction": 0.17259129115513394,
+      "uncertainty_noise_std": 0.0008907693843174599,
+      "uncertainty_threshold": 0.00267230815295238
+    },
+    {
+      "name": "blk.21.ffn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999996,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.21.ffn_up.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08283409800950083,
+      "cosine_similarity": 0.996575352381936,
+      "max_element_delta": 0.029575109481811523,
+      "mean_element_delta": 0.0016030825963796469,
+      "sparsity_zero": 0.0011067708333333333,
+      "uncertainty_signal_fraction": 0.17392614455450148,
+      "uncertainty_noise_std": 0.0009648234263867091,
+      "uncertainty_threshold": 0.0028944702791601274
+    },
+    {
+      "name": "blk.22.attn_k.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999934,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.22.attn_k.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.09291787512694866,
+      "cosine_similarity": 0.9956958492078392,
+      "max_element_delta": 0.019844532012939453,
+      "mean_element_delta": 0.0016984936082735658,
+      "sparsity_zero": 0.0004399617513020833,
+      "uncertainty_signal_fraction": 0.1513544718424479,
+      "uncertainty_noise_std": 0.001119117409027412,
+      "uncertainty_threshold": 0.003357352227082236
+    },
+    {
+      "name": "blk.22.attn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999996,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.22.attn_output.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08498178174229705,
+      "cosine_similarity": 0.9963917496918702,
+      "max_element_delta": 0.04455375671386719,
+      "mean_element_delta": 0.0015177858414921906,
+      "sparsity_zero": 0.0018213060167100695,
+      "uncertainty_signal_fraction": 0.17148971557617188,
+      "uncertainty_noise_std": 0.0009017272616642224,
+      "uncertainty_threshold": 0.0027051817849926673
+    },
+    {
+      "name": "blk.22.attn_q.bias",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 1.0,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.22.attn_q.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.09328568253796019,
+      "cosine_similarity": 0.995670554134343,
+      "max_element_delta": 0.026165485382080078,
+      "mean_element_delta": 0.0018335564046386328,
+      "sparsity_zero": 0.0005633036295572916,
+      "uncertainty_signal_fraction": 0.1513273451063368,
+      "uncertainty_noise_std": 0.0012032456286573943,
+      "uncertainty_threshold": 0.003609736885972183
+    },
+    {
+      "name": "blk.22.attn_v.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999993823,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.22.attn_v.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.10397886832672112,
+      "cosine_similarity": 0.9946052850291438,
+      "max_element_delta": 0.02508401870727539,
+      "mean_element_delta": 0.002255924278870225,
+      "sparsity_zero": 0.0009129842122395834,
+      "uncertainty_signal_fraction": 0.13788350423177084,
+      "uncertainty_noise_std": 0.0015609673020420252,
+      "uncertainty_threshold": 0.004682901906126076
+    },
+    {
+      "name": "blk.22.ffn_down.weight",
+      "shape": [
+        1536,
+        8960
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.09301211666956576,
+      "cosine_similarity": 0.995682989778897,
+      "max_element_delta": 0.039481163024902344,
+      "mean_element_delta": 0.0017993242658858,
+      "sparsity_zero": 0.00064697265625,
+      "uncertainty_signal_fraction": 0.16046433221726192,
+      "uncertainty_noise_std": 0.0011700185167026955,
+      "uncertainty_threshold": 0.0035100555501080865
+    },
+    {
+      "name": "blk.22.ffn_gate.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08333203848911834,
+      "cosine_similarity": 0.9965329888559521,
+      "max_element_delta": 0.04746437072753906,
+      "mean_element_delta": 0.0015494152038324196,
+      "sparsity_zero": 0.0010989234561011906,
+      "uncertainty_signal_fraction": 0.17180262974330357,
+      "uncertainty_noise_std": 0.0009275312954162757,
+      "uncertainty_threshold": 0.0027825938862488272
+    },
+    {
+      "name": "blk.22.ffn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999993,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.22.ffn_up.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08334110008900339,
+      "cosine_similarity": 0.9965334336210154,
+      "max_element_delta": 0.02912139892578125,
+      "mean_element_delta": 0.0016187725496993586,
+      "sparsity_zero": 0.0011197044735863095,
+      "uncertainty_signal_fraction": 0.1714229765392485,
+      "uncertainty_noise_std": 0.0009869159210374398,
+      "uncertainty_threshold": 0.0029607477631123195
+    },
+    {
+      "name": "blk.23.attn_k.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999919,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.23.attn_k.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.09769073431595239,
+      "cosine_similarity": 0.9952450631044686,
+      "max_element_delta": 0.02356553077697754,
+      "mean_element_delta": 0.001478235237300396,
+      "sparsity_zero": 0.0004933675130208334,
+      "uncertainty_signal_fraction": 0.1451136271158854,
+      "uncertainty_noise_std": 0.0009756045637762657,
+      "uncertainty_threshold": 0.002926813691328797
+    },
+    {
+      "name": "blk.23.attn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999993,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.23.attn_output.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08757989234111765,
+      "cosine_similarity": 0.9961688237269561,
+      "max_element_delta": 0.038496971130371094,
+      "mean_element_delta": 0.001618220484664966,
+      "sparsity_zero": 0.001102447509765625,
+      "uncertainty_signal_fraction": 0.1717037624782986,
+      "uncertainty_noise_std": 0.000979846322749206,
+      "uncertainty_threshold": 0.0029395389682476177
+    },
+    {
+      "name": "blk.23.attn_q.bias",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999996,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.23.attn_q.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.09795695549576175,
+      "cosine_similarity": 0.9952382877549869,
+      "max_element_delta": 0.038872718811035156,
+      "mean_element_delta": 0.0018585951043456185,
+      "sparsity_zero": 0.0006137424045138889,
+      "uncertainty_signal_fraction": 0.14358605278862846,
+      "uncertainty_noise_std": 0.0012545002162470894,
+      "uncertainty_threshold": 0.0037635006487412685
+    },
+    {
+      "name": "blk.23.attn_v.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999785,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.23.attn_v.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.09244005936914827,
+      "cosine_similarity": 0.9957400764859582,
+      "max_element_delta": 0.034714698791503906,
+      "mean_element_delta": 0.0023040815722197294,
+      "sparsity_zero": 0.00019327799479166666,
+      "uncertainty_signal_fraction": 0.07108052571614583,
+      "uncertainty_noise_std": 0.0017094288660949352,
+      "uncertainty_threshold": 0.0051282865982848055
+    },
+    {
+      "name": "blk.23.ffn_down.weight",
+      "shape": [
+        1536,
+        8960
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08079248041616019,
+      "cosine_similarity": 0.9967427472310072,
+      "max_element_delta": 0.0301361083984375,
+      "mean_element_delta": 0.0018815312108190917,
+      "sparsity_zero": 9.613037109375e-05,
+      "uncertainty_signal_fraction": 0.06013605026971726,
+      "uncertainty_noise_std": 0.0014050826597864696,
+      "uncertainty_threshold": 0.004215247979359409
+    },
+    {
+      "name": "blk.23.ffn_gate.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08074919542797754,
+      "cosine_similarity": 0.9967438356207549,
+      "max_element_delta": 0.05332231521606445,
+      "mean_element_delta": 0.0014958691880348764,
+      "sparsity_zero": 0.0012547084263392857,
+      "uncertainty_signal_fraction": 0.1730284191313244,
+      "uncertainty_noise_std": 0.0008814021665855501,
+      "uncertainty_threshold": 0.0026442064997566506
+    },
+    {
+      "name": "blk.23.ffn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999996,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.23.ffn_up.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08108381125642597,
+      "cosine_similarity": 0.9967180857720939,
+      "max_element_delta": 0.02634286880493164,
+      "mean_element_delta": 0.0015824342500828997,
+      "sparsity_zero": 0.0012326921735491072,
+      "uncertainty_signal_fraction": 0.1731661115373884,
+      "uncertainty_noise_std": 0.0009459122509656837,
+      "uncertainty_threshold": 0.002837736752897051
+    },
+    {
+      "name": "blk.24.attn_k.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999947,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.24.attn_k.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.09631275244812565,
+      "cosine_similarity": 0.9953823800084737,
+      "max_element_delta": 0.01885807514190674,
+      "mean_element_delta": 0.0015777149237692356,
+      "sparsity_zero": 0.00045013427734375,
+      "uncertainty_signal_fraction": 0.14087677001953125,
+      "uncertainty_noise_std": 0.0010668023816944817,
+      "uncertainty_threshold": 0.003200407145083445
+    },
+    {
+      "name": "blk.24.attn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999997,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.24.attn_output.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08910577797452662,
+      "cosine_similarity": 0.9960333912015754,
+      "max_element_delta": 0.035828590393066406,
+      "mean_element_delta": 0.0018220003006616833,
+      "sparsity_zero": 0.0010007222493489583,
+      "uncertainty_signal_fraction": 0.16556209988064235,
+      "uncertainty_noise_std": 0.0011447447028222596,
+      "uncertainty_threshold": 0.003434234108466779
+    },
+    {
+      "name": "blk.24.attn_q.bias",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999998,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.24.attn_q.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.09705829658350347,
+      "cosine_similarity": 0.995324376218779,
+      "max_element_delta": 0.024814605712890625,
+      "mean_element_delta": 0.0018388826576180388,
+      "sparsity_zero": 0.0004666646321614583,
+      "uncertainty_signal_fraction": 0.1435945298936632,
+      "uncertainty_noise_std": 0.0012499049773597374,
+      "uncertainty_threshold": 0.0037497149320792123
+    },
+    {
+      "name": "blk.24.attn_v.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999739,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.24.attn_v.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.019690446558490456,
+      "cosine_similarity": 0.9998070909626683,
+      "max_element_delta": 0.01284027099609375,
+      "mean_element_delta": 0.0003950325772166252,
+      "sparsity_zero": 0.13847859700520834,
+      "uncertainty_signal_fraction": 0.21550496419270834,
+      "uncertainty_noise_std": 0.00020289747087231033,
+      "uncertainty_threshold": 0.0006086924126169309
+    },
+    {
+      "name": "blk.24.ffn_down.weight",
+      "shape": [
+        1536,
+        8960
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.032778459886800934,
+      "cosine_similarity": 0.9994632530823173,
+      "max_element_delta": 0.022216796875,
+      "mean_element_delta": 0.0006092718090301441,
+      "sparsity_zero": 0.05673464820498512,
+      "uncertainty_signal_fraction": 0.18199368431454613,
+      "uncertainty_noise_std": 0.0004024368825577096,
+      "uncertainty_threshold": 0.0012073106476731287
+    },
+    {
+      "name": "blk.24.ffn_gate.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07849983947532214,
+      "cosine_similarity": 0.9969225213558236,
+      "max_element_delta": 0.046563148498535156,
+      "mean_element_delta": 0.0014326486648704824,
+      "sparsity_zero": 0.00135498046875,
+      "uncertainty_signal_fraction": 0.17511218843005952,
+      "uncertainty_noise_std": 0.0008262592999373265,
+      "uncertainty_threshold": 0.0024787778998119794
+    },
+    {
+      "name": "blk.24.ffn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999996,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.24.ffn_up.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07866346064015502,
+      "cosine_similarity": 0.9969104697549729,
+      "max_element_delta": 0.032053470611572266,
+      "mean_element_delta": 0.0015285793872213357,
+      "sparsity_zero": 0.0013001941499255953,
+      "uncertainty_signal_fraction": 0.1741606212797619,
+      "uncertainty_noise_std": 0.000896425062948047,
+      "uncertainty_threshold": 0.002689275188844141
+    },
+    {
+      "name": "blk.25.attn_k.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999927,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.25.attn_k.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.10119102890941348,
+      "cosine_similarity": 0.994901044140151,
+      "max_element_delta": 0.019022822380065918,
+      "mean_element_delta": 0.00143113371450454,
+      "sparsity_zero": 0.0005009969075520834,
+      "uncertainty_signal_fraction": 0.12961832682291666,
+      "uncertainty_noise_std": 0.0009961063988121438,
+      "uncertainty_threshold": 0.002988319196436431
+    },
+    {
+      "name": "blk.25.attn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999997,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.25.attn_output.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08462914657131176,
+      "cosine_similarity": 0.99642169886224,
+      "max_element_delta": 0.0583648681640625,
+      "mean_element_delta": 0.00161832418057707,
+      "sparsity_zero": 0.0010668436686197917,
+      "uncertainty_signal_fraction": 0.16542137993706596,
+      "uncertainty_noise_std": 0.0009794928428347944,
+      "uncertainty_threshold": 0.002938478528504383
+    },
+    {
+      "name": "blk.25.attn_q.bias",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999996,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.25.attn_q.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.1012310392467242,
+      "cosine_similarity": 0.9949391789535634,
+      "max_element_delta": 0.032444000244140625,
+      "mean_element_delta": 0.0020096517165610647,
+      "sparsity_zero": 0.0002695719401041667,
+      "uncertainty_signal_fraction": 0.12650934855143228,
+      "uncertainty_noise_std": 0.0014142731375611736,
+      "uncertainty_threshold": 0.004242819412683521
+    },
+    {
+      "name": "blk.25.attn_v.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999866,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.25.attn_v.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.09365701131977087,
+      "cosine_similarity": 0.9956146452531249,
+      "max_element_delta": 0.022270917892456055,
+      "mean_element_delta": 0.002322681248188019,
+      "sparsity_zero": 0.0001220703125,
+      "uncertainty_signal_fraction": 0.07511647542317708,
+      "uncertainty_noise_std": 0.00169475944964685,
+      "uncertainty_threshold": 0.00508427834894055
+    },
+    {
+      "name": "blk.25.ffn_down.weight",
+      "shape": [
+        1536,
+        8960
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07956662926270025,
+      "cosine_similarity": 0.9968399436732649,
+      "max_element_delta": 0.03348541259765625,
+      "mean_element_delta": 0.0019214712724230291,
+      "sparsity_zero": 9.082612537202381e-05,
+      "uncertainty_signal_fraction": 0.06103573753720238,
+      "uncertainty_noise_std": 0.0014369842220621246,
+      "uncertainty_threshold": 0.004310952666186374
+    },
+    {
+      "name": "blk.25.ffn_gate.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.0785806347820642,
+      "cosine_similarity": 0.9969162224953472,
+      "max_element_delta": 0.042170047760009766,
+      "mean_element_delta": 0.0014134915490753234,
+      "sparsity_zero": 0.0013245355515252976,
+      "uncertainty_signal_fraction": 0.17519480387369793,
+      "uncertainty_noise_std": 0.0008186594817774751,
+      "uncertainty_threshold": 0.0024559784453324256
+    },
+    {
+      "name": "blk.25.ffn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999997,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.25.ffn_up.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07876136836861457,
+      "cosine_similarity": 0.9969027291182511,
+      "max_element_delta": 0.03580188751220703,
+      "mean_element_delta": 0.0015541620055652553,
+      "sparsity_zero": 0.0013903663271949405,
+      "uncertainty_signal_fraction": 0.17442379906063987,
+      "uncertainty_noise_std": 0.0009116246992677497,
+      "uncertainty_threshold": 0.002734874097803249
+    },
+    {
+      "name": "blk.26.attn_k.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999925,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.26.attn_k.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.10728918973779179,
+      "cosine_similarity": 0.9942909519974722,
+      "max_element_delta": 0.02950572967529297,
+      "mean_element_delta": 0.001596973859705031,
+      "sparsity_zero": 0.0003789265950520833,
+      "uncertainty_signal_fraction": 0.12665812174479166,
+      "uncertainty_noise_std": 0.0011068781669909072,
+      "uncertainty_threshold": 0.0033206345009727215
+    },
+    {
+      "name": "blk.26.attn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999999,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.26.attn_output.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08679576492562677,
+      "cosine_similarity": 0.9962372446408686,
+      "max_element_delta": 0.050640106201171875,
+      "mean_element_delta": 0.0019565416895248847,
+      "sparsity_zero": 0.0009265475802951389,
+      "uncertainty_signal_fraction": 0.16872448391384548,
+      "uncertainty_noise_std": 0.0012172080852766562,
+      "uncertainty_threshold": 0.0036516242558299683
+    },
+    {
+      "name": "blk.26.attn_q.bias",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999997,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.26.attn_q.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.10441941276036265,
+      "cosine_similarity": 0.9946257017570743,
+      "max_element_delta": 0.04382514953613281,
+      "mean_element_delta": 0.001904710790414457,
+      "sparsity_zero": 0.00030687120225694444,
+      "uncertainty_signal_fraction": 0.13589307996961805,
+      "uncertainty_noise_std": 0.0012900249476454643,
+      "uncertainty_threshold": 0.003870074842936393
+    },
+    {
+      "name": "blk.26.attn_v.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999881,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.26.attn_v.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08942019736871906,
+      "cosine_similarity": 0.9960078759705056,
+      "max_element_delta": 0.0359344482421875,
+      "mean_element_delta": 0.0034550123382359743,
+      "sparsity_zero": 0.0001068115234375,
+      "uncertainty_signal_fraction": 0.058443705240885414,
+      "uncertainty_noise_std": 0.002598740145765447,
+      "uncertainty_threshold": 0.007796220437296341
+    },
+    {
+      "name": "blk.26.ffn_down.weight",
+      "shape": [
+        1536,
+        8960
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08050217761560077,
+      "cosine_similarity": 0.9967663209333667,
+      "max_element_delta": 0.1076507568359375,
+      "mean_element_delta": 0.0019228910223015798,
+      "sparsity_zero": 8.791968936011905e-05,
+      "uncertainty_signal_fraction": 0.0600128173828125,
+      "uncertainty_noise_std": 0.001426291454651171,
+      "uncertainty_threshold": 0.004278874363953513
+    },
+    {
+      "name": "blk.26.ffn_gate.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.0810743677606969,
+      "cosine_similarity": 0.9967177952540932,
+      "max_element_delta": 0.07245826721191406,
+      "mean_element_delta": 0.0014579216956484569,
+      "sparsity_zero": 0.0012728009905133928,
+      "uncertainty_signal_fraction": 0.1736357189360119,
+      "uncertainty_noise_std": 0.0008723884287680521,
+      "uncertainty_threshold": 0.002617165286304156
+    },
+    {
+      "name": "blk.26.ffn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999997,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.26.ffn_up.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08120658620663032,
+      "cosine_similarity": 0.9967078895848661,
+      "max_element_delta": 0.0821828842163086,
+      "mean_element_delta": 0.0016429764967922113,
+      "sparsity_zero": 0.0010862804594494048,
+      "uncertainty_signal_fraction": 0.17377006894066221,
+      "uncertainty_noise_std": 0.0009897437603527332,
+      "uncertainty_threshold": 0.0029692312810581994
+    },
+    {
+      "name": "blk.27.attn_k.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999953,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.27.attn_k.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.10589157400830972,
+      "cosine_similarity": 0.9944222648517307,
+      "max_element_delta": 0.016956329345703125,
+      "mean_element_delta": 0.001330986968241632,
+      "sparsity_zero": 0.0003840128580729167,
+      "uncertainty_signal_fraction": 0.13859049479166666,
+      "uncertainty_noise_std": 0.000891829824060695,
+      "uncertainty_threshold": 0.002675489472182085
+    },
+    {
+      "name": "blk.27.attn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999998,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.27.attn_output.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08648418852964032,
+      "cosine_similarity": 0.9962625635870814,
+      "max_element_delta": 0.10745429992675781,
+      "mean_element_delta": 0.0018405221504104298,
+      "sparsity_zero": 0.0011948479546440972,
+      "uncertainty_signal_fraction": 0.16777928670247397,
+      "uncertainty_noise_std": 0.0011309589861602037,
+      "uncertainty_threshold": 0.0033928769584806113
+    },
+    {
+      "name": "blk.27.attn_q.bias",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999993,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.27.attn_q.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.10529415042985407,
+      "cosine_similarity": 0.9945408967217495,
+      "max_element_delta": 0.03983116149902344,
+      "mean_element_delta": 0.0018801211074080332,
+      "sparsity_zero": 0.00030220879448784725,
+      "uncertainty_signal_fraction": 0.13413026597764757,
+      "uncertainty_noise_std": 0.0012746485713685557,
+      "uncertainty_threshold": 0.0038239457141056674
+    },
+    {
+      "name": "blk.27.attn_v.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999907,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.27.attn_v.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.020690257548917346,
+      "cosine_similarity": 0.999786889957623,
+      "max_element_delta": 0.012323379516601562,
+      "mean_element_delta": 0.0005283108330331743,
+      "sparsity_zero": 0.1434961954752604,
+      "uncertainty_signal_fraction": 0.20088704427083334,
+      "uncertainty_noise_std": 0.0003036392464796421,
+      "uncertainty_threshold": 0.0009109177394389263
+    },
+    {
+      "name": "blk.27.ffn_down.weight",
+      "shape": [
+        1536,
+        8960
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.03683768778343184,
+      "cosine_similarity": 0.9993236804120496,
+      "max_element_delta": 0.05517578125,
+      "mean_element_delta": 0.000591932944605235,
+      "sparsity_zero": 0.04735674176897321,
+      "uncertainty_signal_fraction": 0.16233062744140625,
+      "uncertainty_noise_std": 0.0004091530009315317,
+      "uncertainty_threshold": 0.001227459002794595
+    },
+    {
+      "name": "blk.27.ffn_gate.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.083729314676906,
+      "cosine_similarity": 0.9965010471364473,
+      "max_element_delta": 0.04839611053466797,
+      "mean_element_delta": 0.0015386324642003317,
+      "sparsity_zero": 0.0010197957356770833,
+      "uncertainty_signal_fraction": 0.17229418073381697,
+      "uncertainty_noise_std": 0.0009377822129342148,
+      "uncertainty_threshold": 0.0028133466388026445
+    },
+    {
+      "name": "blk.27.ffn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999996,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.27.ffn_up.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08401547524106592,
+      "cosine_similarity": 0.9964779613498571,
+      "max_element_delta": 0.03806161880493164,
+      "mean_element_delta": 0.0016015699434276376,
+      "sparsity_zero": 0.0010406494140625,
+      "uncertainty_signal_fraction": 0.17239205496651785,
+      "uncertainty_noise_std": 0.0009840880817221463,
+      "uncertainty_threshold": 0.002952264245166439
+    },
+    {
+      "name": "blk.3.attn_k.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999952,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.3.attn_k.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08638793523216634,
+      "cosine_similarity": 0.9962729553643066,
+      "max_element_delta": 0.02557969093322754,
+      "mean_element_delta": 0.0020322096534073353,
+      "sparsity_zero": 0.0010960896809895833,
+      "uncertainty_signal_fraction": 0.16845703125,
+      "uncertainty_noise_std": 0.0012513188970173842,
+      "uncertainty_threshold": 0.0037539566910521523
+    },
+    {
+      "name": "blk.3.attn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999981,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.3.attn_output.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.0903986224593972,
+      "cosine_similarity": 0.9959178907708509,
+      "max_element_delta": 0.03863239288330078,
+      "mean_element_delta": 0.0015647506823168239,
+      "sparsity_zero": 0.0008502536349826389,
+      "uncertainty_signal_fraction": 0.16375435723198783,
+      "uncertainty_noise_std": 0.0009961063988121438,
+      "uncertainty_threshold": 0.002988319196436431
+    },
+    {
+      "name": "blk.3.attn_q.bias",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999996,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.3.attn_q.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08596167703009229,
+      "cosine_similarity": 0.9963133035864611,
+      "max_element_delta": 0.02250051498413086,
+      "mean_element_delta": 0.0017712000236921692,
+      "sparsity_zero": 0.0009015401204427084,
+      "uncertainty_signal_fraction": 0.16655773586697048,
+      "uncertainty_noise_std": 0.0010946389249544026,
+      "uncertainty_threshold": 0.003283916774863208
+    },
+    {
+      "name": "blk.3.attn_v.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999995403,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.3.attn_v.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08873353542049275,
+      "cosine_similarity": 0.9960716295220584,
+      "max_element_delta": 0.013293027877807617,
+      "mean_element_delta": 0.0015867726178839803,
+      "sparsity_zero": 0.0006383260091145834,
+      "uncertainty_signal_fraction": 0.1629206339518229,
+      "uncertainty_noise_std": 0.0010201430329921386,
+      "uncertainty_threshold": 0.0030604290989764155
+    },
+    {
+      "name": "blk.3.ffn_down.weight",
+      "shape": [
+        1536,
+        8960
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.09294948748320957,
+      "cosine_similarity": 0.9956901128176446,
+      "max_element_delta": 0.046885013580322266,
+      "mean_element_delta": 0.0016357941044242623,
+      "sparsity_zero": 0.0007749285016741071,
+      "uncertainty_signal_fraction": 0.1658540271577381,
+      "uncertainty_noise_std": 0.0010457703267869863,
+      "uncertainty_threshold": 0.003137310980360959
+    },
+    {
+      "name": "blk.3.ffn_gate.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07639131728746652,
+      "cosine_similarity": 0.9970854148446551,
+      "max_element_delta": 0.029913902282714844,
+      "mean_element_delta": 0.0016730879887724031,
+      "sparsity_zero": 0.0011733282180059524,
+      "uncertainty_signal_fraction": 0.1712492443266369,
+      "uncertainty_noise_std": 0.000955809688569211,
+      "uncertainty_threshold": 0.0028674290657076332
+    },
+    {
+      "name": "blk.3.ffn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999993,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.3.ffn_up.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.0783817133364141,
+      "cosine_similarity": 0.9969331602245919,
+      "max_element_delta": 0.040044307708740234,
+      "mean_element_delta": 0.001302128320276097,
+      "sparsity_zero": 0.001419648670014881,
+      "uncertainty_signal_fraction": 0.1771604992094494,
+      "uncertainty_noise_std": 0.0007483169788095487,
+      "uncertainty_threshold": 0.002244950936428646
+    },
+    {
+      "name": "blk.4.attn_k.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999911,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.4.attn_k.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.0844678199816394,
+      "cosine_similarity": 0.9964366268218217,
+      "max_element_delta": 0.0211637020111084,
+      "mean_element_delta": 0.0018510507652536035,
+      "sparsity_zero": 0.0005620320638020834,
+      "uncertainty_signal_fraction": 0.1675135294596354,
+      "uncertainty_noise_std": 0.0011449214427794654,
+      "uncertainty_threshold": 0.0034347643283383963
+    },
+    {
+      "name": "blk.4.attn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999987,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.4.attn_output.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08848458274075371,
+      "cosine_similarity": 0.9960878516188535,
+      "max_element_delta": 0.03757762908935547,
+      "mean_element_delta": 0.0015286987272955027,
+      "sparsity_zero": 0.0010727776421440972,
+      "uncertainty_signal_fraction": 0.16826502482096353,
+      "uncertainty_noise_std": 0.0009443215913508311,
+      "uncertainty_threshold": 0.0028329647740524934
+    },
+    {
+      "name": "blk.4.attn_q.bias",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999998,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.4.attn_q.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08453250876022411,
+      "cosine_similarity": 0.9964341215395167,
+      "max_element_delta": 0.025437355041503906,
+      "mean_element_delta": 0.0016655065252659067,
+      "sparsity_zero": 0.0008324517144097222,
+      "uncertainty_signal_fraction": 0.1676118638780382,
+      "uncertainty_noise_std": 0.0010169617137624335,
+      "uncertainty_threshold": 0.0030508851412873006
+    },
+    {
+      "name": "blk.4.attn_v.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999992683,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.4.attn_v.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08648365739114369,
+      "cosine_similarity": 0.9962688800568791,
+      "max_element_delta": 0.012622833251953125,
+      "mean_element_delta": 0.0016200736863538623,
+      "sparsity_zero": 0.0008366902669270834,
+      "uncertainty_signal_fraction": 0.16695404052734375,
+      "uncertainty_noise_std": 0.0010293335107668426,
+      "uncertainty_threshold": 0.003088000532300528
+    },
+    {
+      "name": "blk.4.ffn_down.weight",
+      "shape": [
+        1536,
+        8960
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08875827650040476,
+      "cosine_similarity": 0.9960658038907498,
+      "max_element_delta": 0.054334163665771484,
+      "mean_element_delta": 0.0015351877870324686,
+      "sparsity_zero": 0.0010162353515625,
+      "uncertainty_signal_fraction": 0.17437860398065477,
+      "uncertainty_noise_std": 0.0009312428345175986,
+      "uncertainty_threshold": 0.0027937285035527955
+    },
+    {
+      "name": "blk.4.ffn_gate.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07406404904499736,
+      "cosine_similarity": 0.9972598483059696,
+      "max_element_delta": 0.03364753723144531,
+      "mean_element_delta": 0.0015022291533612242,
+      "sparsity_zero": 0.001608639671688988,
+      "uncertainty_signal_fraction": 0.1687437511625744,
+      "uncertainty_noise_std": 0.0008483517945880571,
+      "uncertainty_threshold": 0.0025450553837641715
+    },
+    {
+      "name": "blk.4.ffn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999989,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.4.ffn_up.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07574458006808597,
+      "cosine_similarity": 0.9971353485763923,
+      "max_element_delta": 0.02759838104248047,
+      "mean_element_delta": 0.0012476593122864004,
+      "sparsity_zero": 0.001907566615513393,
+      "uncertainty_signal_fraction": 0.17571491059802827,
+      "uncertainty_noise_std": 0.0007048389493369108,
+      "uncertainty_threshold": 0.0021145168480107323
+    },
+    {
+      "name": "blk.5.attn_k.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999868,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.5.attn_k.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.09294281813041749,
+      "cosine_similarity": 0.9956847452554376,
+      "max_element_delta": 0.024573326110839844,
+      "mean_element_delta": 0.0018028486520051956,
+      "sparsity_zero": 0.0009409586588541666,
+      "uncertainty_signal_fraction": 0.1643854777018229,
+      "uncertainty_noise_std": 0.0011050665824295473,
+      "uncertainty_threshold": 0.003315199747288642
+    },
+    {
+      "name": "blk.5.attn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999987,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.5.attn_output.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08881053058589712,
+      "cosine_similarity": 0.9960605479193593,
+      "max_element_delta": 0.03708457946777344,
+      "mean_element_delta": 0.0015771074827423742,
+      "sparsity_zero": 0.0007760789659288195,
+      "uncertainty_signal_fraction": 0.16615761650933158,
+      "uncertainty_noise_std": 0.00096606060608715,
+      "uncertainty_threshold": 0.00289818181826145
+    },
+    {
+      "name": "blk.5.attn_q.bias",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 1.0,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.5.attn_q.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08902756143779751,
+      "cosine_similarity": 0.9960449220607956,
+      "max_element_delta": 0.026404380798339844,
+      "mean_element_delta": 0.001659679994519239,
+      "sparsity_zero": 0.0007392035590277778,
+      "uncertainty_signal_fraction": 0.16544130113389757,
+      "uncertainty_noise_std": 0.0010261521915371375,
+      "uncertainty_threshold": 0.0030784565746114125
+    },
+    {
+      "name": "blk.5.attn_v.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999997147,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.5.attn_v.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.019418914927055452,
+      "cosine_similarity": 0.9998128277068017,
+      "max_element_delta": 0.021152496337890625,
+      "mean_element_delta": 0.00032882727100513875,
+      "sparsity_zero": 0.10559590657552083,
+      "uncertainty_signal_fraction": 0.1944758097330729,
+      "uncertainty_noise_std": 0.00018451651532290243,
+      "uncertainty_threshold": 0.0005535495459687073
+    },
+    {
+      "name": "blk.5.ffn_down.weight",
+      "shape": [
+        1536,
+        8960
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.035364495350329164,
+      "cosine_similarity": 0.9993753635728471,
+      "max_element_delta": 0.033203125,
+      "mean_element_delta": 0.0005781933689225601,
+      "sparsity_zero": 0.05328420003255208,
+      "uncertainty_signal_fraction": 0.1791841052827381,
+      "uncertainty_noise_std": 0.0003849396267943309,
+      "uncertainty_threshold": 0.0011548188803829928
+    },
+    {
+      "name": "blk.5.ffn_gate.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07256415896355403,
+      "cosine_similarity": 0.9973702575961737,
+      "max_element_delta": 0.02748847007751465,
+      "mean_element_delta": 0.0014799419624631853,
+      "sparsity_zero": 0.0015170142764136905,
+      "uncertainty_signal_fraction": 0.16797412690662203,
+      "uncertainty_noise_std": 0.0008211338411783569,
+      "uncertainty_threshold": 0.002463401523535071
+    },
+    {
+      "name": "blk.5.ffn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999994,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.5.ffn_up.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07501268258161986,
+      "cosine_similarity": 0.9971902326314471,
+      "max_element_delta": 0.048605918884277344,
+      "mean_element_delta": 0.0012406325396503754,
+      "sparsity_zero": 0.0019468035016741072,
+      "uncertainty_signal_fraction": 0.17620762416294644,
+      "uncertainty_noise_std": 0.0006928206322469133,
+      "uncertainty_threshold": 0.00207846189674074
+    },
+    {
+      "name": "blk.6.attn_k.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999885,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.6.attn_k.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.0970728860968787,
+      "cosine_similarity": 0.9952981180131653,
+      "max_element_delta": 0.022460222244262695,
+      "mean_element_delta": 0.002225506352260709,
+      "sparsity_zero": 0.00070953369140625,
+      "uncertainty_signal_fraction": 0.14421590169270834,
+      "uncertainty_noise_std": 0.0015015826764208612,
+      "uncertainty_threshold": 0.004504748029262583
+    },
+    {
+      "name": "blk.6.attn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999987,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.6.attn_output.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.09375634214307685,
+      "cosine_similarity": 0.9956100081801571,
+      "max_element_delta": 0.063446044921875,
+      "mean_element_delta": 0.0015318349868872854,
+      "sparsity_zero": 0.0006565517849392361,
+      "uncertainty_signal_fraction": 0.15437486436631945,
+      "uncertainty_noise_std": 0.0010005248977422898,
+      "uncertainty_threshold": 0.0030015746932268695
+    },
+    {
+      "name": "blk.6.attn_q.bias",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999998,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.6.attn_q.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.09606435522052478,
+      "cosine_similarity": 0.9954010270592936,
+      "max_element_delta": 0.03962373733520508,
+      "mean_element_delta": 0.0018981753394200496,
+      "sparsity_zero": 0.0005747477213541666,
+      "uncertainty_signal_fraction": 0.15180757310655382,
+      "uncertainty_noise_std": 0.0012258683431797426,
+      "uncertainty_threshold": 0.003677605029539228
+    },
+    {
+      "name": "blk.6.attn_v.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999996507,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.6.attn_v.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07769210685359607,
+      "cosine_similarity": 0.9969893237441165,
+      "max_element_delta": 0.01535344123840332,
+      "mean_element_delta": 0.00167932512704283,
+      "sparsity_zero": 8.646647135416667e-05,
+      "uncertainty_signal_fraction": 0.06168365478515625,
+      "uncertainty_noise_std": 0.0012412005344673495,
+      "uncertainty_threshold": 0.003723601603402049
+    },
+    {
+      "name": "blk.6.ffn_down.weight",
+      "shape": [
+        1536,
+        8960
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07989715195128758,
+      "cosine_similarity": 0.9968085434416758,
+      "max_element_delta": 0.033222198486328125,
+      "mean_element_delta": 0.0017722772600271648,
+      "sparsity_zero": 0.00010317847842261905,
+      "uncertainty_signal_fraction": 0.06021619524274554,
+      "uncertainty_noise_std": 0.0013122941822534008,
+      "uncertainty_threshold": 0.003936882546760202
+    },
+    {
+      "name": "blk.6.ffn_gate.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07208951311238297,
+      "cosine_similarity": 0.9974039852278499,
+      "max_element_delta": 0.03593111038208008,
+      "mean_element_delta": 0.001334673375874575,
+      "sparsity_zero": 0.0019074939546130953,
+      "uncertainty_signal_fraction": 0.16821165538969493,
+      "uncertainty_noise_std": 0.000743368260007785,
+      "uncertainty_threshold": 0.002230104780023355
+    },
+    {
+      "name": "blk.6.ffn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.999999999999999,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.6.ffn_up.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07327464809343376,
+      "cosine_similarity": 0.9973184945066297,
+      "max_element_delta": 0.03911304473876953,
+      "mean_element_delta": 0.0012561721626947733,
+      "sparsity_zero": 0.0022124517531622026,
+      "uncertainty_signal_fraction": 0.1718136742001488,
+      "uncertainty_noise_std": 0.0007037785095936757,
+      "uncertainty_threshold": 0.002111335528781027
+    },
+    {
+      "name": "blk.7.attn_k.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999997,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.7.attn_k.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08757415913673827,
+      "cosine_similarity": 0.9961718318853233,
+      "max_element_delta": 0.019689559936523438,
+      "mean_element_delta": 0.0018498249119147658,
+      "sparsity_zero": 0.0006383260091145834,
+      "uncertainty_signal_fraction": 0.16149393717447916,
+      "uncertainty_noise_std": 0.001175143975461665,
+      "uncertainty_threshold": 0.003525431926384995
+    },
+    {
+      "name": "blk.7.attn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999986,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.7.attn_output.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.09301941753090559,
+      "cosine_similarity": 0.9956784874916143,
+      "max_element_delta": 0.071136474609375,
+      "mean_element_delta": 0.0016162536785992011,
+      "sparsity_zero": 0.0007116529676649305,
+      "uncertainty_signal_fraction": 0.1607428656684028,
+      "uncertainty_noise_std": 0.001034812449440224,
+      "uncertainty_threshold": 0.0031044373483206716
+    },
+    {
+      "name": "blk.7.attn_q.bias",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999997,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.7.attn_q.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.0875660883365123,
+      "cosine_similarity": 0.9961759371894855,
+      "max_element_delta": 0.03809165954589844,
+      "mean_element_delta": 0.0016813950992652987,
+      "sparsity_zero": 0.0006290011935763889,
+      "uncertainty_signal_fraction": 0.1627621120876736,
+      "uncertainty_noise_std": 0.0010537236248612492,
+      "uncertainty_threshold": 0.003161170874583748
+    },
+    {
+      "name": "blk.7.attn_v.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999997301,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.7.attn_v.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07634809053006793,
+      "cosine_similarity": 0.9970900647504993,
+      "max_element_delta": 0.01709151268005371,
+      "mean_element_delta": 0.0017139982664957643,
+      "sparsity_zero": 8.392333984375e-05,
+      "uncertainty_signal_fraction": 0.06821441650390625,
+      "uncertainty_noise_std": 0.0012574164255409858,
+      "uncertainty_threshold": 0.0037722492766229573
+    },
+    {
+      "name": "blk.7.ffn_down.weight",
+      "shape": [
+        1536,
+        8960
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.0805845322504585,
+      "cosine_similarity": 0.9967535856779031,
+      "max_element_delta": 0.033725738525390625,
+      "mean_element_delta": 0.0018191285765775925,
+      "sparsity_zero": 0.00010608491443452381,
+      "uncertainty_signal_fraction": 0.06096576509021577,
+      "uncertainty_noise_std": 0.0013442841145076588,
+      "uncertainty_threshold": 0.0040328523435229765
+    },
+    {
+      "name": "blk.7.ffn_gate.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07219560772440857,
+      "cosine_similarity": 0.9973965309755879,
+      "max_element_delta": 0.028912782669067383,
+      "mean_element_delta": 0.00129694737386325,
+      "sparsity_zero": 0.0018806094215029763,
+      "uncertainty_signal_fraction": 0.1690547398158482,
+      "uncertainty_noise_std": 0.0007179177061701433,
+      "uncertainty_threshold": 0.0021537531185104298
+    },
+    {
+      "name": "blk.7.ffn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999989,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.7.ffn_up.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07394797215055676,
+      "cosine_similarity": 0.9972690029155575,
+      "max_element_delta": 0.032896995544433594,
+      "mean_element_delta": 0.0012932241987636233,
+      "sparsity_zero": 0.0022601173037574405,
+      "uncertainty_signal_fraction": 0.17262478783017113,
+      "uncertainty_noise_std": 0.000722866424971907,
+      "uncertainty_threshold": 0.002168599274915721
+    },
+    {
+      "name": "blk.8.attn_k.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999901,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.8.attn_k.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.09014981461766984,
+      "cosine_similarity": 0.9959424804595933,
+      "max_element_delta": 0.025636911392211914,
+      "mean_element_delta": 0.001879831776022911,
+      "sparsity_zero": 0.00078582763671875,
+      "uncertainty_signal_fraction": 0.15894063313802084,
+      "uncertainty_noise_std": 0.001202538668828571,
+      "uncertainty_threshold": 0.003607616006485713
+    },
+    {
+      "name": "blk.8.attn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999991,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.8.attn_output.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.09128440199489825,
+      "cosine_similarity": 0.9958386800998249,
+      "max_element_delta": 0.03241395950317383,
+      "mean_element_delta": 0.0015646551633684187,
+      "sparsity_zero": 0.0008324517144097222,
+      "uncertainty_signal_fraction": 0.16212887234157985,
+      "uncertainty_noise_std": 0.0009971668385553788,
+      "uncertainty_threshold": 0.0029915005156661368
+    },
+    {
+      "name": "blk.8.attn_q.bias",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999998,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.8.attn_q.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.0909175418397265,
+      "cosine_similarity": 0.9958767867851556,
+      "max_element_delta": 0.05338239669799805,
+      "mean_element_delta": 0.001743239496641359,
+      "sparsity_zero": 0.0006917317708333334,
+      "uncertainty_signal_fraction": 0.16023763020833334,
+      "uncertainty_noise_std": 0.0010855368171583013,
+      "uncertainty_threshold": 0.003256610451474904
+    },
+    {
+      "name": "blk.8.attn_v.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999983782,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.8.attn_v.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.01947873335402837,
+      "cosine_similarity": 0.9998116893432563,
+      "max_element_delta": 0.010030746459960938,
+      "mean_element_delta": 0.00029995598015375435,
+      "sparsity_zero": 0.0991973876953125,
+      "uncertainty_signal_fraction": 0.184661865234375,
+      "uncertainty_noise_std": 0.00018142356607180014,
+      "uncertainty_threshold": 0.0005442706982154004
+    },
+    {
+      "name": "blk.8.ffn_down.weight",
+      "shape": [
+        1536,
+        8960
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.03588482143540237,
+      "cosine_similarity": 0.9993562741225435,
+      "max_element_delta": 0.018585205078125,
+      "mean_element_delta": 0.000607509895378046,
+      "sparsity_zero": 0.0688963390531994,
+      "uncertainty_signal_fraction": 0.1997987293061756,
+      "uncertainty_noise_std": 0.00037946068812094974,
+      "uncertainty_threshold": 0.001138382064362849
+    },
+    {
+      "name": "blk.8.ffn_gate.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.0713867610964343,
+      "cosine_similarity": 0.9974544409192607,
+      "max_element_delta": 0.03589153289794922,
+      "mean_element_delta": 0.0012668359210259777,
+      "sparsity_zero": 0.0020556495303199404,
+      "uncertainty_signal_fraction": 0.16919918968563988,
+      "uncertainty_noise_std": 0.0006926438922897075,
+      "uncertainty_threshold": 0.0020779316768691223
+    },
+    {
+      "name": "blk.8.ffn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999991,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.8.ffn_up.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07293539804922741,
+      "cosine_similarity": 0.9973431769964508,
+      "max_element_delta": 0.06264495849609375,
+      "mean_element_delta": 0.0012507434228609781,
+      "sparsity_zero": 0.0021665300641741073,
+      "uncertainty_signal_fraction": 0.1723758515857515,
+      "uncertainty_noise_std": 0.0006928206322469133,
+      "uncertainty_threshold": 0.00207846189674074
+    },
+    {
+      "name": "blk.9.attn_k.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999917,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.9.attn_k.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08733382306965379,
+      "cosine_similarity": 0.9961914775593494,
+      "max_element_delta": 0.02144908905029297,
+      "mean_element_delta": 0.001842421479523182,
+      "sparsity_zero": 0.0010884602864583333,
+      "uncertainty_signal_fraction": 0.16860453287760416,
+      "uncertainty_noise_std": 0.0011206196986636616,
+      "uncertainty_threshold": 0.003361859095990985
+    },
+    {
+      "name": "blk.9.attn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999994,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.9.attn_output.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.09099650275377591,
+      "cosine_similarity": 0.9958659773574591,
+      "max_element_delta": 0.0621795654296875,
+      "mean_element_delta": 0.001554719207989466,
+      "sparsity_zero": 0.0007226732042100695,
+      "uncertainty_signal_fraction": 0.15703455607096353,
+      "uncertainty_noise_std": 0.0010059154664370682,
+      "uncertainty_threshold": 0.0030177463993112047
+    },
+    {
+      "name": "blk.9.attn_q.bias",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999998,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.9.attn_q.weight",
+      "shape": [
+        1536,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.08540138172831319,
+      "cosine_similarity": 0.9963606438209268,
+      "max_element_delta": 0.02637457847595215,
+      "mean_element_delta": 0.0016611362775873,
+      "sparsity_zero": 0.0010325113932291667,
+      "uncertainty_signal_fraction": 0.16694810655381945,
+      "uncertainty_noise_std": 0.0010181988934628743,
+      "uncertainty_threshold": 0.0030545966803886227
+    },
+    {
+      "name": "blk.9.attn_v.bias",
+      "shape": [
+        256
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999980371,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.9.attn_v.weight",
+      "shape": [
+        256,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07571664103272331,
+      "cosine_similarity": 0.9971380432007989,
+      "max_element_delta": 0.015346646308898926,
+      "mean_element_delta": 0.0016160067170858383,
+      "sparsity_zero": 7.883707682291667e-05,
+      "uncertainty_signal_fraction": 0.054011027018229164,
+      "uncertainty_noise_std": 0.0012038200335183133,
+      "uncertainty_threshold": 0.0036114601005549397
+    },
+    {
+      "name": "blk.9.ffn_down.weight",
+      "shape": [
+        1536,
+        8960
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.0808985931354166,
+      "cosine_similarity": 0.9967277510569018,
+      "max_element_delta": 0.0377960205078125,
+      "mean_element_delta": 0.0017932143239401436,
+      "sparsity_zero": 0.00010884602864583334,
+      "uncertainty_signal_fraction": 0.06225455147879464,
+      "uncertainty_noise_std": 0.0013267868587442803,
+      "uncertainty_threshold": 0.003980360576232841
+    },
+    {
+      "name": "blk.9.ffn_gate.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.0719284893567881,
+      "cosine_similarity": 0.9974158646699959,
+      "max_element_delta": 0.04394960403442383,
+      "mean_element_delta": 0.0012499380158433702,
+      "sparsity_zero": 0.0021034604027157736,
+      "uncertainty_signal_fraction": 0.1695801507859003,
+      "uncertainty_noise_std": 0.0006884021333167672,
+      "uncertainty_threshold": 0.0020652063999503016
+    },
+    {
+      "name": "blk.9.ffn_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999989,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "blk.9.ffn_up.weight",
+      "shape": [
+        8960,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.07324181515795161,
+      "cosine_similarity": 0.9973208510701751,
+      "max_element_delta": 0.031755924224853516,
+      "mean_element_delta": 0.0012627742372734202,
+      "sparsity_zero": 0.002297247023809524,
+      "uncertainty_signal_fraction": 0.1726045880998884,
+      "uncertainty_noise_std": 0.0007016576301072056,
+      "uncertainty_threshold": 0.002104972890321617
+    },
+    {
+      "name": "output_norm.weight",
+      "shape": [
+        1536
+      ],
+      "ndim": 1,
+      "relative_frobenius": 0.0,
+      "cosine_similarity": 0.9999999999999998,
+      "max_element_delta": 0.0,
+      "mean_element_delta": 0.0,
+      "sparsity_zero": 1.0
+    },
+    {
+      "name": "token_embd.weight",
+      "shape": [
+        151936,
+        1536
+      ],
+      "ndim": 2,
+      "relative_frobenius": 0.034425946643269055,
+      "cosine_similarity": 0.9994072791799334,
+      "max_element_delta": 0.017578125,
+      "mean_element_delta": 0.0005329598062672211,
+      "sparsity_zero": 0.17519648829660733,
+      "uncertainty_signal_fraction": 0.22793557676697207,
+      "uncertainty_noise_std": 0.00029957422746390767,
+      "uncertainty_threshold": 0.000898722682391723
+    }
+  ]
+}

@@ -2,17 +2,17 @@ from __future__ import annotations
 
 from .cross_domain import (
     CrossDomainAnalysis,
-    CutDistanceResult,
     FrobeniusAlignmentResult,
     MagnitudeNormalizedDelta,
     PerNeuronDisplacement,
+    RowColDiscrepancyResult,
     UncertaintyThresholdResult,
     analyze_cross_domain,
-    cut_distance,
     delta_matrix_correlation,
     frobenius_alignment,
     magnitude_normalized_delta,
     per_neuron_displacement,
+    row_col_l1_discrepancy,
     uncertainty_threshold,
 )
 from .diff import (
@@ -97,7 +97,6 @@ from .taxonomy import (
 
 __all__ = [
     "CrossDomainAnalysis",
-    "CutDistanceResult",
     "DiffResult",
     "DiffSummary",
     "FrobeniusAlignmentResult",
@@ -114,6 +113,7 @@ __all__ = [
     "PipelinedRingBuffer",
     "RMTNullResult",
     "RingBufferSlot",
+    "RowColDiscrepancyResult",
     "SpectralBundle",
     "TaxonomyBadge",
     "TaxonomyResult",
@@ -132,7 +132,6 @@ __all__ = [
     "compute_all_metrics",
     "compute_spectral_bundle",
     "cosine_similarity",
-    "cut_distance",
     "decode_layer_concept",
     "deinterleave_rope",
     "delta_matrix_correlation",
@@ -164,6 +163,7 @@ __all__ = [
     "relative_frobenius",
     "rmt_signal_rank",
     "rmt_signal_rank_permutation",
+    "row_col_l1_discrepancy",
     "sequential_signal_rank",
     "subspace_principal_angles",
     "taxonomy",
