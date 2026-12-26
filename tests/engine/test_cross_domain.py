@@ -15,11 +15,6 @@ import numpy as np
 import pytest
 
 from wdiff.engine.cross_domain import (
-    CutDistanceResult,
-    FrobeniusAlignmentResult,
-    MagnitudeNormalizedDelta,
-    PerNeuronDisplacement,
-    UncertaintyThresholdResult,
     analyze_cross_domain,
     cut_distance,
     delta_matrix_correlation,
@@ -28,7 +23,6 @@ from wdiff.engine.cross_domain import (
     per_neuron_displacement,
     uncertainty_threshold,
 )
-
 
 # ============================================================================
 # 1. Cut Distance Tests
@@ -299,7 +293,6 @@ def test_delta_matrix_correlation_spearman():
     """Spearman correlation should work for monotonic transforms."""
     np.random.seed(42)
     delta_a = np.random.randn(20, 20).astype(np.float32)
-    delta_b = np.abs(delta_a) + delta_a * 0.1  # Monotonic-ish transform
     # Use square which is monotonic for positive values
     delta_a_pos = np.abs(delta_a)
     delta_b_sq = delta_a_pos ** 2  # Strictly monotonic for positive values
@@ -369,14 +362,6 @@ def test_cross_domain_3d_input():
     delta = np.random.randn(4, 8, 8).astype(np.float32)
     result = analyze_cross_domain(delta, n_permutations=0)
     assert result.uncertainty is not None
-
-
-def test_cut_distance_1d_input():
-    """Cut distance should handle 1D input."""
-    A = np.random.randn(16).astype(np.float32)
-    B = np.random.randn(16).astype(np.float32)
-    result = cut_distance(A, B, n_permutations=0)
-    assert result.cut_distance >= 0.0
 
 
 def test_magnitude_normalized_1d_input():

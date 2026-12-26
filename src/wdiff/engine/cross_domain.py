@@ -34,7 +34,6 @@ to respect the 7.6 GiB RAM constraint of the target hardware.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Optional
 
 import numpy as np
 
@@ -53,9 +52,9 @@ class CutDistanceResult:
 
     cut_distance: float
     """The cut distance value (lower = more similar up to permutation)."""
-    best_permutation: Optional[np.ndarray]
+    best_permutation: np.ndarray | None
         #: The permutation that achieves the cut distance (None if not computed).
-    p_value: Optional[float]
+    p_value: float | None
         #: Permutation-calibrated p-value for the cut distance (None if
         #  n_permutations == 0).
     null_mean: float
@@ -219,10 +218,9 @@ def cut_distance(
     _validate_shapes(A, B)
     A = _validate_2d(A, "A")
     B = _validate_2d(B, "B")
-    m, n = A.shape
+    m, _n = A.shape
 
-    if random_state is not None:
-        np.random.seed(random_state)
+    rng = np.random.default_rng(random_state)
 
     # Compute cut norm of A - B directly (identity permutation)
     diff = (A - B).astype(np.float64, copy=False)
@@ -234,32 +232,13 @@ def cut_distance(
     cut_norm_direct = float(max(np.max(row_sums), np.max(col_sums)))
 
     best_permutation = None
-    null_distances = []
+    null_distances: list[float] = []
 
     if n_permutations > 0:
-        # Permute rows of B to simulate relabeling
-        for _ in range(n_permutations):
-            perm = np.random.permutation(m)
-            B_perm = B[perm, :]
-            diff_perm = (A - B_perm).astype(np.float64, copy=False)
-            row_sums_p = np.abs(diff_perm).sum(axis=1)
-            col_sums_p = np.abs(diff_perm).sum(axis=0)
-            cut_norm_p = float(max(np.max(row_sums_p), np.max(col_sums_p)))
-            null_distances.append(cut_norm_p)
-
-        # Find best permutation (minimum cut norm)
-        # We already computed direct at perm=identity; check if any perm is better
-        best_permutation = np.arange(m)
-        best_cut = cut_norm_direct
-        for p_idx, perm in enumerate(null_distances):
-            # Recompute permutation for tracking best
-            pass
-        # Actually, track best during loop
-        null_distances = []
         best_cut = cut_norm_direct
         best_perm = np.arange(m)
         for _ in range(n_permutations):
-            perm = np.random.permutation(m)
+            perm = rng.permutation(m)
             B_perm = B[perm, :]
             diff_perm = (A - B_perm).astype(np.float64, copy=False)
             row_sums_p = np.abs(diff_perm).sum(axis=1)
@@ -278,8 +257,8 @@ def cut_distance(
         null_mean = float(np.mean(null_arr))
         null_std = float(np.std(null_arr))
 
-        # Empirical p-value: fraction of null distances >= observed
-        p_value = float(np.sum(null_arr >= cut_distance_val) / n_permutations)
+        # Empirical one-sided p-value: probability random row permutations match or beat direct cut norm
+        p_value = float((1.0 + np.sum(null_arr <= cut_norm_direct)) / (1.0 + n_permutations))
     else:
         cut_distance_val = cut_norm_direct
         null_mean = float(cut_norm_direct)
@@ -379,26 +358,24 @@ def per_neuron_displacement(
         summary statistics.
     """
     delta_W = _validate_2d(delta_W, "delta_W")
+    w = delta_W if delta_W.dtype == np.float64 else delta_W.astype(np.float32, copy=False)
 
     if axis == 0:
-        # Row-wise: each row is a neuron's outgoing weights
-        magnitudes = np.linalg.norm(delta_W.astype(np.float64, copy=False), axis=1)
+        magnitudes = np.linalg.norm(w, axis=1).astype(np.float64, copy=False)
     elif axis == 1:
-        # Column-wise: each column is a neuron's incoming weights
-        magnitudes = np.linalg.norm(delta_W.astype(np.float64, copy=False), axis=0)
+        magnitudes = np.linalg.norm(w, axis=0).astype(np.float64, copy=False)
     else:
         raise ValueError(f"axis must be 0 or 1, got {axis}")
 
     n_neurons = len(magnitudes)
     top_k = min(top_k, n_neurons)
 
-    # Unit direction vectors
+    # Unit direction vectors (keep float32 when input is float32 to bound memory)
+    norms_safe = np.where(magnitudes > 0, magnitudes, 1.0).astype(w.dtype, copy=False)
     if axis == 0:
-        norms_safe = np.where(magnitudes > 0, magnitudes, 1.0)
-        directions = delta_W.astype(np.float64, copy=False) / norms_safe[:, np.newaxis]
+        directions = w / norms_safe[:, np.newaxis]
     else:
-        norms_safe = np.where(magnitudes > 0, magnitudes, 1.0)
-        directions = delta_W.astype(np.float64, copy=False) / norms_safe[np.newaxis, :]
+        directions = w / norms_safe[np.newaxis, :]
 
     # Top-k neurons by displacement magnitude
     top_indices = np.argsort(magnitudes)[::-1][:top_k]
@@ -450,11 +427,22 @@ def frobenius_alignment(
     delta_W_a = _validate_2d(delta_W_a, "delta_W_a")
     delta_W_b = _validate_2d(delta_W_b, "delta_W_b")
 
-    delta_W_a = delta_W_a.astype(np.float64, copy=False)
-    delta_W_b = delta_W_b.astype(np.float64, copy=False)
+    n_rows, n_cols = delta_W_a.shape
+    chunk_rows = _chunk_rows(n_rows, n_cols)
 
-    frob_a = float(np.linalg.norm(delta_W_a))
-    frob_b = float(np.linalg.norm(delta_W_b))
+    sum_sq_a = 0.0
+    sum_sq_b = 0.0
+    inner_product = 0.0
+    for start in range(0, n_rows, chunk_rows):
+        end = min(start + chunk_rows, n_rows)
+        ca = delta_W_a[start:end].astype(np.float64, copy=False)
+        cb = delta_W_b[start:end].astype(np.float64, copy=False)
+        sum_sq_a += float(np.sum(ca * ca))
+        sum_sq_b += float(np.sum(cb * cb))
+        inner_product += float(np.sum(ca * cb))
+
+    frob_a = float(np.sqrt(sum_sq_a))
+    frob_b = float(np.sqrt(sum_sq_b))
 
     if frob_a == 0.0 or frob_b == 0.0:
         return FrobeniusAlignmentResult(
@@ -465,7 +453,6 @@ def frobenius_alignment(
             alignment_quality="orthogonal",
         )
 
-    inner_product = float(np.sum(delta_W_a * delta_W_b))
     cosine_sim = inner_product / (frob_a * frob_b)
 
     # Clip for numerical stability
@@ -497,7 +484,7 @@ def frobenius_alignment(
 
 def uncertainty_threshold(
     delta_W: np.ndarray,
-    noise_std: Optional[float] = None,
+    noise_std: float | None = None,
     k_sigma: float = 3.0,
 ) -> UncertaintyThresholdResult:
     """Classify each element of ΔW as signal or noise using uncertainty
@@ -519,25 +506,36 @@ def uncertainty_threshold(
         UncertaintyThresholdResult with signal mask, counts, and threshold.
     """
     delta_W = _validate_2d(delta_W, "delta_W")
-    abs_delta = np.abs(delta_W.astype(np.float64, copy=False))
+    n_rows, n_cols = delta_W.shape
+    chunk_rows = _chunk_rows(n_rows, n_cols)
 
     if noise_std is None:
-        # Estimate noise std from MAD of delta_W entries
-        flat = abs_delta.ravel()
-        median = np.median(flat)
-        mad = np.median(np.abs(flat - median))
+        # Subsample entries for MAD estimation on large tensors to bound RAM and time
+        flat = delta_W.ravel()
+        if flat.size > 100_000:
+            stride = max(1, flat.size // 100_000)
+            sample = np.abs(flat[::stride]).astype(np.float64, copy=False)
+        else:
+            sample = np.abs(flat).astype(np.float64, copy=False)
+        median = np.median(sample)
+        mad = np.median(np.abs(sample - median))
         noise_std = float(mad / 0.67448975)
         if noise_std == 0.0:
-            noise_std = float(np.std(flat))
+            noise_std = float(np.std(sample))
             if noise_std == 0.0:
                 noise_std = 1e-12
 
     threshold = noise_std * k_sigma
-    signal_mask = abs_delta > threshold
+    signal_mask = np.empty((n_rows, n_cols), dtype=bool)
+    signal_count = 0
+    for start in range(0, n_rows, chunk_rows):
+        end = min(start + chunk_rows, n_rows)
+        chunk_mask = np.abs(delta_W[start:end]) > threshold
+        signal_mask[start:end] = chunk_mask
+        signal_count += int(np.sum(chunk_mask))
 
-    signal_count = int(np.sum(signal_mask))
-    noise_count = int(np.sum(~signal_mask))
-    total = abs_delta.size
+    total = delta_W.size
+    noise_count = total - signal_count
     signal_fraction = float(signal_count / total) if total > 0 else 0.0
 
     return UncertaintyThresholdResult(
@@ -591,12 +589,22 @@ def delta_matrix_correlation(
             return 0.0
         return float(np.sum(a_centered * b_centered) / denom)
     elif method == "spearman":
-        # Spearman correlation via rank transformation
-        def _ranks(x):
-            order = np.argsort(x)
+        # Spearman correlation via rank transformation with average ranks for ties
+        def _ranks(x: np.ndarray) -> np.ndarray:
+            order = np.argsort(x, kind="mergesort")
             ranks = np.empty(len(x), dtype=np.float64)
             ranks[order] = np.arange(1, len(x) + 1)
             # Handle ties with average ranks
+            sorted_x = x[order]
+            i = 0
+            while i < len(x):
+                j = i + 1
+                while j < len(x) and sorted_x[j] == sorted_x[i]:
+                    j += 1
+                if j - i > 1:
+                    avg_rank = (i + 1 + j) / 2.0
+                    ranks[order[i:j]] = avg_rank
+                i = j
             return ranks
 
         rank_a = _ranks(flat_a)
@@ -618,17 +626,19 @@ class CrossDomainAnalysis:
     easy integration into the `wdiff` pipeline.
     """
 
-    cut_distance: Optional[CutDistanceResult]
-    magnitude_normalized: Optional[MagnitudeNormalizedDelta]
-    per_neuron_rows: Optional[PerNeuronDisplacement]
-    per_neuron_cols: Optional[PerNeuronDisplacement]
-    uncertainty: Optional[UncertaintyThresholdResult]
+    cut_distance: CutDistanceResult | None
+    magnitude_normalized: MagnitudeNormalizedDelta | None
+    per_neuron_rows: PerNeuronDisplacement | None
+    per_neuron_cols: PerNeuronDisplacement | None
+    uncertainty: UncertaintyThresholdResult | None
+    frobenius_alignment: FrobeniusAlignmentResult | None
+    delta_correlation: float | None
 
 
 def analyze_cross_domain(
     delta_W: np.ndarray,
-    reference_W: Optional[np.ndarray] = None,
-    compare_W: Optional[np.ndarray] = None,
+    reference_W: np.ndarray | None = None,
+    compare_W: np.ndarray | None = None,
     n_permutations: int = 0,
     k_sigma: float = 3.0,
     random_state: int | None = None,
@@ -668,10 +678,19 @@ def analyze_cross_domain(
     # Uncertainty thresholding
     uncertainty = uncertainty_threshold(delta_W, k_sigma=k_sigma)
 
+    # Frobenius alignment and delta correlation with compare_W
+    frobenius_align = None
+    delta_corr = None
+    if compare_W is not None:
+        frobenius_align = frobenius_alignment(delta_W, compare_W)
+        delta_corr = delta_matrix_correlation(delta_W, compare_W, method="spearman")
+
     return CrossDomainAnalysis(
         cut_distance=cut_dist,
         magnitude_normalized=mag_norm,
         per_neuron_rows=per_neuron_rows,
         per_neuron_cols=per_neuron_cols,
         uncertainty=uncertainty,
+        frobenius_alignment=frobenius_align,
+        delta_correlation=delta_corr,
     )

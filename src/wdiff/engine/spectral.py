@@ -225,6 +225,7 @@ def compute_spectral_bundle(
     delta_W: np.ndarray,
     k: int = 16,
     frobenius_norm: float | None = None,
+    alpha: float = 0.05,
 ) -> SpectralBundle:
     """
     Compute comprehensive spectral bundle from a weight (delta) matrix.
@@ -320,10 +321,10 @@ def compute_spectral_bundle(
     p = p[p > 0]  # Avoid log(0)
     effective_rank = float(np.exp(-np.sum(p * np.log(p))))
 
-    # RMT-grounded signal rank with p-values and FDR control
-    from wdiff.engine.rmt import rmt_signal_rank
+    # RMT-grounded signal rank with permutation-calibrated p-values and FDR control
+    from wdiff.engine.rmt import rmt_signal_rank_permutation
 
-    rmt_result = rmt_signal_rank(matrix)
+    rmt_result = rmt_signal_rank_permutation(matrix, alpha=alpha)
 
     # Signal energy ratio (variance above noise floor / total variance)
     # Use RMT signal rank for consistency
@@ -340,7 +341,7 @@ def compute_spectral_bundle(
         stable_rank=stable_rank,
         effective_rank=effective_rank,
         signal_rank=rmt_result.signal_rank,  # RMT-grounded!
-        marcenko_pastur_edge=float(rmt_result.mp_edge),  # Finite-N corrected
+        marcenko_pastur_edge=float(rmt_result.null_edge_mean),  # Finite-N corrected
         signal_energy_ratio=signal_energy_ratio,
         # RMT enhancements
         rmt_p_values=rmt_result.p_values,
